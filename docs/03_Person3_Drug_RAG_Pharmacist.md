@@ -72,7 +72,7 @@
 - [ ] **Show at check-in:** a Pharmacist run where you can see the tool calls.
 
 ### Week 4
-- [ ] Tune the score threshold on the dev queries (below it → "not in our database").
+- [ ] Tune the score threshold (and top-k) on the **dev** queries only — the `split` column in `queries.csv`. Never on the `test` queries (below the threshold → "not in our database").
 - [ ] Test the out-of-corpus drugs (e.g. gliclazide): no invented facts, fallback works.
 - [ ] Optional: reranker or sub-chunk ("small to big") experiment. Report the result even if it does not help.
 - [ ] Fix failures found by the red-team set.

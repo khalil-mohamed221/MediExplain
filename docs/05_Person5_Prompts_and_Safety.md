@@ -1,6 +1,6 @@
 # Person 5 — Prompt Library, Safety and Writer
 
-> **Your mission:** make the system safe and well-spoken. You own the prompt library (20% of the grade, "the core of the evaluation"), the Safety agent and the Writer. You collect every before/after case from the team.
+> **Your mission:** make the system safe and well-spoken. You own the prompt library (20% of the grade, "the core of the evaluation"), the Safety checks (rules in code + an LLM judge — a fixed pipeline step, not an agent that chooses tools) and the Writer. You collect every before/after case from the team.
 
 ---
 
@@ -28,9 +28,11 @@
 
 ## 3. What you receive and what you give
 
-**Safety pre-check** — receives `{"route": "...", "facts": <contract B or C>}`, gives:
+`SW_Safety` is **one** workflow called twice; MAIN sends `"mode": "pre"` or `"mode": "final"` to say which check to run.
+
+**Safety pre-check** — receives `{"mode": "pre", "route": "...", "facts": <contract B or C>}`, gives (contract S1, same as the master plan):
 ```json
-{"urgent": true, "urgent_lines": ["Potassium 6.8 mmol/L is above the critical limit."], "facts": {}}
+{"urgent": true, "urgent_lines": ["Potassium 6.8 mmol/L is above the critical limit."], "route": "lab_report", "facts": {}}
 ```
 
 **Writer** — receives the pre-check output (+ `feedback` with the judge's reasons when it is a rewrite), gives:
@@ -38,7 +40,7 @@
 {"text": "message for Telegram (HTML, max ~180 words)", "voice_script": "max ~60 seconds, no tables"}
 ```
 
-**Safety final check** — receives `{"text", "voice_script", "facts"}`, gives:
+**Safety final check** — receives `{"mode": "final", "text", "voice_script", "facts"}`, gives:
 ```json
 {"pass": false, "failed_rules": [{"rule": "R2-no-diagnosis", "reason": "says 'you have diabetes'"}]}
 ```

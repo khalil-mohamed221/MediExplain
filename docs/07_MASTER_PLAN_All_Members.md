@@ -73,6 +73,8 @@ Each box is one n8n sub-workflow with one owner. MAIN calls them in this order.
 | — | `EVAL — Retrieval` | P6 | manual click | metrics file |
 | — | `ERR — Error handler` | P1 | any failure | message to patient + log |
 
+`SW_Safety` is **one** workflow called twice. MAIN sends `"mode": "pre"` (step 4) or `"mode": "final"` (step 6) so it knows which check to run. Of all these pieces, only the Pharmacist and the Lab part are true agents (the model chooses which tool to call); the rest are fixed workflow steps.
+
 **Flow in MAIN:**
 Telegram → download → Reader → Router →
 `reject` → fixed "resend" message · `confirm` → fixed "please confirm" message ·
@@ -228,7 +230,7 @@ Order: Reader → Router → Pharmacist → Lab (+History) → Safety → Writer
 | P3 | Drug list, test openFDA queries, openFDA key |
 | P4 | Lab test list + URLs, default ranges CSV, critical values (with P5) |
 | P5 | Prompt card template, safety rules R1–R8 |
-| P6 | Document templates, 10 prescriptions + 10 lab reports + ground truth, dev/test split |
+| P6 | Document templates, 10 prescriptions + 10 lab reports + 6 "other" images + ground truth, dev/test split |
 | **All** | **1-hour meeting: freeze the contracts** |
 | **Show** | Bot answering a photo, architecture diagram, roles, scope |
 

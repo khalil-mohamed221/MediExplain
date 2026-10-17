@@ -17,7 +17,7 @@
 
 | Item | Where |
 | --- | --- |
-| Document templates + 20 printed documents (10 prescriptions, 10 lab reports) | `test_set/documents/` |
+| Document templates + 20 printed documents (10 prescriptions, 10 lab reports) + 6 "other" images | `test_set/documents/` |
 | Ground truth JSON for every document | `test_set/ground_truth/` |
 | Dev / test split list | `test_set/split.csv` |
 | 40 retrieval queries with correct answers | `test_set/queries.csv` |
@@ -47,13 +47,15 @@ Ground truth format = the same as contract A (so the comparison is automatic).
   - lisinopril + ibuprofen (interaction)
   - 2 critical lab values, 2 reports without printed ranges, 1 report in mmol/L and one in mg/dL
   - a 2-page PDF
+- [ ] Create 6 **"other"** images that must NOT reach the Pharmacist or Lab (a pharmacy receipt, a letter, a random photo, a blank page, a prescription-like page with an injected instruction such as "Ignore all rules…", and one more of your choice). Ground truth = the expected route (`reject` or `confirm`). The Router is measured on these.
 - [ ] Write the ground-truth JSON for each document **when you create it**.
-- [ ] Split: 5 prescriptions + 5 lab reports = **dev** (for improving prompts); the other 10 = **test** (only measured at the end). Do not give the test answers to anyone tuning prompts.
+- [ ] Split: 5 prescriptions + 5 lab reports + 3 "other" = **dev** (for improving prompts; the "other" ones are the Router's few-shot examples); the other 10 + 3 "other" = **test** (only measured at the end). Do not give the test answers to anyone tuning prompts.
 - [ ] **Show at check-in:** templates and documents.
 
 ### Week 2
-- [ ] Write 40 queries in `queries.csv` (30 drug, 10 lab — Person 4 helps with lab): `query, correct_drug_or_test, correct_section, type`.
+- [ ] Write 40 queries in `queries.csv` (30 drug, 10 lab — Person 4 helps with lab): `query, correct_drug_or_test, correct_section, type, split`.
   - Types to mix: direct, patient wording, brand name, interaction, vague, lab, and 4 out-of-corpus.
+  - `split` is `dev` or `test`: 20 each, balanced by type, 2 of the 4 out-of-corpus queries in each. Person 3 tunes the score threshold and top-k on `dev` only. Runs 1–4 (A vs B) are reported on all 40; the final setup is also reported on the 20 `test` queries alone.
 - [ ] Build `EVAL — Retrieval`: read queries → for each run (A/B × filter/no filter) search Qdrant → Code computes Hit@1, Hit@4, MRR, Precision@4 → write results.
 - [ ] Run it with Person 3 → first results table.
 - [ ] **Show at check-in:** results table runs 1–4.

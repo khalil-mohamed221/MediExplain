@@ -50,7 +50,7 @@
 ### Week 1
 - [ ] Fill `data/lab_tests.csv` with the ~40 tests (list in section 6): name, aliases, usual units, MedlinePlus URL.
 - [ ] Start `data/default_ranges.csv` (adult ranges) — one source per row. Used **only** when the report prints no range.
-- [ ] With Person 5, fill `data/critical_values.csv` (values in the master plan / doc section 14).
+- [ ] With Person 5, fill `data/critical_values.csv` (the starting values are in `05_Person5_Prompts_and_Safety.md`, section 6).
 - [ ] **Show at check-in:** test list + URLs.
 
 ### Week 2
