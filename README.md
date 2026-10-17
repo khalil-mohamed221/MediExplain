@@ -41,7 +41,7 @@ The stubs mean the whole system "works" with fake data from day one. Each owner 
 | P1 (medo) | Telegram bot, `MAIN`, tunnel/public URL | stubs | nothing |
 | P2 (yassine) | Gemini key; Reader on 3 sample docs | `contracts/examples/reader/` | nothing |
 | P3 (ons) | `data/drug_list.csv`; try openFDA queries | `contracts/examples/pharmacist/` | nothing |
-| P4 (asma) | `data/lab_tests.csv`, default ranges | `contracts/examples/lab/` | nothing |
+| P4 | `data/lab_tests.csv`, default ranges | `contracts/examples/lab/` | nothing |
 | P5 (asma, also P4) | `prompts/LIBRARY.md` cards; safety rules R1-R8 | `contracts/examples/safety/`, `writer/` | nothing |
 | P6 | 20 synthetic documents + ground truth | - | needs P3/P4 lists (mid week 1) |
 
