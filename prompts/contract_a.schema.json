@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "description": "Contract A — Reader output. Consumed by the Router.",
+  "properties": {
+    "doc_type_guess": {
+      "type": "string",
+      "enum": ["prescription", "lab_report", "other"]
+    },
+    "legibility": {
+      "type": "number",
+      "description": "0-1 confidence that the document as a whole is readable"
+    },
+    "drugs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name":       { "type": "string", "nullable": true },
+          "strength":   { "type": "string", "nullable": true, "description": "e.g. '500 mg'" },
+          "dose":       { "type": "string", "nullable": true, "description": "e.g. '1 capsule'" },
+          "frequency":  { "type": "string", "nullable": true, "description": "abbreviation as written, e.g. 'TID'" },
+          "duration":   { "type": "string", "nullable": true, "description": "e.g. '7 days'" },
+          "confidence": { "type": "number" }
+        },
+        "required": ["name", "confidence"]
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name":         { "type": "string", "nullable": true },
+          "value":        { "type": "number", "nullable": true },
+          "unit":         { "type": "string", "nullable": true },
+          "ref_low":      { "type": "number", "nullable": true },
+          "ref_high":     { "type": "number", "nullable": true },
+          "printed_flag": { "type": "string", "nullable": true, "description": "H, L or null - copied, never computed" },
+          "confidence":   { "type": "number" }
+        },
+        "required": ["name", "value", "confidence"]
+      }
+    },
+    "unreadable_fields": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "e.g. 'Amoxicillin.strength'"
+    }
+  },
+  "required": ["doc_type_guess", "legibility", "drugs", "tests", "unreadable_fields"]
+}

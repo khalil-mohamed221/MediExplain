@@ -1,1 +1,4 @@
 doc_id,type,split
+RX-001,prescription,dev
+RX-002,prescription,dev
+LAB-001,lab_report,dev
