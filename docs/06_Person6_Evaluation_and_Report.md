@@ -1,5 +1,7 @@
 # Person 6 — Test Data, Evaluation and Report
 
+**Owner: unassigned** (nobody has taken this role yet)
+
 > **Your mission:** prove that the system works, with numbers. You create the test documents and the test questions, you run the measurements, you build the "one big prompt" comparison, and you assemble the 8-page report and the demo.
 
 ---

@@ -1,5 +1,7 @@
 # MediExplain — Master Team Plan
 
+**Owner: medo** (Person 1). File-by-file ownership: see `OWNERS.md` at the repo root.
+
 > One file to rule them all: who does what, how the pieces fit, how we merge them, and what we show each week. Every member also has their own file (`01` to `06`) with details, tips and "do not" lists.
 
 ---

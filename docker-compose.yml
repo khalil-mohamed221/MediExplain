@@ -1,3 +1,4 @@
+# Owner: medo (Person 1) - see OWNERS.md
 # MediExplain - shared stack: n8n + Postgres + Qdrant.   Start: docker compose up -d
 services:
   postgres:

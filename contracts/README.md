@@ -1,5 +1,7 @@
 # Contracts (frozen after week 1)
 
+Owner: medo (Person 1) keeps this file; each example folder belongs to the piece's owner (see [OWNERS.md](../OWNERS.md)).
+
 The JSON shapes that pass between sub-workflows. **Changing one needs the whole team.**
 Field names, types and allowed values are defined by the examples in `examples/<piece>/`,
 which are also the single source of truth for the stubs (`python scripts/make_stubs.py`).

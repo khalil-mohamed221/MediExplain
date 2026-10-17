@@ -1,5 +1,7 @@
 # MediExplain
 
+Owner: medo (Person 1). Who owns every file, and which files are still to be created: [OWNERS.md](OWNERS.md).
+
 Telegram bot that explains a prescription or lab report in plain English (text + voice), built on n8n.
 Pipeline: Reader -> Router -> Pharmacist | Lab -> Safety -> Writer -> Safety -> Voice.
 Plans and per-person tasks are in [`docs/`](docs/) - start with `docs/07_MASTER_PLAN_All_Members.md`.
@@ -51,7 +53,7 @@ The stubs mean the whole system "works" with fake data from day one. Each owner 
 | `workflows/` | Exported n8n workflows. `workflows/stubs/` = the 7 fake sub-workflows. |
 | `scripts/make_stubs.py` | Regenerates the stubs from the contract examples. |
 | `prompts/` | One `.md` per prompt + `LIBRARY.md` index. |
-| `data/` | CSV tables (drug list, lab tests, ranges, critical values). Headers only for now. |
+| `data/` | CSV tables (drug list, lab tests, ranges, critical values). Headers only for now. **Read `data/README.md` first** (names and units every file must share), and run `python scripts/check_data.py` before pushing. |
 | `test_set/` | Synthetic documents, ground truth, dev/test split, queries, red-team set. |
 | `eval/` | Retrieval, extraction, safety and baseline results. |
 | `sql/init/` | Database setup, run automatically on first start. |

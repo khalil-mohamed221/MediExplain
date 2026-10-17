@@ -1,6 +1,6 @@
 # Prompt Library (index)
 
-Owner: Person 5. Every prompt version has one card in its own file (`READER.md`, `ROUTER.md`,
+Owner: asma (Person 5). Every prompt version has one card in its own file (`READER.md`, `ROUTER.md`,
 `PHARMACIST.md`, `LAB.md`, `WRITER.md`, `SAFETY_JUDGE.md`). **Never delete an old version**: the
 before/after comparison needs the "before".
 

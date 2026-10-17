@@ -1,3 +1,4 @@
+# Owner: medo (Person 1) - see OWNERS.md
 # secrets
 .env
 *.pem

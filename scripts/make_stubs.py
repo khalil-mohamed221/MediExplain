@@ -1,5 +1,7 @@
 """Generate the 7 n8n stub sub-workflows from contracts/examples/*/expected_output*.json.
 
+Owner: medo (Person 1).
+
 Each stub = "When Executed by Another Workflow" trigger + one Code node that returns the
 example output of its contract. Re-run this script after a contract example changes.
 
