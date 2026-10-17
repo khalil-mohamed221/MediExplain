@@ -1,0 +1,34 @@
+# Contracts (frozen after week 1)
+
+The JSON shapes that pass between sub-workflows. **Changing one needs the whole team.**
+Field names, types and allowed values are defined by the examples in `examples/<piece>/`,
+which are also the single source of truth for the stubs (`python scripts/make_stubs.py`).
+
+| Piece | Owner | Input example | Output example(s) | Contract |
+| --- | --- | --- | --- | --- |
+| `SW_Reader` | P2 | `reader/input.json` | `reader/expected_output.json`, `..._lab.json` | A |
+| `SW_Router` | P1 | `router/input.json` (= A) | `router/expected_output.json`, `..._confirm.json` | R |
+| `SW_Pharmacist` | P3 | `pharmacist/input.json` | `pharmacist/expected_output.json` | B |
+| `SW_Lab` (+ `SW_History`) | P4 | `lab/input.json` | `lab/expected_output.json` | C |
+| `SW_Safety` pre-check | P5 | `safety/input_pre.json` | `safety/expected_output_pre.json` | S1 |
+| `SW_Writer` | P5 | `writer/input.json` (= S1 + `feedback`) | `writer/expected_output.json` | W |
+| `SW_Safety` final check | P5 | `safety/input_final.json` | `safety/expected_output_final.json`, `..._fail.json` | S2 |
+| `SW_Voice` | P2 | `voice/input.json` | binary `audio` (MP3/WAV) | - |
+
+## Decisions added when the stubs were built (confirm in the week-1 meeting)
+
+1. **`SW_Safety` is one workflow with two modes.** MAIN sends `"mode": "pre"` or `"mode": "final"`
+   in the input. (The master plan has one `SW_Safety` box used twice but no field to tell the calls apart.)
+2. **S1 contains `route`** (master plan section 5 version). Person 5's file omits it; the master plan wins.
+3. **`SW_Reader` stub** returns the lab example when the input has `"stub_variant": "lab"`.
+4. **`SW_Voice` returns binary only**, in the property named `audio`.
+
+## Handoff checklist (copy from master plan section 7)
+
+Before asking Person 1 to merge your real sub-workflow:
+- [ ] Input and output match the contract exactly (names, types, allowed values).
+- [ ] Tested with at least 3 pinned inputs, including one bad input (missing field, empty list).
+- [ ] Errors handled: retry on API calls, clean error output instead of a crash.
+- [ ] Prompt version saved in `prompts/` with its card.
+- [ ] Workflow exported to Git.
+- [ ] Example input + expected output saved in `contracts/examples/<your piece>/`.

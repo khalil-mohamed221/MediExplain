@@ -1,0 +1,6 @@
+{
+  "urgent": true,
+  "urgent_lines": ["Potassium 6.8 mmol/L is above the critical limit."],
+  "route": "lab_report",
+  "facts": {}
+}

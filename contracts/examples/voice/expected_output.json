@@ -1,0 +1,4 @@
+{
+  "_note": "SW_Voice returns NO useful JSON. It returns a BINARY audio file (MP3 or WAV) in the binary property named 'audio'.",
+  "binary_property": "audio"
+}

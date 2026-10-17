@@ -1,0 +1,47 @@
+{
+  "name": "SW_Safety",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "SW_Safety-trigger",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// STUB SW_Safety -> S1 (mode 'pre') or S2 (mode 'final'). Owner: Person 5.\n// MAIN must send {\"mode\": \"pre\"} for the pre-check and {\"mode\": \"final\"} for the final check.\nconst s1 = {\n  \"urgent\": true,\n  \"urgent_lines\": [\n    \"Potassium 6.8 mmol/L is above the critical limit.\"\n  ],\n  \"route\": \"lab_report\",\n  \"facts\": {}\n};\nconst s2 = {\n  \"pass\": true,\n  \"failed_rules\": []\n};\nreturn [{ json: $json.mode === 'final' ? s2 : s1 }];"
+      },
+      "id": "SW_Safety-stub",
+      "name": "Stub output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Stub output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

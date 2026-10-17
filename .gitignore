@@ -1,0 +1,26 @@
+# secrets
+.env
+*.pem
+*.key
+
+# n8n / docker leftovers
+n8n_data/
+pg_data/
+qdrant_data/
+.n8n/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# bulky local artefacts
+*.mp3
+*.wav
+!workflows/stubs/*.json

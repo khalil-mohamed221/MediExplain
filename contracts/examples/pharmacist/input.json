@@ -1,0 +1,6 @@
+{
+  "drugs": [
+    {"name": "Lisinopril", "strength": "10 mg", "dose": "1 tablet", "frequency": "QD", "duration": "30 days", "confidence": 0.96},
+    {"name": "Ibuprofen", "strength": "400 mg", "dose": "1 tablet", "frequency": "BID", "duration": "5 days", "confidence": 0.93}
+  ]
+}

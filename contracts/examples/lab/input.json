@@ -1,0 +1,7 @@
+{
+  "tests": [
+    {"name": "K", "value": 6.8, "unit": "mmol/L", "ref_low": 3.5, "ref_high": 5.1, "printed_flag": "H", "confidence": 0.97}
+  ],
+  "user_hash": "9f2c-example-hash",
+  "doc_date": "2026-10-17"
+}

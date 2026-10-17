@@ -1,0 +1,9 @@
+{
+  "doc_type_guess": "prescription",
+  "legibility": 0.9,
+  "drugs": [
+    {"name": "Amoxicillin", "strength": "500 mg", "dose": "1 capsule", "frequency": "TID", "duration": "7 days", "confidence": 0.95}
+  ],
+  "tests": [],
+  "unreadable_fields": []
+}

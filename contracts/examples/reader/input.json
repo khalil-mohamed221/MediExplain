@@ -1,0 +1,5 @@
+{
+  "_note": "MAIN passes the downloaded Telegram file as BINARY in property 'data' (image or PDF). No JSON fields are required.",
+  "file_name": "prescription_01.jpg",
+  "mime_type": "image/jpeg"
+}

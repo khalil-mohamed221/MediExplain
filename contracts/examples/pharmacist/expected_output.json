@@ -1,0 +1,29 @@
+{
+  "drugs": [
+    {
+      "name_on_doc": "Lisinopril",
+      "generic": "lisinopril",
+      "as_prescribed": "1 tablet once a day for 30 days",
+      "purpose": "Used to treat high blood pressure.",
+      "how_to_take": "Take it at the same time each day, as your doctor wrote.",
+      "common_side_effects": ["dizziness", "cough", "headache"],
+      "warnings": ["Tell your doctor if your face or lips swell."],
+      "found_in_db": true,
+      "sources": ["indications_and_usage", "adverse_reactions"]
+    },
+    {
+      "name_on_doc": "Ibuprofen",
+      "generic": "ibuprofen",
+      "as_prescribed": "1 tablet twice a day for 5 days",
+      "purpose": "Relieves pain and reduces inflammation.",
+      "how_to_take": "Take it with food or milk, as your doctor wrote.",
+      "common_side_effects": ["stomach pain", "nausea"],
+      "warnings": ["Can affect the stomach and kidneys."],
+      "found_in_db": true,
+      "sources": ["purpose", "warnings"]
+    }
+  ],
+  "interactions": [
+    {"drugs": ["lisinopril", "ibuprofen"], "note": "Anti-inflammatory painkillers can weaken the effect of lisinopril and affect the kidneys. Ask your pharmacist before taking them together.", "source": "lisinopril: drug_interactions"}
+  ]
+}

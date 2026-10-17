@@ -1,0 +1,2 @@
+# Keep LF everywhere: the SQL init script and YAML break if Windows converts them to CRLF.
+* text=auto eol=lf
