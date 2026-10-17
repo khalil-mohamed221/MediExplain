@@ -1,5 +1,7 @@
 # Person 4 — Lab Knowledge Base, Lab Agent and History
 
+**Owner: asma**
+
 > **Your mission:** make lab reports understandable and trackable. You build the lab-test knowledge base, the Lab agent (low / normal / high / critical + plain explanation) and the patient history that shows how results change over time.
 
 ---

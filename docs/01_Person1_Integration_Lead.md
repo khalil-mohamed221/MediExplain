@@ -1,5 +1,7 @@
 # Person 1 — Integration Lead
 
+**Owner: medo**
+
 > **Your mission:** build the "road" everyone drives on. You set up the servers, the Telegram bot and the main n8n workflow, you own the Router, and in week 4 you connect everybody's pieces into one working system.
 
 ---
