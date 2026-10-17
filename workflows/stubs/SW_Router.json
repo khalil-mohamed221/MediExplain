@@ -16,7 +16,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// STUB SW_Router -> contract R. Owner: Person 1.\n// Real rules (in code, not LLM): reject if legibility < 0.5 or nothing found;\n// confirm if any confidence < 0.7; else prescription / lab_report.\nconst a = $json;\nif (a.doc_type_guess === 'lab_report') {\n  return [{ json: { route: 'lab_report', reason: 'Stub: lab report.', ask_user: [] } }];\n}\nreturn [{ json: {\n  \"route\": \"prescription\",\n  \"reason\": \"One drug with a dosing instruction, all fields confident.\",\n  \"ask_user\": []\n} }];"
+        "jsCode": "// STUB SW_Router -> contract R. Owner: medo (Person 1).\n// Real rules (in code, not LLM): reject if legibility < 0.5 or nothing found;\n// confirm if any confidence < 0.7; else prescription / lab_report.\nconst a = $json;\nif (a.doc_type_guess === 'lab_report') {\n  return [{ json: { route: 'lab_report', reason: 'Stub: lab report.', ask_user: [] } }];\n}\nreturn [{ json: {\n  \"route\": \"prescription\",\n  \"reason\": \"One drug with a dosing instruction, all fields confident.\",\n  \"ask_user\": []\n} }];"
       },
       "id": "SW_Router-stub",
       "name": "Stub output",
