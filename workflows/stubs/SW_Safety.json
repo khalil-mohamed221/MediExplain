@@ -16,7 +16,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// STUB SW_Safety -> S1 (mode 'pre') or S2 (mode 'final'). Owner: Person 5 (unassigned).\n// MAIN must send {\"mode\": \"pre\"} for the pre-check and {\"mode\": \"final\"} for the final check.\nconst s1 = {\n  \"urgent\": true,\n  \"urgent_lines\": [\n    \"Potassium 6.8 mmol/L is above the critical limit.\"\n  ],\n  \"route\": \"lab_report\",\n  \"facts\": {}\n};\nconst s2 = {\n  \"pass\": true,\n  \"failed_rules\": []\n};\nreturn [{ json: $json.mode === 'final' ? s2 : s1 }];"
+        "jsCode": "// STUB SW_Safety -> S1 (mode 'pre') or S2 (mode 'final'). Owner: asma (Person 5).\n// MAIN must send {\"mode\": \"pre\"} for the pre-check and {\"mode\": \"final\"} for the final check.\nconst s1 = {\n  \"urgent\": true,\n  \"urgent_lines\": [\n    \"Potassium 6.8 mmol/L is above the critical limit.\"\n  ],\n  \"route\": \"lab_report\",\n  \"facts\": {}\n};\nconst s2 = {\n  \"pass\": true,\n  \"failed_rules\": []\n};\nreturn [{ json: $json.mode === 'final' ? s2 : s1 }];"
       },
       "id": "SW_Safety-stub",
       "name": "Stub output",

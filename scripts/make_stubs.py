@@ -45,13 +45,13 @@ return [{{ json: {js(load("pharmacist/expected_output.json"))} }}];"""
 LAB = f"""// STUB SW_Lab -> contract C. Owner: asma (Person 4); calls SW_History inside.
 return [{{ json: {js(load("lab/expected_output.json"))} }}];"""
 
-SAFETY = f"""// STUB SW_Safety -> S1 (mode 'pre') or S2 (mode 'final'). Owner: Person 5 (unassigned).
+SAFETY = f"""// STUB SW_Safety -> S1 (mode 'pre') or S2 (mode 'final'). Owner: asma (Person 5).
 // MAIN must send {{"mode": "pre"}} for the pre-check and {{"mode": "final"}} for the final check.
 const s1 = {js(load("safety/expected_output_pre.json"))};
 const s2 = {js(load("safety/expected_output_final.json"))};
 return [{{ json: $json.mode === 'final' ? s2 : s1 }}];"""
 
-WRITER = f"""// STUB SW_Writer -> contract W. Owner: Person 5 (unassigned).
+WRITER = f"""// STUB SW_Writer -> contract W. Owner: asma (Person 5).
 return [{{ json: {js(load("writer/expected_output.json"))} }}];"""
 
 # 0.5 s of silence, 16 kHz mono 16-bit WAV, so Telegram "Send Audio" works with the stub.

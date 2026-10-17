@@ -1,5 +1,7 @@
 # Person 5 — Prompt Library, Safety and Writer
 
+**Owner: asma** (also Person 4)
+
 > **Your mission:** make the system safe and well-spoken. You own the prompt library (20% of the grade, "the core of the evaluation"), the Safety checks (rules in code + an LLM judge — a fixed pipeline step, not an agent that chooses tools) and the Writer. You collect every before/after case from the team.
 
 ---

@@ -31,7 +31,7 @@
 | 2 | yassine | Vision and voice | Reader, Voice, extraction metrics, bad-photo + handwriting sets | `02_Person2_Vision_and_Voice.md` |
 | 3 | ons | Drug RAG | openFDA corpus, chunking A vs B, Pharmacist agent | `03_Person3_Drug_RAG_Pharmacist.md` |
 | 4 | asma | Lab RAG and history | MedlinePlus corpus, Lab agent, unit/range code, Postgres history | `04_Person4_Lab_RAG_and_History.md` |
-| 5 | *unassigned* | Prompts and safety | Prompt library, Safety, Writer, red-team set | `05_Person5_Prompts_and_Safety.md` |
+| 5 | asma (also P4) | Prompts and safety | Prompt library, Safety, Writer, red-team set | `05_Person5_Prompts_and_Safety.md` |
 | 6 | *unassigned* | Evaluation and report | Test documents, queries, metrics, baseline, report, demo | `06_Person6_Evaluation_and_Report.md` |
 
 Only 5 people? See section 14.
