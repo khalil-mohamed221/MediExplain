@@ -12,8 +12,8 @@
     {"name": "ALT (SGPT)",        "value": 58,   "unit": "U/L",    "ref_low": 7,    "ref_high": 56,   "printed_flag": "H",  "confidence": 1.0},
     {"name": "Total cholesterol", "value": 214,  "unit": "mg/dL",  "ref_low": null, "ref_high": 200,  "printed_flag": "H",  "confidence": 1.0},
     {"name": "Hemoglobin",        "value": 13.2, "unit": "g/dL",   "ref_low": 13.0, "ref_high": 17.0, "printed_flag": null, "confidence": 1.0},
-    {"name": "White blood cells", "value": 8.4,  "unit": "k/mm3",  "ref_low": 4.0,  "ref_high": 11.0, "printed_flag": null, "confidence": 1.0},
-    {"name": "Platelets",         "value": 243,  "unit": "k/mm3",  "ref_low": 150,  "ref_high": 400,  "printed_flag": null, "confidence": 1.0}
+    {"name": "White blood cells", "value": 8.4,  "unit": "k/mm³",  "ref_low": 4.0,  "ref_high": 11.0, "printed_flag": null, "confidence": 1.0},
+    {"name": "Platelets",         "value": 243,  "unit": "k/mm³",  "ref_low": 150,  "ref_high": 400,  "printed_flag": null, "confidence": 1.0}
   ],
   "unreadable_fields": []
 }

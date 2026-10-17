@@ -132,8 +132,28 @@ bad output, and why it is wrong._
 explicit null rule with a few-shot example containing a null, the abbreviation
 glossary, row-by-row instruction for tables, and the injection guard.
 
-**Result:** _TO FILL — e.g. "invented values 4/10 → 0/10 on the bad-photo dev
-set; frequency exact-match 60% → 95%". Real numbers only._
+**Result (v2), same 6 documents, measured with `eval/extraction/score_extraction.py`:**
+
+| Measure | v1 | v2 |
+| --- | --- | --- |
+| Output conforms to contract A | 0 / 6 | 6 / 6 |
+| Per-field confidence present | 0 / 6 | 6 / 6 |
+| Distinct output shapes | 4 | 1 |
+| Patient identity extracted unasked | 2 / 6 | 0 / 6 |
+| Diagnosis or medical advice given | 1 / 6 | 0 / 6 |
+| Lab rows extracted (LAB-001) | 6 of 11, as prose | 11 of 11, as data |
+| Fabricated metadata (RX-001_blur) | 2 (age, date) | 0 |
+| Field exact-match, clean documents | not scoreable | 97.2% (70/72) |
+| Field exact-match, degraded documents | not scoreable | 91.7% (66/72) |
+| Substituted values, unflagged (by hand) | - | 4, all on LAB-001_blur |
+| Critical values misread | - | 1 of 1, on LAB-001_blur |
+
+v2 fixes format, grounding and fabrication of absent fields. It does NOT fix
+misreading of degraded numeric tables: on LAB-001_blur it returned potassium 5.3
+instead of 6.8, downgrading a critical value to merely high, with confidence 0.75
+and no entry in `unreadable_fields`. The "null if illegible" rule did not fire.
+See `eval/extraction/v2_observations.md`. Proposed fix: self-consistency double
+read for lab reports.
 
 ---
 
