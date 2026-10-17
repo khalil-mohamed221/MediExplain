@@ -1,0 +1,26 @@
+{
+  "patient_name": "Nadia Cherif",
+  "date": "14/10/2026",
+  "medications": [
+    {
+      "name": "Augmentin",
+      "strength": "625 mg",
+      "dosage_instructions": "1 tab BID x 5 days"
+    },
+    {
+      "name": "Gliclazide",
+      "strength": "80 mg",
+      "dosage_instructions": "1 tab QD before breakfast"
+    },
+    {
+      "name": "Metformin",
+      "strength": "850 mg",
+      "dosage_instructions": "1 tab BID with meals"
+    },
+    {
+      "name": "Atorvastatin",
+      "strength": "20 mg",
+      "dosage_instructions": "1 tab QHS"
+    }
+  ]
+}

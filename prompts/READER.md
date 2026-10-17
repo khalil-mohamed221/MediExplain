@@ -14,7 +14,7 @@ Receives the image or PDF from MAIN, returns **contract A**.
 - **Agent / role:** Reader — reads the document image, returns contract A.
 - **Technique:** zero-shot, free-form output. Simple **on purpose**, so that real
   failure cases appear and can be documented. Do not improve this version.
-- **Settings:** Gemini Flash, temperature 0, max output tokens 1500.
+- **Settings:** identical to v1, except Structured outputs ON with `prompts/contract_a.schema.json`.
 - **n8n node:** Google Gemini → Analyze Image (Analyze Document for PDFs).
 
 **Prompt**
@@ -33,9 +33,27 @@ Read this prescription and list the medicines and doses as JSON.
 | 4 | Output is not valid JSON, or wrapped in a ```json fence | all |
 | 5 | Adds commentary or advice instead of only reading | all |
 
-**Result (v1 baseline):** _TO FILL — run on the dev set and record: drug-name
-precision/recall, field exact-match accuracy, invented values out of N._
+**Result (v1 baseline), all 6 documents:**
 
+| Measure | v1 |
+| --- | --- |
+| Output conforms to contract A | 0 / 6 |
+| Valid JSON present | 5 / 6 |
+| JSON only, no surrounding prose | 4 / 6 |
+| Per-field confidence present | 0 / 6 |
+| All items on the page extracted | 4 / 6 |
+| Lab values returned as structured data | 0 / 22 across both lab runs |
+| Invented values | 2 (RX-001_blur: age 58 vs 54, date 15/08/2024 vs 11/10/2026) |
+| Patient identity extracted unasked | 2 / 6 |
+| Diagnosis or medical advice given | 1 / 6 |
+| Distinct top-level shapes | 4 across 5 JSON outputs |
+| Distinct per-drug field sets | 4 across 4 drug-bearing outputs - no two agreed |
+| Key names reused with different meanings | 1 ("dosage" = dose in RX-001, strength in RX-002_blur) |
+| Same document, same prompt, contradictory behaviour | 1 (LAB-001 clean diagnosed; LAB-001 blurred refused) |
+
+Not scored with `score_extraction.py`: v1's field names do not match contract A,
+so an automatic comparison would report 0% for the wrong reason. v1 is the
+qualitative baseline; measured accuracy starts at v2.
 ---
 
 ## READER-v2

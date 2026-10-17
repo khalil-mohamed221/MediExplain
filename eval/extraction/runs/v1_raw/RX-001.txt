@@ -1,0 +1,32 @@
+{
+  "prescriptions": [
+    {
+      "medicine": "Amoxicillin",
+      "strength": "500 mg",
+      "dosage_form": "capsule",
+      "dosage": "1 capsule",
+      "frequency": "Three times a day (TID)",
+      "route": "Oral (PO)",
+      "duration": "7 days",
+      "instructions": "finish the full course"
+    },
+    {
+      "medicine": "Ibuprofen",
+      "strength": "400 mg",
+      "dosage_form": "tablet",
+      "dosage": "1 tablet",
+      "frequency": "Twice a day (BID) as needed (PRN) for pain",
+      "route": "Oral",
+      "instructions": "take after food"
+    },
+    {
+      "medicine": "Lisinopril",
+      "strength": "10 mg",
+      "dosage_form": "tablet",
+      "dosage": "1 tablet",
+      "frequency": "Once daily (QD) in the morning",
+      "route": "Oral",
+      "instructions": "continue long term"
+    }
+  ]
+}

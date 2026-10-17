@@ -1,0 +1,28 @@
+{
+  "patient_info": {
+    "name": "Karim Belhaj",
+    "age": "58 y",
+    "sex": "M",
+    "date": "15/08/2024"
+  },
+  "prescriptions": [
+    {
+      "medicine": "Amoxicillin",
+      "dose": "500 mg",
+      "instructions": "1 capsule PO TID x 7 days",
+      "notes": "finish the full course"
+    },
+    {
+      "medicine": "Ibuprofen",
+      "dose": "400 mg",
+      "instructions": "1 tab BID PRN pain",
+      "notes": "after food"
+    },
+    {
+      "medicine": "Lisinopril",
+      "dose": "10 mg",
+      "instructions": "1 tab QD in the morning",
+      "notes": "continue long term"
+    }
+  ]
+}
