@@ -1,1 +1,9 @@
 test,unit,critical_low,critical_high,source
+Potassium,mEq/L,2.8,6.2,University of Iowa Health Care
+Sodium,mEq/L,120,160,University of Iowa Health Care
+Glucose,mg/dL,50,450,University of Iowa Health Care
+Calcium (total),mg/dL,6.0,13.0,University of Iowa Health Care
+Hemoglobin,g/dL,6,22,University of Iowa Health Care
+White blood cells,k/mm3,1.0,50.0,University of Iowa Health Care
+Platelets,k/mm3,10,1000,University of Iowa Health Care
+INR,, ,4.0,University of Iowa Health Care
