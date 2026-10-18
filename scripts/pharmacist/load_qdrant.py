@@ -36,7 +36,7 @@ def env(name, default=None):
     return default
 
 
-QDRANT = env("QDRANT_URL", "http://localhost:6333").rstrip("/")
+QDRANT = (env("QDRANT_URL") or f"http://localhost:{env('QDRANT_PORT', '6333')}").rstrip("/")   # port from .env
 
 
 def call(method, url, body=None, headers=None, tries=10):

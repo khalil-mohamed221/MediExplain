@@ -1,0 +1,187 @@
+# SETUP — install, run and test MediExplain
+
+Owner: medo (Person 1). Written 2026-10-18 from a real setup on Windows 11. Every command below was run.
+Something not working? Section 11. Short version of the project: [docs/10_Team_Integration_Guide.md](docs/10_Team_Integration_Guide.md).
+
+## 1. What you need
+
+| Tool | Version | Why |
+| --- | --- | --- |
+| Docker Desktop (with `docker compose`) | recent | runs n8n, Postgres and Qdrant |
+| Python | 3.10 or newer | data scripts. **Only the standard library** — no `pip install` needed |
+| Node.js | 20 or newer (tested on 24) | the automatic tests of the Code nodes |
+| Git | any | clone, branch |
+| A Gemini API key | free | reading images, explaining, embeddings ([aistudio.google.com](https://aistudio.google.com)) |
+| An openFDA API key (optional) | free | more downloads per day ([open.fda.gov/apis/authentication](https://open.fda.gov/apis/authentication/)) |
+| Ollama (optional) | any | local models as a backup when Google's free tier is full |
+
+Free tier = separate quotas **per Google project**. If you can, create 2–3 keys in different projects and put them
+all in `.env` (section 3): the scripts and `n8n_local_setup.py` use them all.
+
+## 2. Get the code
+
+```powershell
+git clone https://github.com/khalil-mohamed221/MediExplain.git
+cd MediExplain
+```
+
+## 3. Fill in `.env`
+
+```powershell
+copy .env.example .env      # Git Bash / Linux / Mac: cp .env.example .env
+```
+
+Open `.env` in an editor and fill in. **`.env` is git-ignored: never commit it, never paste it in a chat.**
+
+| Variable | What to put |
+| --- | --- |
+| `PG_USER`, `PG_PASSWORD` | any user name and a password (Postgres inside Docker) |
+| `N8N_ENCRYPTION_KEY` | a long random string (`python -c "import secrets;print(secrets.token_hex(24))"`). **Keep the same one forever** — n8n encrypts credentials with it |
+| `WEBHOOK_URL` | `http://localhost:5678/` for local work (the public address only matters for Telegram) |
+| `N8N_PORT`, `QDRANT_PORT` | the ports on **your** machine. Defaults 5678 / 6333. If another program uses them (error "port is already allocated") choose others, e.g. 5679 / 6334 |
+| `GEMINI_API_KEY`, `GEMINI_API_KEY2`, `GEMINI_API_KEY3` | your Gemini key(s). Only the first is required |
+| `OPENFDA_API_KEY` | optional |
+| `TELEGRAM_BOT_TOKEN` | only Person 1 (not needed for any step below) |
+| `USER_HASH_SECRET` | any secret word (used to hash the Telegram id) |
+
+The check that the file is readable: `docker compose config --quiet` prints nothing when it is fine; an error
+mentioning a line number means that line is not `NAME=value`.
+
+## 4. Start the stack
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+You should see three services **running**: `n8n`, `postgres`, `qdrant`. The first start pulls the images
+(a few minutes) and creates the database `mediexplain` with its 4 tables (`sql/init/`, runs **once**).
+
+- n8n: `http://localhost:<N8N_PORT>` (default 5678)
+- Qdrant dashboard: `http://localhost:<QDRANT_PORT>/dashboard` (default 6333)
+
+Stop: `docker compose stop`. Start again: `docker compose start`. **Delete all data** (database, n8n, Qdrant):
+`docker compose down -v` — only when you really want a clean start.
+
+## 5. First visit to n8n, then load the workflows
+
+1. Open n8n, create the owner account (any email/password; it stays on your computer). Skip the survey.
+2. Load everything with one command:
+
+```powershell
+python scripts/dev/n8n_local_setup.py
+```
+
+It **deletes all workflows and credentials of your local n8n** (a dev database — never run it on a shared server),
+then creates the credentials `Gemini - key 1…3` (from `.env`) and `Qdrant - local`, imports `SW_Router` and
+`SW_Pharmacist` and **publishes** them, and adds three test workflows. You should see 5 workflows in the screen.
+
+Manual alternative (UI): Workflows → ⋯ → Import from file → pick the JSON; then open each Gemini/Qdrant node and
+choose your credential. A sub-workflow must be **published** (top right) before another workflow can call it.
+
+## 6. Load the knowledge bases into Qdrant
+
+Qdrant data lives in a Docker volume, **not** in git. Two ways:
+
+### A. Restore a snapshot — fastest, costs no quota (recommended)
+
+Ask Person 1 for the files `drugs_sections.snapshot` (46 MB) and `drugs_fixed.snapshot` and put them in
+`backups/qdrant/` (create the folder). Then:
+
+```powershell
+python scripts/dev/qdrant_snapshot.py restore drugs_sections
+python scripts/dev/qdrant_snapshot.py restore drugs_fixed
+```
+
+Expected: `restored drugs_sections: 1508 points`. (Person 1 makes a snapshot with
+`python scripts/dev/qdrant_snapshot.py save <collection>`.)
+
+### B. Build from scratch (needs internet and a Gemini key; hours on the free tier)
+
+The raw FDA labels are already in git (`data/drugs_raw/`), so steps 1–2 are optional.
+
+| Step | Command | Result |
+| --- | --- | --- |
+| 1. download labels (optional) | `python scripts/pharmacist/fetch_openfda.py` | `data/drugs_raw/*.json`, 59 drugs |
+| 2. clean into 7 sections + alias table | `python scripts/pharmacist/build_dataset.py` | `data/drugs_processed/`, `data/brand_to_generic.csv` |
+| 3. cut into chunks A and B | `python scripts/pharmacist/chunking.py` | `data/chunks/*.jsonl` — A 1,377, B 1,508 |
+| 4. embed + load | `python scripts/pharmacist/load_qdrant.py` | collections `drugs_sections`, `drugs_fixed` |
+
+Step 4 embeds 2,885 chunks. The free tier allows about **1,000 embeddings per key per day**, so with one key it
+takes 3 days; with three keys one day. The script **resumes** where it stopped and switches keys by itself. When it
+says "Daily quota used up", run it again later.
+
+## 7. Run the automatic tests (no internet needed)
+
+| Command | Expected |
+| --- | --- |
+| `python scripts/check_data.py` | `data check OK` |
+| `node scripts/test_router.js` | `25/25 passed` |
+| `node scripts/pharmacist/test_pharmacist.js` | 37 × `PASS`, then `all passed` |
+| `node scripts/lab/test_lab_rules.js` | `pass 18`, `fail 0` |
+| `python eval/extraction/score_extraction.py eval/extraction/runs/v2 test_set/ground_truth` | `field exact-match 97.2%`, `INVENTED VALUES 0` |
+| `python eval/pharmacist/score_pharmacist.py eval/pharmacist/runs/v1 eval/pharmacist/runs/v2 eval/pharmacist/runs/v3` | the v1/v2/v3 table |
+
+Run `python scripts/check_data.py` **before every push**.
+
+## 8. Run and test the workflows in n8n
+
+Step by step, with what to click and what you must see: **[docs/09_Manual_Test_Guide.md](docs/09_Manual_Test_Guide.md)**.
+In short: open `TEST - Router (5 cases)` → Execute workflow; open `TEST - Pharmacist RX-001` → Execute workflow
+(about 1 minute, uses Gemini). Same from the command line:
+
+```powershell
+docker compose exec -e N8N_RUNNERS_BROKER_PORT=5699 n8n n8n execute --id=testRouter --rawOutput
+```
+
+## 9. Everyday commands
+
+| I want to… | Command |
+| --- | --- |
+| rebuild `SW_Pharmacist.json` after changing its prompt or Code files | `python scripts/pharmacist/build_sw_pharmacist.py`, then `python scripts/dev/n8n_local_setup.py` |
+| re-generate the 7 stub workflows | `python scripts/make_stubs.py` |
+| rebuild the lab rules code from the CSV tables | `python scripts/lab/build_lab_code.py` |
+| back up a collection | `python scripts/dev/qdrant_snapshot.py save <collection>` |
+| export my workflow to git | n8n: open it → ⋯ → Download → save in `workflows/` (check there is no key inside) |
+| see n8n logs | `docker compose logs -f n8n` |
+
+## 10. Windows notes
+
+- Use **PowerShell** for `git`. In Git Bash inside some editors `git` is not found.
+- Git Bash rewrites `/home/...` paths. Prefix a command with `MSYS_NO_PATHCONV=1` or use PowerShell.
+- Multi-line `git commit -m` with double quotes breaks in PowerShell 5: write the message in a file and use
+  `git commit -F file.txt`.
+- `python -I` (isolated mode) hides installed packages; our scripts need none, so it is fine either way.
+- If your Python prints `UnicodeEncodeError`, the console is cp1252: set `PYTHONIOENCODING=utf-8`.
+- Line endings are forced to LF by `.gitattributes`; the "CRLF will be replaced" git warnings are harmless.
+
+## 11. Troubleshooting
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| `port is already allocated` | another program uses 5678 or 6333 | change `N8N_PORT` / `QDRANT_PORT` in `.env`, `docker compose up -d` |
+| `failed to read .env: line N: key cannot contain a space` | a line of `.env` is not `NAME=value` | fix that line (never share the file) |
+| n8n has no workflows | fresh database | `python scripts/dev/n8n_local_setup.py` |
+| `service 'n8n' is not running` | stack stopped | `docker compose up -d` |
+| a node says "too many requests" / HTTP 429 | Google free-tier limit | wait 1 minute; per-day limits come back after about 24 h; use another key's credential |
+| a drug shows `found_in_db: false` with `error: "agent_failed"` | the label search failed (usually 429) — not "unknown drug" | same as above |
+| "Workflow is not active and cannot be executed" | the called sub-workflow is not published | publish it (UI), or `n8n publish:workflow --id=<id>` then restart n8n |
+| you changed a workflow but n8n runs the old one | n8n 2.x CLI publish keeps the old published version after a re-import | publish again in the UI, or re-run `n8n_local_setup.py` |
+| `value too long for type character varying(36)` in the n8n log | a node `id` longer than 36 characters | use UUIDs as node ids (the builder scripts do) |
+| a run hangs for many minutes | a Google call that never answers | workflows carry `executionTimeout` (10 min); stop with `docker compose restart n8n` |
+| Qdrant collection missing / empty | not loaded yet | section 6 |
+| `Access to the file is not allowed` (Read/Write Files node) | n8n may only read `/home/node/test_set` | already configured in `docker-compose.yml` |
+| 429 when loading the embeddings | free-tier embeddings 1,000/day/key | run the script again later, or add keys |
+
+## 12. n8n 2.x notes (why the image is pinned to 2.43.7)
+
+Learned by running things for real; details in [docs/08_Project_Guide_and_Progress.md](docs/08_Project_Guide_and_Progress.md):
+sub-workflows must be published; node ids ≤ 36 characters; the Agent option `batching` makes the agent loop (do not
+use it); the old `toolHttpRequest` node fails — use the HTTP Request node as a tool; a Google call has no timeout of
+its own — set `executionTimeout`; free-tier model limits are very different per model.
+
+## 13. Not built yet
+
+`MAIN` (Telegram), `SW_Lab` and `SW_History` (real versions), `SW_Safety`, `SW_Writer`, `ING — Lab guides`
+(`lab_guides` collection), `EVAL — Retrieval`, `ERR — Error handler`. The seven stubs in `workflows/stubs/` fill the
+gaps so the whole chain can already be exercised.

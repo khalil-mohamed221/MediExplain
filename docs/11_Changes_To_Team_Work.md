@@ -1,0 +1,119 @@
+# What we changed in the team's work — and why
+
+Owner: medo (Person 1). 2026-10-18. Every line below was checked against git (the files compared are the
+branch tips on GitHub and `main`), and the history of every original is kept: nothing was force-pushed or deleted
+from history; each branch was merged with `git merge --no-ff`.
+
+**Short answer**
+
+| Teammate / branch | Changed? | Size |
+| --- | --- | --- |
+| Person 2 — `p2-reader` (yassine) | **Yes, 3 small fixes** + 2 findings turned into rules | 4 files, 15 lines added / 7 removed |
+| Person 3 — `ons-feature` (ons) | **Yes, replaced by a rebuild** (the idea kept, the content not) | 51 files: 21 rewritten in place, 30 removed |
+| Person 4 — `p4-lab-rag` (mohamedaziz) | **No** (merged exactly as delivered), only a checker added in *our* files | 0 files of theirs changed |
+| Person 5 — `p5-prompts-safety` (asma) | **Not merged yet**, untouched | — |
+| `p6-evaluation` (lotussiem) | **Not merged yet**, untouched | — |
+
+---
+
+## 1. Person 2 — Reader and Voice (`p2-reader`, merged)
+
+Their work (SW_Reader, SW_Voice, 3 documents + 9 degraded copies, ground truth, scorer, 6 scored runs, report
+section 5) was merged first and **kept intact**. We changed:
+
+| # | File | What was wrong | Evidence | What we did |
+| - | ---- | -------------- | -------- | ----------- |
+| 1 | `scripts/parse_reader_output.js` and the Code node inside `workflows/SW_Reader.json` | Gemini copies a table cell that wraps over two lines ("Glucose,⏎fasting") as a **real line break inside a JSON string**; `JSON.parse` rejects it, so the Reader would answer `invalid_json` on the clean lab report | their own committed `eval/extraction/runs/v2/LAB-001.json` could not be parsed | **How:** line breaks and tabs become spaces before parsing (inside JSON they are only whitespace, so the data is unchanged). The Code node in the workflow was updated to the same code. **Check:** all 3 clean runs now parse (`tests=11`, `drugs=3`, `drugs=4`) |
+| 2 | `eval/extraction/score_extraction.py` | (a) read files with the Windows default encoding and crashed; (b) the degraded runs (`RX-001_blur.json`) were looked up as ground truth `RX-001_blur.json`, which does not exist, so they were skipped — the "degraded" score could not be reproduced; (c) same crash on the raw model output | running it printed a traceback, then "no ground truth for …_blur.json" | **How:** read UTF-8, parse with `strict=False`, map `*_blur/_angle/_shadow` to the clean document's ground truth (exactly what `test_set/documents/README.md` says). **Check:** it reproduces their numbers: clean **97.2 % (70/72)**, 0 invented values; degraded rows match `v2_blur.csv` |
+| 3 | `docker-compose.yml` | their two lines (`./test_set` volume, `N8N_RESTRICT_FILE_ACCESS_TO`) are **kept**; we only added `N8N_PORT` / `QDRANT_PORT` variables and pinned the n8n image to 2.43.7 | — | needed because 5678/6333 were already taken on one machine |
+
+**Their findings, turned into rules (nothing of theirs was overruled):**
+
+| Their finding | What we did |
+| ------------- | ----------- |
+| Critical potassium 6.8 read as 5.3 on a blurred photo, confidence 0.75, nothing flags it | Router accepts a `second_read` (second independent Reader run); **any disagreement ⇒ `confirm`**. Tested: blurred read vs clean read ⇒ `confirm` on potassium, hemoglobin, platelets. *MAIN must still call the Reader twice for lab reports (not built).* |
+| The Reader invents a document when given no image (legibility 0.98) | recorded in `prompts/ROUTER.md`; **MAIN must check in code that a file is attached**; legibility is not used as a safety signal |
+| Unit spelling varies (`k/mm³` vs `10^3/mm3`) | the Router compares units in a canonical form; P4's lab rules already normalise them |
+| 4 contract questions (dose verbatim, PRN, instructions field, units) | listed with a recommendation in `docs/10_Team_Integration_Guide.md` §8 — **need the team's decision** |
+
+**Not changed, but you should know:** the Reader uses `gemini-3.8-flash`, which allows **20 requests per day** on the
+free tier (measured). That is about 20 documents a day per key.
+
+---
+
+## 2. Person 3 — drug RAG and Pharmacist (`ons-feature`, replaced)
+
+This is the big one, so the reasoning is written out. Their branch had the right **idea** (download FDA labels →
+two chunkings → Qdrant → an agent) and we kept that structure and the file names where we could. The content was
+not usable:
+
+| What we found (measured) | Consequence |
+| ------------------------ | ----------- |
+| The label fetched for **metformin was "sitagliptin and metformin"**, for lisinopril "lisinopril and hydrochlorothiazide", for amoxicillin "amoxicillin and clavulanate" — a plain-name search returns combination products first (the task file warns about it) | the bot would explain the wrong medicine |
+| Every vector was `[0.1] * 384` (a placeholder) | no real similarity search, so chunking A vs B could not be compared |
+| 10 drugs, 5 sections; side effects were empty for OTC drugs | far from the planned ~60 drugs and the data dictionary's 7 sections |
+| Output not contract B: `sources` was `["openFDA","Qdrant"]`; `as_prescribed` had a dangling "for" when no duration; no brand lookup; interactions from 4 hand-typed entries (2 pairs, each written both ways); a Python script, not an n8n sub-workflow | MAIN could not call it |
+
+**What we did, and how** (all in `scripts/pharmacist/`, `workflows/code/SW_Pharmacist_*.js`,
+`prompts/PHARMACIST.md`):
+
+1. **Exact generic-name query** (`openfda.generic_name.exact`), newest label, **oral first**, **adult products** —
+   the first rebuild still returned an IV label for acetaminophen/pantoprazole and a children's syrup. 59 drugs.
+2. **The 7 section ids of the data dictionary**, headings and cross-references stripped; **188 aliases**
+   (openFDA brands + short names + common Tunisian/French brands); ambiguous aliases dropped.
+3. **Chunks:** A = 1,377, B = 1,508. **Real embeddings** (`gemini-embedding-001`, 3,072-d), loader that resumes,
+   rotates keys and survives a network drop.
+4. **`SW_Pharmacist` as a real n8n workflow:** brand→generic and `as_prescribed` in code → agent with two tools
+   (`drug_label_search` filtered to the drug, `openfda_label` fallback) → code assembles contract B → interaction check
+   in code from the label text. 37 tests on the exact code in the workflow.
+5. **Prompt v1 → v3 with numbers** and the failures found (card in `prompts/PHARMACIST.md`): jargon 54 % → 10 %; a
+   dosing schedule copied from the label (contradicting the doctor) 0/3 → 3/6 → 0/6 thanks to a code filter.
+
+**Where their work is:** the merge commit `d24843c` and the branch `origin/ons-feature` keep every original file.
+Of their 51 files: 0 kept as they were, 21 rewritten in place (same names: `fetch_openfda.py`, `build_dataset.py`,
+`chunking.py`, `load_qdrant.py`, `drug_list.csv`, 16 per-drug JSON files), 30 removed or renamed (the 10 + 10 per-drug
+chunk files; the interaction dictionary; 4 per-drug files whose names changed because the drug key now carries the
+salt, e.g. `metformin` → `metformin_hydrochloride`; the Python agent `pharmacist_agent.py` and 4 small helper scripts).
+
+*Our own slip, fixed:* one commit on `main` (`7bfed42`) removed their files by mistake while committing something
+else; the next commit (`065b3a7`) restored them, and only then was the rebuild merged. No history was rewritten.
+
+**For ons — what to take from it:** (1) always check the first result's `generic_name` matches what you asked;
+(2) a placeholder vector hides every retrieval problem; (3) `SW_Pharmacist` and the interaction check are now yours to
+explain in the Q&A — `docs/08_Project_Guide_and_Progress.md` §2 has the reasoning, `docs/09` the hands-on test.
+
+---
+
+## 3. Person 4 — lab knowledge base and rules (`p4-lab-rag`, merged as delivered)
+
+**Nothing of theirs was changed**: the 46 tests, ranges, 11 critical values, 47 conversions, the 171-record
+corpus, the lab rules and their 18 tests are byte-identical to the branch (verified by comparing file hashes). Their
+tests pass on `main`.
+
+What we added, in files **we** own: their note asked for `data/unit_conversions.csv` to be in the data dictionary
+and the checker. Done: `data/README.md` documents it and `scripts/check_data.py` now verifies that every rule's test
+exists, `to_unit` is the test's canonical unit, and `multiply_by`/`add` are numbers (all 47 rows pass).
+
+Their other note — that `p5-prompts-safety` also writes `data/critical_values.csv` in a format that fails the checker —
+is handled by keeping their version when P5 is merged.
+
+---
+
+## 4. Not merged yet (untouched)
+
+- **`p5-prompts-safety` (asma):** `WRITER.md`, `SAFETY_JUDGE.md` (v1 prompts), `redteam.csv` (19 cases),
+  and a `critical_values.csv` that conflicts with P4's. To be merged when we reach Safety/Writer.
+- **`p6-evaluation` (lotussiem):** a test set (10 prescriptions + 10 lab reports as text, ground truth, 5 smoke
+  documents, 40 queries), a draft `SW_Lab` and `ING_Lab_guides`. It was cut from an older `main`, so a plain merge
+  would overwrite `README.md` and `docker-compose.yml` with old versions; its `split.csv`/`queries.csv` use another
+  layout than `data/README.md` (fails the checker); its workflows keep placeholder keys in URLs and
+  `host.docker.internal` addresses. Plan: import its test set and workflows selectively and adapt them — with their
+  authorship kept in the commit message.
+
+---
+
+## 5. New things that are ours (for completeness)
+
+`SW_Router` (+ 25 tests, prompt card), `scripts/dev/n8n_local_setup.py`, `scripts/dev/qdrant_snapshot.py`,
+`SETUP.md`, `docs/08–11`, key rotation in the loader, port variables in `docker-compose.yml`,
+`contracts/README.md` §5–7 (Router `second_read`, n8n 2.x publishing, `agent_failed`).

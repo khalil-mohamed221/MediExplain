@@ -25,3 +25,6 @@ __pycache__/
 *.mp3
 *.wav
 !workflows/stubs/*.json
+
+# Local backups (Qdrant snapshots etc.): shared by file, never committed
+backups/
