@@ -14,7 +14,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = ROOT / "workflows" / "code"
-MODEL = "models/gemini-3.8-flash"
+# Free tier, measured 18 Oct: gemini-3.8-flash = 20 requests/DAY, gemini-3.5-flash = 5 requests/MINUTE
+# (an agent uses ~3 per drug, so both failed with 429 on one prescription). gemini-3.5-flash-lite took a
+# burst of 12 calls without a refusal.
+MODEL = "models/gemini-3.5-flash-lite"
 QDRANT_URL = "http://qdrant:6333"          # docker-compose service name, seen from the n8n container
 GEMINI = {"googlePalmApi": {"id": "geminiCredential", "name": "Gemini - medo"}}
 QDRANT = {"qdrantApi": {"id": "qdrantCredential", "name": "Qdrant - local"}}
@@ -79,7 +82,9 @@ nodes = [
         "options": {"systemMessage": prompt(), "maxIterations": 5}},
         onError="continueRegularOutput", **RETRY),
     node("Gemini chat", "@n8n/n8n-nodes-langchain.lmChatGoogleGemini", 1, [520, 300],
-         {"modelName": MODEL, "options": {"temperature": 0, "maxOutputTokens": 2048}}, credentials=GEMINI),
+         # 8192: gemini-3.8-flash spends output tokens on thinking; with 2048 the JSON answer was cut
+         # ("empty response to the Structured Output Parser").
+         {"modelName": MODEL, "options": {"temperature": 0, "maxOutputTokens": 8192}}, credentials=GEMINI),
     node("drug_label_search", "@n8n/n8n-nodes-langchain.vectorStoreQdrant", 1.3, [700, 300], {
         "mode": "retrieve-as-tool",
         "toolDescription": "Search the official label of the medicine you are explaining (already filtered to it). "

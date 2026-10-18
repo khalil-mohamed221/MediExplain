@@ -12,8 +12,11 @@ return $input.all().map((item, i) => {
   const r = resolved[i].json;
   let out = item.json.output;
   if (typeof out === 'string') { try { out = JSON.parse(out); } catch (e) { out = null; } }
-  const failed = Boolean(item.json.error) || !out || typeof out !== 'object';
+  let failed = Boolean(item.json.error) || !out || typeof out !== 'object';
   const found = !failed && out.found === true && Boolean(text(out.purpose) || list(out.warnings, 3).length);
+  // The drug IS in our database, so "not found" means the label search failed (quota, timeout), not that
+  // the drug is unknown. Seen 18 Oct: embedding quota exhausted -> agent said found=false for ibuprofen.
+  if (!found && r.in_corpus) failed = true;
   return { json: {
     name_on_doc: r.name_on_doc,
     generic: r.generic,

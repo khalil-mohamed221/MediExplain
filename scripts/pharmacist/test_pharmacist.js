@@ -76,6 +76,9 @@ const failed = run({ drugs: RX1.drugs.slice(0, 1) }, () => ({ error: 'The model 
 check('agent error -> found_in_db false + error "agent_failed" (not "not in database")',
   failed.drugs[0].found_in_db === false && failed.drugs[0].error === 'agent_failed' && isContractB(failed));
 check('normal drug has no error field', !('error' in r1.out.drugs[0]));
+const toolDown = run({ drugs: RX1.drugs.slice(1, 2) }, () => ({ output: { found: false, purpose: '', how_to_take: '', common_side_effects: [], warnings: [], sources: [] } })).out;
+check('in-corpus drug answered "not found" (search failed) -> error agent_failed', toolDown.drugs[0].error === 'agent_failed');
+check('out-of-corpus drug "not found" -> no error (really unknown)', !('error' in r2.out.drugs[1]));
 const lying = run({ drugs: RX1.drugs.slice(0, 1) }, () => ({ output: { found: true, purpose: '', how_to_take: 'x', common_side_effects: ['x'], warnings: [], sources: [] } })).out;
 check('found=true but no purpose/warnings -> not found', lying.drugs[0].found_in_db === false);
 const asString = run({ drugs: RX1.drugs.slice(0, 1) }, (r) => ({ output: JSON.stringify(goodAgent(r).output) })).out;

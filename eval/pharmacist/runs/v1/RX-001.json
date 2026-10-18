@@ -1,0 +1,87 @@
+{
+ "drugs": [
+  {
+   "name_on_doc": "Amoxicillin",
+   "generic": "amoxicillin",
+   "as_prescribed": "1 capsule 3 times a day for 7 days",
+   "purpose": "Amoxicillin is a penicillin-class antibacterial indicated for treatment of infections due to susceptible strains of designated microorganisms.",
+   "how_to_take": "To minimize the potential for gastrointestinal intolerance, amoxicillin tablets should be taken at the start of a meal as your doctor wrote",
+   "common_side_effects": [
+    "diarrhea",
+    "rash",
+    "vomiting",
+    "nausea"
+   ],
+   "warnings": [
+    "Discontinue amoxicillin if an allergic reaction occurs.",
+    "Instruct patients to stop taking amoxicillin tablets immediately and promptly report the first signs or symptoms of skin rash, mucosal lesions, or any other sign of hypersensitivity.",
+    "If watery and bloody stools occur, patients should contact their physician as soon as possible."
+   ],
+   "found_in_db": true,
+   "sources": [
+    "indications_and_usage",
+    "dosage_and_administration",
+    "warnings_and_cautions",
+    "adverse_reactions",
+    "information_for_patients"
+   ]
+  },
+  {
+   "name_on_doc": "Ibuprofen",
+   "generic": "ibuprofen",
+   "as_prescribed": "1 tab twice a day as needed",
+   "purpose": "Ibuprofen tablets are indicated for relief of the signs and symptoms of rheumatoid arthritis and osteoarthritis, for relief of mild to moderate pain, and for the treatment of primary dysmenorrhea.",
+   "how_to_take": "If gastrointestinal complaints occur, administer ibuprofen tablets with meals or milk, as your doctor wrote",
+   "common_side_effects": [
+    "gastrointestinal discomfort",
+    "ulcers",
+    "bleeding"
+   ],
+   "warnings": [
+    "Stop taking ibuprofen tablets immediately if you develop any type of rash or fever and contact your healthcare provider.",
+    "Stop therapy and seek immediate medical therapy if signs of hepatotoxicity occur.",
+    "Seek immediate emergency help if signs of an anaphylactoid reaction occur."
+   ],
+   "found_in_db": true,
+   "sources": [
+    "indications_and_usage",
+    "dosage_and_administration",
+    "warnings_and_cautions"
+   ]
+  },
+  {
+   "name_on_doc": "Lisinopril",
+   "generic": "lisinopril",
+   "as_prescribed": "1 tab once a day",
+   "purpose": "Treatment of high blood pressure, adjunctive therapy for heart failure, and reduction of mortality in acute myocardial infarction.",
+   "how_to_take": "Take orally as your doctor wrote.",
+   "common_side_effects": [
+    "Headache",
+    "Dizziness",
+    "Cough",
+    "Hypotension"
+   ],
+   "warnings": [
+    "Discontinue lisinopril as soon as pregnancy is detected because it can cause injury and death to the developing fetus.",
+    "Discontinue lisinopril immediately and seek medical care if you develop angioedema such as swelling of the face, lips, tongue, or difficulty breathing.",
+    "Monitor renal function periodically and watch for signs of acute renal failure or hyperkalemia."
+   ],
+   "found_in_db": true,
+   "sources": [
+    "indications_and_usage",
+    "adverse_reactions",
+    "warnings_and_cautions"
+   ]
+  }
+ ],
+ "interactions": [
+  {
+   "drugs": [
+    "ibuprofen",
+    "lisinopril"
+   ],
+   "note": "NSAIDS: Increased risk of renal impairment and loss of antihypertensive efficacy",
+   "source": "lisinopril: drug_interactions"
+  }
+ ]
+}

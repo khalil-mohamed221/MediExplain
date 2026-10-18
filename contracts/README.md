@@ -30,6 +30,9 @@ which are also the single source of truth for the stubs (`python scripts/make_st
    with confidence 0.75). See `prompts/ROUTER.md`.
 6. **n8n 2.x only calls published sub-workflows.** Every `SW_*` workflow must be published
    (active) before MAIN can call it. CLI: `n8n publish:workflow --id=<id>`, then restart n8n.
+   **After re-importing an updated workflow, publish it again in the UI.** In n8n 2.43.7 the CLI
+   publish does not move the published version of a re-imported workflow, so MAIN silently keeps
+   calling the old one (seen on SW_Pharmacist, 18 Oct: runs used the first draft).
 7. **Contract B drug may carry `"error": "agent_failed"`** (with `found_in_db: false`) when the Pharmacist
    agent could not run (quota, timeout). The Writer must then say "we could not check this medicine right
    now", not "not in our database". Absent in normal runs.

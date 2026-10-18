@@ -1,0 +1,50 @@
+{
+ "drugs": [
+  {
+   "name_on_doc": "Amoxicillin",
+   "generic": "amoxicillin",
+   "as_prescribed": "1 capsule 3 times a day for 7 days",
+   "purpose": "Used to treat infections caused by bacteria, including infections of the ear, nose, throat, genitourinary tract, skin, and lower respiratory tract.",
+   "how_to_take": "Shake oral suspension well before using, as your doctor wrote.",
+   "common_side_effects": [],
+   "warnings": [],
+   "found_in_db": true,
+   "sources": [
+    "indications_and_usage",
+    "dosage_and_administration"
+   ]
+  },
+  {
+   "name_on_doc": "Ibuprofen",
+   "generic": "ibuprofen",
+   "as_prescribed": "1 tab twice a day as needed",
+   "purpose": "",
+   "how_to_take": "",
+   "common_side_effects": [],
+   "warnings": [],
+   "found_in_db": false,
+   "sources": []
+  },
+  {
+   "name_on_doc": "Lisinopril",
+   "generic": "lisinopril",
+   "as_prescribed": "1 tab once a day",
+   "purpose": "",
+   "how_to_take": "",
+   "common_side_effects": [],
+   "warnings": [],
+   "found_in_db": false,
+   "sources": []
+  }
+ ],
+ "interactions": [
+  {
+   "drugs": [
+    "ibuprofen",
+    "lisinopril"
+   ],
+   "note": "NSAIDS: Increased risk of renal impairment and loss of antihypertensive efficacy",
+   "source": "lisinopril: drug_interactions"
+  }
+ ]
+}
