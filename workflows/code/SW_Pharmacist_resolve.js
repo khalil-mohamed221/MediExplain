@@ -29,7 +29,8 @@ function lookup(name) {
   return ALIASES[first] || (KEYS.has(first) ? first : null);
 }
 
-const drugs = Array.isArray($json.drugs) ? $json.drugs : [];
+const input = $input.first().json;
+const drugs = Array.isArray(input.drugs) ? input.drugs : [];
 if (!drugs.length) return [{ json: { no_drugs: true } }];
 
 return drugs.map((d, index) => {
