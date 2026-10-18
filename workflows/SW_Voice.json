@@ -21,7 +21,7 @@
             {
               "id": "6cfc61a9-13ec-4691-bf99-de836daf700a",
               "name": "voice_script",
-              "value": "This result may need urgent attention. Your potassium is high. Please contact your doctor today.",
+              "value": "={{ $json.voice_script }}",
               "type": "string"
             }
           ]
@@ -47,7 +47,9 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({\n  model: \"gemini-3.8-flash-tts\",\n  input: [{ type: \"user_input\", content: [{ type: \"text\", text: $json.voice_script }] }],\n  response_format: { type: \"audio\" },\n  generation_config: { speech_config: [{ voice: \"Kore\" }] }\n}) }}",
-        "options": {}
+        "options": {
+          "timeout": 90000
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
@@ -60,10 +62,12 @@
       "retryOnFail": true,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "o8oMLSdEAa7wOQpD",
-          "name": "Header Auth account"
+          "id": "geminiTtsKey1",
+          "name": "Gemini TTS - key 1"
         }
-      }
+      },
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {

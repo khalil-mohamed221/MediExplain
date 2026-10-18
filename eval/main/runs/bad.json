@@ -1,0 +1,25 @@
+{
+  "workflow": "testPipeBad",
+  "seconds_total": 282.0,
+  "cases": [
+    {
+      "id": "RX-001-blur",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": true,
+      "audio_size": "yes",
+      "reply_html": "<b>Your prescription</b>\n• <b>Amoxicillin</b>: 1 capsule 3 times a day for 7 days. Treats bacterial infections in the body. It may cause diarrhea, rash, vomiting, or nausea. Call your doctor right away if you have a serious allergic reaction, severe vomiting, or watery and bloody stools.\n• <b>Ibuprofen</b>: 1 tab twice a day as needed. Treats arthritis, pain, and painful periods. Take it with meals or milk if your stomach hurts. It may cause stomach discomfort. Call your doctor right away if you have a rash, fever, yellow skin or eyes, trouble breathing, or swelling.\n• <b>Lisinopril</b>: 1 tab once a day. Lowers high blood pressure, helps with heart failure, and helps after a heart attack. It may cause headache, dizziness, cough, or low blood pressure. Call your doctor right away if your face, lips, or tongue swell, if you might be pregnant, or if you faint.\n\n⚠️ <b>Ibuprofen and Lisinopril together:</b> Taking ibuprofen and lisinopril together can cause kidney problems and make the blood pressure medicine work less well. Ask your doctor or pharmacist about taking these together.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes medicines to treat bacterial infections, relieve pain, and lower blood pressure. Take them as directed and watch for side effects like stomach discomfort, dizziness, or rash. Be careful taking ibuprofen and lisinopril together, as they can affect your kidneys and blood pressure control. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "LAB-001-blur",
+      "outcome": "reject_reader_error",
+      "route": "reject",
+      "audio_size": null,
+      "reply_html": "I could not read your document right now. Please try again in a few minutes, or send a clearer photo."
+    }
+  ]
+}

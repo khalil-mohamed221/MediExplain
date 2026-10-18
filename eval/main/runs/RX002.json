@@ -1,0 +1,18 @@
+{
+  "workflow": "testPipeRX002",
+  "seconds_total": 119.3,
+  "cases": [
+    {
+      "id": "RX-002",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": true,
+      "audio_size": "yes",
+      "reply_html": "<b>Your prescription</b>\n• <b>Augmentin</b>: 1 tab twice a day for 5 days. Treats bacterial infections. Take it with a meal or snack to avoid an upset stomach. It may cause diarrhea, nausea, skin rashes, or vomiting. Call your doctor right away if you have a serious allergic reaction, a skin rash, or signs of liver problems.\n• <b>Gliclazide</b>: 1 tab once a day before breakfast. This drug is not in our database. Please ask your doctor or pharmacist about it.\n• <b>Metformin</b>: 1 tab twice a day with meals. Used to improve blood sugar control. Swallow the tablets whole and never crush, cut, or chew them. It may cause diarrhea, feeling sick, vomiting, or stomach pain. Call your doctor right away if you have trouble breathing, muscle pain, or feel very weak.\n• <b>Atorvastatin</b>: 1 tab at bedtime. Reduces the risk of heart attack, stroke, and cholesterol levels. Take with or without food. It may cause a stuffy nose, sore throat, joint pain, diarrhea, or pain in your arms or legs. Call your doctor right away if you have unexplained muscle pain or yellow skin or eyes.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes three medicines for infections, blood sugar, and cholesterol. Take them with food as directed and watch for side effects like stomach upset or muscle pain. Call your doctor right away if you notice any serious warning signs. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    }
+  ]
+}

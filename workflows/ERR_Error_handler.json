@@ -1,0 +1,84 @@
+{
+  "name": "ERR - Error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e04bfe4d-ebc6-5f7f-92fa-4b9f4204d5a8",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// A crash anywhere: keep a short, patient-free line. n8n's error text can quote parts of the data, so it is cut.\nconst j = $input.first().json || {};\nconst ex = j.execution || {};\nconst clip = (s, n) => String(s === undefined || s === null ? '' : s).replace(/[\\u0000-\\u001f]/g, ' ').slice(0, n);\nreturn [{ json: { workflow: clip((j.workflow || {}).name, 80), node: clip(ex.lastNodeExecuted, 80),\n  message: clip((ex.error || {}).message || 'unknown error', 300), execution_id: clip(ex.id, 40) } }];"
+      },
+      "id": "efcdd872-0689-5245-9136-bbc2ea7887af",
+      "name": "Format error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "INSERT INTO error_log (workflow, node, message, execution_id) VALUES ($1, $2, $3, $4)",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.node, $json.message, $json.execution_id ] }}"
+        }
+      },
+      "id": "5733d42c-28c0-5d3a-a22e-3964a9458eb9",
+      "name": "Write error_log",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "postgresMediexplain",
+          "name": "Postgres - mediexplain"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format error": {
+      "main": [
+        [
+          {
+            "node": "Write error_log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 60
+  },
+  "tags": []
+}
