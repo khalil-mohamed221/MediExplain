@@ -1,0 +1,94 @@
+{
+ "drugs": [
+  {
+   "name_on_doc": "Augmentin",
+   "generic": "amoxicillin and clavulanate potassium",
+   "as_prescribed": "1 tab twice a day for 5 days",
+   "purpose": "Used to treat infections caused by bacteria, such as lower respiratory tract infections, middle ear infections, sinusitis, skin infections, and urinary tract infections.",
+   "how_to_take": "Take it with a meal or snack to avoid an upset stomach, as your doctor wrote.",
+   "common_side_effects": [
+    "diarrhea",
+    "feeling sick",
+    "skin rash",
+    "vomiting"
+   ],
+   "warnings": [
+    "Stop taking it and get medical help right away if you have a serious allergic reaction.",
+    "Stop taking it and report the first signs of a skin rash or skin lesions.",
+    "Stop taking it if you develop signs or symptoms of liver problems or hepatitis."
+   ],
+   "found_in_db": true,
+   "sources": [
+    "indications_and_usage",
+    "dosage_and_administration",
+    "adverse_reactions",
+    "warnings_and_cautions",
+    "information_for_patients"
+   ]
+  },
+  {
+   "name_on_doc": "Gliclazide",
+   "generic": "gliclazide",
+   "as_prescribed": "1 tab once a day",
+   "purpose": "",
+   "how_to_take": "",
+   "common_side_effects": [],
+   "warnings": [],
+   "found_in_db": false,
+   "sources": []
+  },
+  {
+   "name_on_doc": "Metformin",
+   "generic": "metformin hydrochloride",
+   "as_prescribed": "1 tab twice a day",
+   "purpose": "Used to improve blood sugar control in adults with type 2 diabetes mellitus along with diet and exercise.",
+   "how_to_take": "Swallow tablets whole and never crush, cut, or chew. Take once daily with the evening meal, as your doctor wrote.",
+   "common_side_effects": [
+    "diarrhea",
+    "feeling sick or vomiting",
+    "stomach pain",
+    "headache"
+   ],
+   "warnings": [
+    "Stop taking it immediately and get medical help if you have unexplained trouble breathing, muscle pain, feeling very weak, or unusual sleepiness.",
+    "Avoid excessive alcohol intake while taking this medicine.",
+    "Tell your doctor you are taking this medicine before any surgical or radiological procedure."
+   ],
+   "found_in_db": true,
+   "sources": [
+    "indications_and_usage",
+    "dosage_and_administration",
+    "adverse_reactions",
+    "warnings_and_cautions",
+    "information_for_patients"
+   ]
+  },
+  {
+   "name_on_doc": "Atorvastatin",
+   "generic": "atorvastatin calcium",
+   "as_prescribed": "1 tab at bedtime",
+   "purpose": "Used to reduce the risk of heart attack, stroke, and certain heart problems in adults with multiple risk factors or type 2 diabetes, and to reduce low-density lipoprotein cholesterol and triglycerides in adults and certain pediatric patients.",
+   "how_to_take": "Take it orally once daily at any time of the day, with or without food, as your doctor wrote.",
+   "common_side_effects": [
+    "nasopharyngitis",
+    "arthralgia",
+    "diarrhea",
+    "pain in extremity"
+   ],
+   "warnings": [
+    "Report unexplained muscle pain, tenderness, or weakness promptly.",
+    "Stop taking it if serious liver injury or jaundice occurs.",
+    "Breastfeeding is not recommended during treatment."
+   ],
+   "found_in_db": true,
+   "sources": [
+    "indications_and_usage",
+    "dosage_and_administration",
+    "adverse_reactions",
+    "warnings_and_cautions",
+    "information_for_patients"
+   ]
+  }
+ ],
+ "interactions": []
+}

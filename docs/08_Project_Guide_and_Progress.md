@@ -46,7 +46,7 @@ pipeline needs a piece only you own (P1, P4, P6), we stop merging and build it.
 | 2 | **Merge `p2-reader`** (P2: Reader + Voice + 3 test documents) | Found and fixed 2 bugs before merging (below). Re-ran the scorer: **97.2 % field accuracy clean** reproduced. Merged + pushed. |
 | 3 | **Build `SW_Router`** (P1) | Rules in code, 25 tests, runs in real n8n 2.43.7. Added self-consistency check. Merged + pushed. |
 | 4 | **Merge `ons-feature`** (P3) as-is | Kept for history; found it unusable (below). |
-| 5 | **Rebuild P3 drug corpus** (in progress, branch `p3-pharmacist`) | 59 correct labels, 7 patient sections, 188 brand/alias names, 1,377 chunks (A) and 1,508 chunks (B). Next: embed into Qdrant, `SW_Pharmacist` workflow, tests. |
+| 5 | **Rebuild P3 drug corpus + `SW_Pharmacist`** (branch `p3-pharmacist`) | 59 correct labels, 7 patient sections, 188 aliases, chunks A 1,377 / B 1,508, Gemini embeddings in Qdrant, agent workflow with 2 tools, interaction check in code, 33 code tests, real n8n runs on RX-001/RX-002, prompt v1 → v2 measured. |
 | 6 | P4 Lab + History (start from `p4-lab-rag`) | ⬜ |
 | 7 | P6 test set (to 20 docs), 40 queries, retrieval evaluation | ⬜ |
 | 8 | Merge `p5-prompts-safety` (Safety + Writer) | ⬜ |
@@ -89,6 +89,55 @@ The rebuild:
   common Tunisian/French brands by hand (Doliprane, Augmentin, Glucophage, Ventolin…). A name that points
   to two drugs is dropped ("Acid Reducer").
 - *Chunks:* A = 1,377, B = 1,508 (`data/chunks/counts.json`). Same embedding model for both and for queries.
+
+**Step 5 (cont.) — `SW_Pharmacist`, how it works** (`workflows/SW_Pharmacist.json`, built by
+`scripts/pharmacist/build_sw_pharmacist.py`)
+1. *Resolve names (code):* "Augmentin" → `amoxicillin and clavulanate potassium`, "TID" → "3 times a day".
+   `as_prescribed` is built by code from what the Reader read — the model never touches the dose.
+2. *Pharmacist agent (Gemini):* for each drug it chooses its tool — `drug_label_search` (Qdrant, already
+   filtered to that drug, so it cannot read another drug's label) or `openfda_label` (live FDA lookup) for
+   a drug not in our database. Output forced into a JSON schema.
+3. *Assemble (code):* keeps only allowed source names, caps the lists, decides `found_in_db`.
+4. *Interactions (code, no LLM):* for each pair of drugs, look in each one's "drug interactions" label text
+   for the other's name, then its class (NSAIDs, ACE inhibitors...). The note is the label's own words.
+
+**Problems found by running it for real, and the fixes** (good material for "what failed and why"):
+| Problem seen | Cause | Fix |
+| --- | --- | --- |
+| All agent calls failed (HTTP 429) | Free tier: `gemini-3.8-flash` = 20 requests/**day**, `gemini-3.5-flash` = 5/**minute**; one drug needs ~3 calls | Agent uses `gemini-3.5-flash-lite` |
+| "Empty response to the Structured Output Parser" | The model's thinking used the whole 2,048-token output budget | `maxOutputTokens` 8,192 |
+| Ibuprofen reported "not in our database" | Embedding quota ran out, the search failed, the agent honestly said "not found" | Code knows ibuprofen *is* in the database → marks it `agent_failed` so the Writer says "couldn't check right now" |
+| Changes to the workflow had no effect | n8n's CLI publish keeps the old published version after a re-import | Publish again in the UI after every import (written in `contracts/README.md`) |
+| openFDA tool crashed | Old `toolHttpRequest` node does not work in n8n 2.x | Replaced by the HTTP Request node used as a tool |
+| Furosemide + spironolactone flagged | Class word "diuretics" matched inside a sentence about lithium | Search drug names first, class words only after; ignore same-class pairs that are normal combinations |
+| Embedding load stopped at 900/1,508 | Free tier embeddings = 1,000/day | Loader resumes where it stopped; second key; local Ollama models as backup |
+| 4-drug prescription: every call 429 | Free tier `flash-lite` = 15 requests/minute; 4 drugs started together and retried | Drugs go through n8n's Loop Over Items one at a time with a 12 s pause |
+| Run hung for 18 min, then 10 min timeouts | (a) agent option `batching` made the agent loop ~26 calls per drug instead of 3; (b) Google calls have no timeout of their own | Removed `batching`; workflow `executionTimeout` 600 s so it fails cleanly |
+| Publish error in the n8n log | My node ids were 47 characters; n8n stores 36 | Node ids are now UUIDs |
+| **Label schedule contradicted the doctor** | Metformin prescribed "twice a day" → bot said "once daily with the evening meal" (copied from the label); amoxicillin "3 times a day" → "every 8 or 12 hours" | Prompt v3 **and** a code filter that deletes any sentence stating a frequency/time of day. 3/6 drugs → 0/6 |
+
+**Prompt before/after (teacher's section 3)** — `prompts/PHARMACIST.md`, scored by
+`eval/pharmacist/score_pharmacist.py` on the same document (RX-001):
+v1 copied label wording written for doctors ("indicated for... susceptible strains of designated
+microorganisms", "Instruct patients to...", "Monitor renal function"): **54 % of items had clinical jargon,
+15 % were addressed to doctors, 15 % were over 20 words.** v2 adds "write for the patient" rules and 3
+rewrite examples. Real numbers over RX-001 + RX-002 (same scorer for every version):
+
+| Measure | v1 | v2 | v3 |
+| --- | --- | --- | --- |
+| Clinical jargon | 54 % | 15 % | 10 % |
+| Addressed to doctors | 15 % | 2 % | 4 % |
+| Schedule leaked into `how_to_take` (safety) | 0/3 | **3/6** | **0/6** |
+| Items over 20 words | 15 % | 9 % | 16 % |
+
+How to tell the story: v1 → v2 fixed *readability*; reading v2's output exposed a *safety* failure the first
+metric did not see (so we added a metric for it); v3 fixed it with a prompt change **and** a code guard. Honest
+limits (also in the card): rare condition names still leak into warnings, items got longer, ibuprofen returned no
+side effects, and n = 2 prescriptions / 7 drugs, one run each — direction, not rates.
+
+**Open items for P3:** `drugs_fixed` (strategy A, 1,377 chunks) is not in Qdrant yet — it needs ~1,400 more
+Gemini embeddings (free tier = 1,000/day). It is only needed for the A-vs-B retrieval evaluation (P6), so it is
+loaded when we get there (`python scripts/pharmacist/load_qdrant.py drugs_fixed`, resumes by itself).
 
 ---
 
