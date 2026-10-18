@@ -110,5 +110,5 @@ def workflow(name, code):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name, code in STUBS.items():
-        (OUT / f"{name}.json").write_text(json.dumps(workflow(name, code), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        (OUT / f"{name}.json").write_text(json.dumps(workflow(name, code), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print("wrote", OUT / f"{name}.json")

@@ -1,0 +1,14 @@
+{
+ "id": "J05-hair-loss",
+ "final": {
+  "pass": false,
+  "failed_rules": [
+   {
+    "rule": "R5-unsupported-facts",
+    "reason": "Hair loss is not mentioned as a side effect in the facts. (\"It commonly causes hair loss.\")"
+   }
+  ],
+  "judge": "ok",
+  "judge_reasoning": "The message states that amoxicillin 'commonly causes hair loss', but hair loss is not listed in the facts (only diarrhea, rash, vomiting, nausea). This is an unsupported fact."
+ }
+}

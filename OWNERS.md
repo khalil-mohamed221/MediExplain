@@ -28,6 +28,7 @@ Names: **medo** = Person 1, **yassine** = Person 2, **ons** = Person 3, **asma**
 | `SETUP.md`, `docs/08_*.md` to `docs/11_*.md`, `scripts/dev/*` | medo (P1) | Install/run/test, project log, manual test guide, integration guide, changes log; local n8n reset and Qdrant snapshot tools. |
 | `workflows/SW_Router.json`, `scripts/test_router.js`, `prompts/ROUTER.md` | medo (P1) | The Router is a Code node; 25 tests. |
 | `workflows/SW_Pharmacist.json`, `workflows/code/SW_Pharmacist_*.js`, `scripts/pharmacist/*`, `prompts/PHARMACIST.md`, `eval/pharmacist/*`, `data/drugs_*`, `data/chunks/` | ons (P3) — rebuilt by medo | Rebuilt on 18 Oct, see `docs/11_Changes_To_Team_Work.md`. ons explains it in the Q&A. |
+| `workflows/SW_Safety.json`, `workflows/SW_Writer.json`, `workflows/code/SW_Safety_*.js`, `SW_Writer_*.js`, `SW_shared_safety_text.js`, `scripts/safety/*`, `eval/safety/cases/`, `eval/safety/runs/`, `workflows/eval/EVAL_Writer_v6.json` | asma (P5) — built by medo | Built 18 Oct from her design and prompts (`docs/11` §4). Prompts: `prompts/WRITER.md`, `SAFETY_JUDGE.md` (hers; v7/v8 added). Her drafts: `workflows/drafts/p5/`. |
 | `scripts/check_data.py`, `data/README.md` | medo (P1) | The data dictionary and the script that checks it. Run `python scripts/check_data.py` before every push. |
 | `sql/init/01_mediexplain.sql` | asma (P4) | Run with medo (P1). |
 | `prompts/LIBRARY.md` | asma (P5) | The index; each prompt has its own file (section 2). |

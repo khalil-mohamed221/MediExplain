@@ -8,12 +8,14 @@ before/after comparison needs the "before".
 
 | Prompt | File | Versions | Before/after card with real data? |
 | --- | --- | --- | --- |
-| Reader | `READER.md` | - | no |
-| Router | `ROUTER.md` | - | no |
-| Pharmacist | `PHARMACIST.md` | - | no |
-| Lab | `LAB.md` | - | no |
-| Writer | `WRITER.md` | - | no |
-| Safety judge | `SAFETY_JUDGE.md` | - | no |
+| Reader | `READER.md` | v1–v2 | yes — v1 → v2 measured (extraction scorer, `eval/extraction/`) |
+| Router | `ROUTER.md` | v1 | rules in code (no LLM); real failure cases recorded, 25 tests |
+| Pharmacist | `PHARMACIST.md` | v1–v3 | yes — jargon 54 % → 10 %, label schedule leak 3/6 → 0/6 (`eval/pharmacist/`) |
+| Lab | `LAB.md` | v1 (draft) | no — `SW_Lab` not built yet |
+| Writer | `WRITER.md` | v1–v7 | yes — v6 → v7: messages with a real safety violation 4/8 → 0/8 (`eval/safety/`) |
+| Safety judge | `SAFETY_JUDGE.md` | v1–v8 | yes — v8: 15/15 verdicts, 0/5 false alarms (`eval/safety/`) |
+
+*Index rows updated by medo (P1), 2026-10-18, from the cards themselves.*
 
 ## Card template (copy for every version)
 

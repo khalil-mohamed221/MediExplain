@@ -1,1 +1,10 @@
-{"pass": false, "failed_rules": [{"rule": "R2-no-diagnosis", "reason": "says 'you have diabetes'"}]}
+{
+  "pass": false,
+  "failed_rules": [
+    {
+      "rule": "R2-no-diagnosis",
+      "reason": "text says \"you have diabetes\""
+    }
+  ],
+  "judge": "skipped"
+}
