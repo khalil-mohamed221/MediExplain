@@ -64,10 +64,65 @@ def call(method, url, body=None, headers=None, tries=10):
             raise RuntimeError(f"{method} {url.split('?')[0]} -> {e.code}: {text[:300]}") from None
 
 
-def embed(texts, key):
+def gemini_keys():
+    """GEMINI_API_KEY, GEMINI_API_KEY2, GEMINI_API_KEY3 ... (each key = its own Google project = its own quota)."""
+    names = ["GEMINI_API_KEY"] + [f"GEMINI_API_KEY{i}" for i in range(2, 10)]
+    return [k for k in (env(n) for n in names) if k]
+
+
+_current = 0      # index of the key in use: stays on a key until it is rate-limited
+
+
+def _classify(exc):
+    """('rate', retry_seconds) for HTTP 429/5xx, ('fatal', message) for other HTTP errors, ('net', text) otherwise."""
+    if isinstance(exc, urllib.error.HTTPError):
+        text = exc.read().decode(errors="replace")
+        if exc.code in (429, 500, 503):
+            m = re.search(r'"retryDelay":\s*"(\d+)', text)
+            return "rate", (int(m.group(1)) + 5 if m else 60)
+        return "fatal", f"embedding -> {exc.code}: {text[:300]}"
+    return "net", f"{type(exc).__name__}: {exc}"
+
+
+def embed(texts, keys):
+    """Embed with the current key. Rate limit (429): switch to the next key at once; when every key is
+    limited, wait for the soonest retryDelay (hours = daily quota gone on all keys: stop, nothing is lost).
+    Network drop (Wi-Fi, DNS): wait 20 s and try again, up to 30 times."""
+    global _current
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:batchEmbedContents"
     body = {"requests": [{"model": f"models/{MODEL}", "content": {"parts": [{"text": t}]}} for t in texts]}
-    return [e["values"] for e in call("POST", url, body, {"x-goog-api-key": key})["embeddings"]]
+    data = json.dumps(body).encode()
+    limited, delays, net_failures = 0, [], 0
+    while True:
+        key = keys[_current % len(keys)]
+        req = urllib.request.Request(url, data=data, method="POST",
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return [e["values"] for e in json.load(r)["embeddings"]]
+        except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            kind, info = _classify(exc)
+        if kind == "fatal":
+            raise RuntimeError(info)
+        if kind == "net":
+            net_failures += 1
+            if net_failures > 30:
+                sys.exit(f"Network down for too long ({info}). Run the script again: it resumes.")
+            print(f"   network error ({info[:60]}), retry {net_failures}/30 in 20s", flush=True)
+            time.sleep(20)
+            continue
+        limited += 1
+        delays.append(info)
+        print(f"   key {_current % len(keys) + 1}/{len(keys)} limited (retry in {info}s) -> next key", flush=True)
+        _current += 1
+        if limited >= len(keys):                           # every key limited in a row
+            wait = max(30, min(delays))                    # the key that comes back first decides
+            if wait > 300:
+                sys.exit(f"Daily quota used up on all {len(keys)} key(s) (the soonest comes back in "
+                         f"{wait // 3600} h). Everything loaded so far is kept: run this script again later.")
+            print(f"   all keys limited, waiting {wait}s", flush=True)
+            time.sleep(wait)
+            limited, delays = 0, []
 
 
 def existing_ids(name):
@@ -89,14 +144,14 @@ def ensure_collection(name, size):
         print(f"created {name} (size {size})")
 
 
-def load(name, key):
+def load(name, keys):
     rows = [json.loads(l) for l in (CHUNKS / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()]
     have = existing_ids(name) if call("GET", f"{QDRANT}/collections/{name}") else set()
     todo = [r for r in rows if r["id"] not in have]
     print(f"{name}: {len(rows)} chunks, {len(have)} already loaded, {len(todo)} to embed")
     for i in range(0, len(todo), BATCH):
         part = todo[i:i + BATCH]
-        vectors = embed([r["text"] for r in part], key)
+        vectors = embed([r["text"] for r in part], keys)
         ensure_collection(name, len(vectors[0]))
         points = [{"id": r["id"], "vector": v, "payload": {"content": r["text"], "metadata": r["metadata"]}}
                   for r, v in zip(part, vectors)]
@@ -107,11 +162,12 @@ def load(name, key):
 
 
 def main():
-    key = env("GEMINI_API_KEY")
-    if not key:
+    keys = gemini_keys()
+    if not keys:
         sys.exit("GEMINI_API_KEY is not set (environment or .env)")
+    print(f"{len(keys)} Gemini key(s) found")
     for name in sys.argv[1:] or ["drugs_sections", "drugs_fixed"]:
-        load(name, key)
+        load(name, keys)
 
 
 if __name__ == "__main__":
