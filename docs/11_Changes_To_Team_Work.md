@@ -11,9 +11,8 @@ from history; each branch was merged with `git merge --no-ff`.
 | Person 2 — `p2-reader` (yassine) | **Yes, 3 small fixes** + 2 findings turned into rules; **then, building MAIN: 4 fixes in `SW_Reader` and `SW_Voice`** (§1b) | 4 files, 15 lines added / 7 removed; then `SW_Reader.json`, `SW_Voice.json`, `prompts/READER.md` |
 | Person 3 — `ons-feature` (ons) | **Yes, replaced by a rebuild** (the idea kept, the content not) | 51 files: 21 rewritten in place, 30 removed |
 | Person 4 — `p4-lab-rag` (mohamedaziz) | Merged exactly as delivered, then **one alias added** (a real failure) and `SW_Lab` / `SW_History` / `ING` built on their rules, which run **unchanged** | 1 line of `data/lab_tests.csv` (+ the 2 files generated from it) |
-| lotussiem — `p6-evaluation` | Their draft `SW_Lab` and `ING_Lab_guides` **reworked** (kept byte-identical in `workflows/drafts/p6/`); the rest of the branch is still untouched | see §3b |
+| lotussiem — `p6-evaluation` | Their draft `SW_Lab` and `ING_Lab_guides` **reworked** (kept byte-identical in `workflows/drafts/p6/`); their 20 test documents **imported selectively** (converted, rendered as images); their 40 queries **replaced** by 40 checked retrieval queries; the branch itself is **not merged** | §3b, §3c |
 | Person 5 — `p5-prompts-safety` (asma) | **Merged as delivered**, 3 conflicts resolved for main, their 2 prototype workflows moved to `workflows/drafts/p5/`; then `SW_Safety`/`SW_Writer` built from their design, **new versions appended** to their cards (Writer v7, judge v8) | every prompt version of theirs kept; placeholders replaced ("Pending" in `eval/safety/README.md`, the "-"/"no" index rows of `LIBRARY.md`); 5 contract examples replaced by real outputs |
-| `p6-evaluation` (lotussiem) | **Not merged yet**, untouched | — |
 
 ---
 
@@ -136,8 +135,19 @@ history in Postgres. What stopped us using them as they were (found by reading t
 | no `/delete`, no consent | `consent` / `delete` modes; no consent = nothing stored |
 | `ING` re-run duplicates points (random ids) | deterministic ids (same as the Python loader) |
 
-Their test documents, ground truth and 40 queries are not imported yet (step "import `p6-evaluation`"). **Note for that
-import:** their JSON files start with a UTF-8 byte-order mark, which breaks `JSON.parse`; strip it.
+## 3c. lotussiem — test documents and queries from `p6-evaluation` (imported, converted)
+
+`python scripts/p6/import_testset.py` reads their files straight from `origin/p6-evaluation` with `git show` (their branch is not
+merged: it was cut from an older `main` and would overwrite `README.md` and `docker-compose.yml`). What it does and why:
+
+| Their file | What we did | Why |
+| --- | --- | --- |
+| 20 documents `rx_001..010.md`, `lab_001..010.md` | kept as they wrote them in `test_set/documents/p6_source/` (byte-order mark removed); each also **rendered as a PNG** `test_set/documents/RX-003..RX-012.png`, `LAB-002..LAB-011.png` | the Reader reads a picture, not Markdown. Ids shifted because `RX-001`, `RX-002`, `LAB-001` are P2's: `rx_N → RX-(N+2)`, `lab_N → LAB-(N+1)`. The title inside the picture still shows their old id |
+| their ground truth (`"dosage": "10mg"`, values as text, `"flag": "LOW"`) | converted to contract A + `expected_route` + `expected_status` (`test_set/ground_truth/<ID>.json`): `strength` "10 mg", `dose` null (these documents print no number of tablets), numbers as numbers, `LOW/HIGH/CRITICAL` → `L/H`, ranges split into `ref_low/ref_high`; `expected_status` per test key from the printed flag (critical direction from the value) | `data/README.md` §4. Their interactions are kept as `expected_interactions`. Tests whose name is not in `data/lab_tests.csv` (T3, T4, neutrophils, lymphocytes, ketones, pH, random glucose) get no expected status: tests outside our list, left as they are |
+| `split.csv` (`document_id,set`, 10 dev / 10 test) | `doc_id,type,split`, same dev/test assignment | `data/README.md` §3 |
+| `queries.csv` (40 queries) | **replaced** by `scripts/p6/make_queries.py`: 40 retrieval queries, each with one correct (drug or test, section) and a word that must be in that text, checked against the corpus before writing | most of theirs ask about the document ("What is the doctor's name?", "What is the patient's age?") or have no answer in a drug label ("Is there a refill?"): a retrieval metric on them would measure nothing. Their layout lacked the `split` column and used ids such as `lisinopril_ibuprofen` that are not keys |
+| 5 smoke documents | **not imported** yet | they carry "Expected output" notes inside the document body; to be cut and rendered when the smoke tests are run |
+| `README.md`, `contracts/README.md`, `docker-compose.yml`, `data/*.csv` copies | **not imported** | older versions of files that `main` already holds in newer form (the data files are P4's and identical or older) |
 
 ---
 
@@ -182,12 +192,8 @@ design (code for R4/R7, judge for R2/R3/R5/R8) is what the final check does.
 
 ## 5. Not merged yet (untouched)
 
-- **`p6-evaluation` (lotussiem):** a test set (10 prescriptions + 10 lab reports as text, ground truth, 5 smoke
-  documents, 40 queries), a draft `SW_Lab` and `ING_Lab_guides`. It was cut from an older `main`, so a plain merge
-  would overwrite `README.md` and `docker-compose.yml` with old versions; its `split.csv`/`queries.csv` use another
-  layout than `data/README.md` (fails the checker); its workflows keep placeholder keys in URLs and
-  `host.docker.internal` addresses. Plan: import its test set and workflows selectively and adapt them — with their
-  authorship kept in the commit message.
+- **The `p6-evaluation` branch itself** is never merged (see §3b, §3c: its useful parts were imported and reworked; the
+  rest is older than `main`). It stays on GitHub as it is.
 
 ---
 

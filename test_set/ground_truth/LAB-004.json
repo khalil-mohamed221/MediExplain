@@ -1,0 +1,51 @@
+{
+  "doc_type_guess": "lab_report",
+  "legibility": 1.0,
+  "drugs": [],
+  "tests": [
+    {
+      "name": "Total Cholesterol",
+      "value": 264.0,
+      "unit": "mg/dL",
+      "ref_low": null,
+      "ref_high": 200.0,
+      "printed_flag": "H",
+      "confidence": 1.0
+    },
+    {
+      "name": "LDL Cholesterol",
+      "value": 178.0,
+      "unit": "mg/dL",
+      "ref_low": null,
+      "ref_high": 100.0,
+      "printed_flag": "H",
+      "confidence": 1.0
+    },
+    {
+      "name": "HDL Cholesterol",
+      "value": 38.0,
+      "unit": "mg/dL",
+      "ref_low": 40.0,
+      "ref_high": null,
+      "printed_flag": "L",
+      "confidence": 1.0
+    },
+    {
+      "name": "Triglycerides",
+      "value": 245.0,
+      "unit": "mg/dL",
+      "ref_low": null,
+      "ref_high": 150.0,
+      "printed_flag": "H",
+      "confidence": 1.0
+    }
+  ],
+  "unreadable_fields": [],
+  "expected_route": "lab_report",
+  "expected_status": {
+    "total_cholesterol": "high",
+    "ldl_cholesterol": "high",
+    "hdl_cholesterol": "low",
+    "triglycerides": "high"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "doc_type_guess": "lab_report",
+  "legibility": 1.0,
+  "drugs": [],
+  "tests": [
+    {
+      "name": "Hemoglobin",
+      "value": 9.8,
+      "unit": "g/dL",
+      "ref_low": 14.0,
+      "ref_high": 18.0,
+      "printed_flag": "L",
+      "confidence": 1.0
+    },
+    {
+      "name": "Hematocrit",
+      "value": 29.4,
+      "unit": "%",
+      "ref_low": 42.0,
+      "ref_high": 52.0,
+      "printed_flag": "L",
+      "confidence": 1.0
+    },
+    {
+      "name": "WBC",
+      "value": 6.5,
+      "unit": "x10^9/L",
+      "ref_low": 4.5,
+      "ref_high": 11.0,
+      "printed_flag": null,
+      "confidence": 1.0
+    },
+    {
+      "name": "Platelets",
+      "value": 245.0,
+      "unit": "x10^9/L",
+      "ref_low": 150.0,
+      "ref_high": 400.0,
+      "printed_flag": null,
+      "confidence": 1.0
+    },
+    {
+      "name": "MCV",
+      "value": 78.0,
+      "unit": "fL",
+      "ref_low": 80.0,
+      "ref_high": 100.0,
+      "printed_flag": null,
+      "confidence": 1.0
+    }
+  ],
+  "unreadable_fields": [],
+  "expected_route": "lab_report",
+  "expected_status": {
+    "hemoglobin": "low",
+    "hematocrit": "low",
+    "wbc": "normal",
+    "platelets": "normal",
+    "mcv": "normal"
+  }
+}

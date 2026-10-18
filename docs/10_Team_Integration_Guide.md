@@ -59,8 +59,7 @@ Field-by-field shapes: `contracts/README.md` and `contracts/examples/<piece>/`. 
 | `ING — Lab guides` | P4 | manual click | Qdrant `lab_guides` | ✅ `lab_guides` loaded (171 points, `python scripts/lab/load_lab_guides.py`); the n8n workflow (reworked from lotussiem's draft on `p6-evaluation`) reaches Google, its last steps are retested after the embedding quota resets |
 | `EVAL — Retrieval` | P6 | manual click | metrics file | ⬜ |
 
-Qdrant today: `drugs_sections` 1,508 points (strategy B, complete), `drugs_fixed` 550 / 1,377 (strategy A, resumes
-tomorrow). Embeddings: `gemini-embedding-001`, 3,072 dimensions, cosine. Everyone who searches must use the **same**
+Qdrant today: `drugs_sections` 1,508 points (strategy B, complete), `drugs_fixed` 1,377 (strategy A, complete since 18 Oct, snapshot saved). Embeddings: `gemini-embedding-001`, 3,072 dimensions, cosine. Everyone who searches must use the **same**
 model for the query.
 
 ## 4. How to deliver your piece (the way that worked for the Pharmacist)

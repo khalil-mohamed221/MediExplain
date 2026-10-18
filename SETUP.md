@@ -94,8 +94,7 @@ Qdrant data lives in a Docker volume, **not** in git. Two ways:
 ### A. Restore a snapshot — fastest, costs no quota (recommended)
 
 Ask Person 1 for the files `drugs_sections.snapshot` (46 MB, complete: 1,508 points), `lab_guides.snapshot` (11 MB,
-complete: 171 points) and `drugs_fixed.snapshot` (**only complete once Person 1 says so** — on 18 Oct it held 550 of
-1,377 points) and put them in `backups/qdrant/` (create the folder). Then:
+complete: 171 points) and `drugs_fixed.snapshot` (45 MB, complete: 1,377 points, saved 18 Oct) and put them in `backups/qdrant/` (create the folder). Then:
 
 ```powershell
 python scripts/dev/qdrant_snapshot.py restore drugs_sections
@@ -138,6 +137,7 @@ says "Daily quota used up", run it again later.
 | `node scripts/lab/test_sw_lab.js` | 44 × `PASS`, then `all passed` (SW_Lab, SW_History, ING code) |
 | `node scripts/main/test_main.js` | 85 × `PASS`, then `all passed` (MAIN, poller, SW_Pipeline, ERR, Reader/Voice fixes) |
 | `python eval/main/score_pipeline.py` | `72/72 checks passed` (the saved end-to-end runs, see `eval/main/README.md`) |
+| `node scripts/p6/test_eval_retrieval.js` | 8 × `PASS` (the retrieval evaluation's resolver and search builder) |
 | `python eval/lab/check_history.py` | 18 × `PASS` (the saved History / Lab+History runs) |
 | `python eval/lab/score_lab.py v1 v2` | the Lab prompt v1 vs v2 table |
 | `python scripts/safety/run_eval.py score` | the Safety/Writer tables from the saved runs (v6 vs v7, final check 15/15) |
@@ -180,6 +180,12 @@ arrives) and hands each to `MAIN - MediExplain`. It needs **internet only** — 
    then a voice note. Commands: `/start` `/help` (what it does), `/remember` (keep my lab values for trends), `/delete` (erase).
 5. Look at what happened: n8n → Executions (`MAIN - MediExplain`, `SW_Pipeline`). Crashes: `error_log` table
    (`docker compose exec postgres psql -U <PG_USER> -d mediexplain -c "select * from error_log order by id desc limit 5"`).
+
+Evaluations (each needs a daily quota, see the notes in docs/08): retrieval `python eval/retrieval/run_retrieval.py` then
+`python eval/retrieval/score_retrieval.py`; the Reader on the test set `python eval/extraction/run_reader_n8n.py dev`
+(also `test`, `bad`; change the Reader's key with `n8n_local_setup.py --only SW_Reader --reader-key 2`), then
+`python eval/extraction/score_extraction.py eval/extraction/runs/v3_n8n test_set/ground_truth`. `n8n_local_setup.py --tests`
+reloads only the `TEST -` / `EVAL -` workflows.
 
 Without Telegram, the same logic runs from the `TEST - Pipeline: ...` workflows (files from `test_set/documents/`):
 `python eval/main/run_pipeline.py commands` (no model) or `RX001`, `RX002`, `LAB001`, `LAB001pdf`, `bad` (each uses the models).
@@ -233,7 +239,7 @@ For anything beyond a demo set `EXECUTIONS_DATA_MAX_AGE` (hours) in `docker-comp
 | the bot does not answer | the poller is not **Active**, the token is wrong/revoked, or n8n is stopped | section 8b step 2 and 3; `getUpdates` answers 409 if somebody registered a webhook for this bot: `https://api.telegram.org/bot<token>/deleteWebhook` |
 | the bot says "I could not read your document right now" for a clear photo | the Reader's key hit its limit (`gemini-3.8-flash`: 20 requests a day per key), or the model returned broken JSON twice | wait, or point the Reader at another key (credential in `SW_Reader`); a lab report uses 2 requests |
 | 429 when loading the embeddings | free-tier embeddings 1,000/day/key (a batch of 40 texts counts as 40) | run the script again later, or add keys; do not re-run `ING_Lab_guides` repeatedly |
-| `password authentication failed for user "mediexplain"` (n8n Postgres node), but n8n itself works | you edited `PG_PASSWORD` / `N8N_ENCRYPTION_KEY` in `.env` **after** the containers were created: they keep the old values. `n8n_local_setup.py` uses the running container's password, so it works; **do not** `docker compose up --force-recreate` / change docker-compose and recreate: n8n would start with the new password and be locked out of its own database | put the old values back in `.env`, or (only if you accept losing the local data) `docker compose down -v` and start again |
+| `password authentication failed for user "mediexplain"` (n8n Postgres node), but n8n itself works | you edited `PG_PASSWORD` / `N8N_ENCRYPTION_KEY` in `.env` **after** the containers were created: they keep the old values. `n8n_local_setup.py` uses the running container's password, so it works; **do not** `docker compose up --force-recreate` / change docker-compose and recreate: n8n would start with the new password and be locked out of its own database | put the old values back in `.env`, or (only if you accept losing the local data) `docker compose down -v` and start again. *18 Oct: on the lead's machine `.env` was synchronised to the containers, and every variable of `n8n` and `postgres` now equals what compose would pass, so recreating them is safe there; a teammate who creates their containers from their own `.env` never has this problem* |
 | the n8n CLI printed nothing readable for a workflow with embeddings | `--rawOutput` prints every vector (10 MB) | read the result in the screen, or check the Qdrant count |
 
 ## 12. n8n 2.x notes (why the image is pinned to 2.43.7)

@@ -211,8 +211,7 @@ file; `/remember`; `LAB-001.png` twice (the second explanation shows "Last time"
 Open **http://localhost:6334/dashboard** → **Collections**:
 - `drugs_sections` — **1508** points (strategy B: one chunk per label section).
 - `lab_guides` — **171** points (MedlinePlus lab-test guides; payload `metadata.test_name`, `section`).
-- `drugs_fixed` — **550 of 1377** points for now (strategy A: fixed 1,500 characters). The rest is loaded
-  tomorrow when the Google quota resets: `python scripts/pharmacist/load_qdrant.py drugs_fixed` (it resumes).
+- `drugs_fixed` — **1377** points (strategy A: fixed 1,500 characters; complete since 18 Oct).
 Click a collection → **Points**: each point shows `content` (the label text) and `metadata` (drug, section,
 `set_id`, DailyMed link). That is what the agent searches.
 
