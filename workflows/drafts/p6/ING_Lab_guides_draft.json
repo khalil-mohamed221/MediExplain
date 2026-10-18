@@ -1,0 +1,99 @@
+{
+  "name": "ING - Lab guides",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8765/lab_guides.jsonl",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "584f3bde-2b1e-48c8-b6dd-b0c022a1c0ba",
+      "name": "Fetch JSONL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1200, 400]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-1424, 400],
+      "id": "3619ac91-acdd-469e-a6a9-fcb671b03ddd",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "// IMPORTANT: Replace YOUR_GEMINI_API_KEY with your real Google AI Studio API key\nconst GEMINI_KEY = 'YOUR_GEMINI_API_KEY';\nconst URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents?key=' + GEMINI_KEY;\n\nconst batchSize = 5;\nconst results = [];\n\nfor (let i = 0; i < items.length; i += batchSize) {\n  const batch = items.slice(i, i + batchSize);\n  const requests = batch\n    .filter(item => item.json.text && item.json.text.trim().length > 0)\n    .map(item => ({\n      model: 'models/gemini-embedding-001',\n      content: { parts: [{ text: item.json.text.substring(0, 2000) }] }\n    }));\n  if (requests.length === 0) continue;\n  try {\n    const response = await this.helpers.httpRequest({\n      method: 'POST',\n      url: URL,\n      body: JSON.stringify({ requests }),\n      headers: { 'Content-Type': 'application/json' }\n    });\n    const validItems = batch.filter(item => item.json.text && item.json.text.trim().length > 0);\n    response.embeddings.forEach((emb, index) => {\n      if (validItems[index]) {\n        results.push({ json: { ...validItems[index].json, vector: emb.values } });\n      }\n    });\n    await new Promise(resolve => setTimeout(resolve, 3000));\n  } catch (error) {\n    const googleError = error.response?.data ? JSON.stringify(error.response.data) : error.message;\n    throw new Error('Gemini error: ' + googleError);\n  }\n}\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-752, 400],
+      "id": "5b408b50-95c1-4bd1-b92a-6854276a8380",
+      "name": "Embed All (Gemini Batch)"
+    },
+    {
+      "parameters": {
+        "jsCode": "let text = '';\nif ($input.first().json) {\n  text = $input.first().json.data || $input.first().json.body || '';\n}\nif (!text && $input.first().binary && $input.first().binary.data) {\n  text = Buffer.from($input.first().binary.data.data, 'base64').toString('utf8');\n}\nif (!text) {\n  throw new Error('Could not find any text. Check the Fetch JSONL node output.');\n}\nconst lines = text.split('\\n').filter(line => line.trim() !== '');\nreturn lines.map((line, i) => {\n  const d = JSON.parse(line);\n  return {\n    json: {\n      id: 'lab_guide_' + i,\n      test_name: d.test_name,\n      section: d.section,\n      heading: d.heading,\n      page_title: d.page_title,\n      url: d.url,\n      text: d.text\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-976, 400],
+      "id": "46e5f74a-7cfb-4f4d-b4d7-35c5c40ce344",
+      "name": "parse json"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://host.docker.internal:6333/collections/lab_guides/points?wait=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Content-Type", "value": "application/json" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [-272, 400],
+      "id": "9d39f86e-db09-4f96-a791-9d667a057b68",
+      "name": "Qdrant Upsert"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst points = items.map((item, index) => {\n  const numericId = parseInt(item.json.id.replace('lab_guide_', ''), 10);\n  return {\n    id: isNaN(numericId) ? index : numericId,\n    vector: item.json.vector,\n    payload: {\n      test_name: item.json.test_name,\n      section: item.json.section,\n      heading: item.json.heading,\n      page_title: item.json.page_title,\n      url: item.json.url,\n      text: item.json.text\n    }\n  };\n});\nreturn [{ json: { points } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-544, 400],
+      "id": "a6ce15f7-7229-4fa0-88db-62b0682c2c3e",
+      "name": "Build Batch"
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [[{ "node": "Fetch JSONL", "type": "main", "index": 0 }]]
+    },
+    "Fetch JSONL": {
+      "main": [[{ "node": "parse json", "type": "main", "index": 0 }]]
+    },
+    "parse json": {
+      "main": [[{ "node": "Embed All (Gemini Batch)", "type": "main", "index": 0 }]]
+    },
+    "Embed All (Gemini Batch)": {
+      "main": [[{ "node": "Build Batch", "type": "main", "index": 0 }]]
+    },
+    "Build Batch": {
+      "main": [[{ "node": "Qdrant Upsert", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "binaryMode": "separate" },
+  "meta": { "instanceId": "" }
+}

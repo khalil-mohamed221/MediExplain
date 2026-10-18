@@ -1,0 +1,226 @@
+{
+  "name": "SW_Lab",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-336, -208],
+      "id": "59a81420-2388-4855-bc43-61d1730e5e1d",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nreturn [{ json: input }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-128, -208],
+      "id": "5adaf3ee-ea41-4dda-9397-38916165f76a",
+      "name": "Parse Input"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Full rules engine: name normalisation, unit conversion, critical check, range comparison.\n// No LLM involved in any math. Tables are embedded JS arrays.\nconst LAB_TESTS = [{\"test\":\"hemoglobin\",\"aliases\":\"Hb|Hgb|HGB|Haemoglobin|Hemoglobin\",\"canonical_unit\":\"g/dL\",\"other_units\":\"g/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/hemoglobin-test/\"},{\"test\":\"hematocrit\",\"aliases\":\"Hct|HCT|PCV|Packed cell volume|Haematocrit|Hematocrit\",\"canonical_unit\":\"%\",\"other_units\":\"L/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/hematocrit-test/\"},{\"test\":\"wbc\",\"aliases\":\"WBC|WBC count|White blood cells|White blood count|White cell count|Leukocytes|Leukocyte count|TLC\",\"canonical_unit\":\"10^3/uL\",\"other_units\":\"10^9/L|cells/uL\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/white-blood-count-wbc/\"},{\"test\":\"rbc\",\"aliases\":\"RBC|RBC count|Red blood cells|Red cell count|Erythrocytes|Erythrocyte count\",\"canonical_unit\":\"10^6/uL\",\"other_units\":\"10^12/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/\"},{\"test\":\"platelets\",\"aliases\":\"PLT|Platelets|Platelet count|Thrombocytes|Thrombocyte count\",\"canonical_unit\":\"10^3/uL\",\"other_units\":\"10^9/L|cells/uL\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/platelet-tests/\"},{\"test\":\"mcv\",\"aliases\":\"Mean cell volume (MCV)|MCV|Mean corpuscular volume|Mean cell volume\",\"canonical_unit\":\"fL\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/\"},{\"test\":\"mch\",\"aliases\":\"Mean cell hemoglobin (MCH)|MCH|Mean corpuscular hemoglobin\",\"canonical_unit\":\"pg\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/\"},{\"test\":\"mchc\",\"aliases\":\"Mean cell hemoglobin concentration (MCHC)|MCHC|Mean corpuscular hemoglobin concentration\",\"canonical_unit\":\"g/dL\",\"other_units\":\"g/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/\"},{\"test\":\"glucose\",\"aliases\":\"Glucose|GLU|Blood glucose|Blood sugar|FBG|FBS|FPG|Fasting glucose|Fasting blood sugar|Fasting plasma glucose\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/blood-glucose-test/\"},{\"test\":\"hba1c\",\"aliases\":\"Hemoglobin A1c|HbA1c|A1C|Hb A1c|Glycated hemoglobin|Glycosylated hemoglobin|Glycohemoglobin\",\"canonical_unit\":\"%\",\"other_units\":\"mmol/mol\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/\"},{\"test\":\"creatinine\",\"aliases\":\"Creatinine|Creat|CREA|Cr|Serum creatinine\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"umol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/creatinine-test/\"},{\"test\":\"bun\",\"aliases\":\"Blood urea nitrogen (BUN)|BUN|Urea nitrogen|Blood urea nitrogen\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/bun-blood-urea-nitrogen/\"},{\"test\":\"egfr\",\"aliases\":\"eGFR|GFR|Estimated GFR\",\"canonical_unit\":\"mL/min/1.73m2\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/estimated-glomerular-filtration-rate-egfr-and-gfr-tests/\"},{\"test\":\"uric_acid\",\"aliases\":\"Uric acid|UA|Urate|Serum urate\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"umol/L|mg/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/uric-acid-test/\"},{\"test\":\"uacr\",\"aliases\":\"Urine albumin/creatinine ratio|UACR|ACR|Albumin/creatinine ratio|Microalbumin\",\"canonical_unit\":\"mg/g\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/microalbumin-creatinine-ratio/\"},{\"test\":\"potassium\",\"aliases\":\"K|K+|Potassium|Serum potassium\",\"canonical_unit\":\"mmol/L\",\"other_units\":\"mEq/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/potassium-blood-test/\"},{\"test\":\"sodium\",\"aliases\":\"Na|Na+|Sodium|Serum sodium\",\"canonical_unit\":\"mmol/L\",\"other_units\":\"mEq/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/sodium-blood-test/\"},{\"test\":\"chloride\",\"aliases\":\"Cl|Cl-|Chloride|Serum chloride\",\"canonical_unit\":\"mmol/L\",\"other_units\":\"mEq/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/chloride-blood-test/\"},{\"test\":\"bicarbonate\",\"aliases\":\"Bicarbonate (CO2)|CO2|HCO3|Bicarbonate|Total CO2|TCO2\",\"canonical_unit\":\"mmol/L\",\"other_units\":\"mEq/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/electrolyte-panel/\"},{\"test\":\"calcium\",\"aliases\":\"Calcium (total)|Ca|Calcium|Total calcium|Serum calcium\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/calcium-blood-test/\"},{\"test\":\"magnesium\",\"aliases\":\"Mg|Mag|Magnesium\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L|mEq/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/magnesium-blood-test/\"},{\"test\":\"phosphate\",\"aliases\":\"Phosphate|Phosphorus|Phos|PO4|P|Inorganic phosphorus\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/phosphate-in-blood/\"},{\"test\":\"alt\",\"aliases\":\"ALT|SGPT|GPT|ALAT|Alanine aminotransferase|Alanine transaminase\",\"canonical_unit\":\"U/L\",\"other_units\":\"IU/L|ukat/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/alt-blood-test/\"},{\"test\":\"ast\",\"aliases\":\"AST|SGOT|GOT|ASAT|Aspartate aminotransferase|Aspartate transaminase\",\"canonical_unit\":\"U/L\",\"other_units\":\"IU/L|ukat/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/ast-test/\"},{\"test\":\"alp\",\"aliases\":\"ALP|Alk phos|ALK PHOS|Alkaline phosphatase\",\"canonical_unit\":\"U/L\",\"other_units\":\"IU/L|ukat/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/alkaline-phosphatase/\"},{\"test\":\"bilirubin_total\",\"aliases\":\"Bilirubin (total)|Total bilirubin|T. Bil|T.Bil|TBIL|Bilirubin|Bilirubin total\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"umol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/bilirubin-blood-test/\"},{\"test\":\"bilirubin_direct\",\"aliases\":\"Bilirubin (direct)|Direct bilirubin|D. Bil|D.Bil|DBIL|Conjugated bilirubin|Bilirubin direct\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"umol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/bilirubin-blood-test/\"},{\"test\":\"albumin\",\"aliases\":\"ALB|Albumin|Serum albumin\",\"canonical_unit\":\"g/dL\",\"other_units\":\"g/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/albumin-blood-test/\"},{\"test\":\"ggt\",\"aliases\":\"GGT|Gamma GT|Gamma-GT|GGTP|Gamma-glutamyl transferase\",\"canonical_unit\":\"U/L\",\"other_units\":\"IU/L|ukat/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/gamma-glutamyl-transferase-ggt-test/\"},{\"test\":\"total_cholesterol\",\"aliases\":\"Total cholesterol|Cholesterol|CHOL|TC|Cholesterol total\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/cholesterol-levels/\"},{\"test\":\"hdl_cholesterol\",\"aliases\":\"HDL|HDL-C|HDL cholesterol\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/cholesterol-levels/\"},{\"test\":\"ldl_cholesterol\",\"aliases\":\"LDL|LDL-C|LDL cholesterol\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/cholesterol-levels/\"},{\"test\":\"triglycerides\",\"aliases\":\"Triglycerides|TG|Trig|TRIG\",\"canonical_unit\":\"mg/dL\",\"other_units\":\"mmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/triglycerides-test/\"},{\"test\":\"tsh\",\"aliases\":\"TSH|Thyrotropin|Thyroid stimulating hormone\",\"canonical_unit\":\"mIU/L\",\"other_units\":\"uIU/mL|uU/mL\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/\"},{\"test\":\"free_t4\",\"aliases\":\"FT4|Free T4|Free thyroxine\",\"canonical_unit\":\"ng/dL\",\"other_units\":\"pmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/thyroxine-t4-test/\"},{\"test\":\"free_t3\",\"aliases\":\"FT3|Free T3|Free triiodothyronine\",\"canonical_unit\":\"pg/mL\",\"other_units\":\"pmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/triiodothyronine-t3-tests/\"},{\"test\":\"ferritin\",\"aliases\":\"Ferritin|Serum ferritin\",\"canonical_unit\":\"ng/mL\",\"other_units\":\"ug/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/ferritin-blood-test/\"},{\"test\":\"iron\",\"aliases\":\"Iron|Serum iron|Fe|Serum Fe\",\"canonical_unit\":\"ug/dL\",\"other_units\":\"umol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/iron-tests/\"},{\"test\":\"vitamin_d\",\"aliases\":\"Vitamin D (25-OH)|Vitamin D|Vit D|25-OH vitamin D|25(OH)D|25-hydroxyvitamin D\",\"canonical_unit\":\"ng/mL\",\"other_units\":\"nmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/vitamin-d-test/\"},{\"test\":\"vitamin_b12\",\"aliases\":\"Vitamin B12|B12|Vit B12|Cobalamin\",\"canonical_unit\":\"pg/mL\",\"other_units\":\"pmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/vitamin-b-test/\"},{\"test\":\"folate\",\"aliases\":\"Folate|Folic acid\",\"canonical_unit\":\"ng/mL\",\"other_units\":\"nmol/L\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/vitamin-b-test/\"},{\"test\":\"crp\",\"aliases\":\"CRP|C-reactive protein|C reactive protein\",\"canonical_unit\":\"mg/L\",\"other_units\":\"mg/dL\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/\"},{\"test\":\"esr\",\"aliases\":\"ESR|Sed rate|Sedimentation rate|Erythrocyte sedimentation rate\",\"canonical_unit\":\"mm/h\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/erythrocyte-sedimentation-rate-esr/\"},{\"test\":\"pt\",\"aliases\":\"PT|Prothrombin time|Pro time\",\"canonical_unit\":\"s\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/prothrombin-time-test-and-inr-ptinr/\"},{\"test\":\"inr\",\"aliases\":\"INR|PT/INR|International normalized ratio\",\"canonical_unit\":\"ratio\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/prothrombin-time-test-and-inr-ptinr/\"},{\"test\":\"psa\",\"aliases\":\"PSA|Total PSA|Prostate-specific antigen\",\"canonical_unit\":\"ng/mL\",\"other_units\":\"\",\"medlineplus_url\":\"https://medlineplus.gov/lab-tests/prostate-specific-antigen-psa-test/\"}];\nconst UNIT_CONVERSIONS = [{\"test\":\"potassium\",\"from_unit\":\"mEq/L\",\"to_unit\":\"mmol/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"sodium\",\"from_unit\":\"mEq/L\",\"to_unit\":\"mmol/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"chloride\",\"from_unit\":\"mEq/L\",\"to_unit\":\"mmol/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"bicarbonate\",\"from_unit\":\"mEq/L\",\"to_unit\":\"mmol/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"glucose\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":18,\"add\":0},{\"test\":\"total_cholesterol\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":38.67,\"add\":0},{\"test\":\"hdl_cholesterol\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":38.67,\"add\":0},{\"test\":\"ldl_cholesterol\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":38.67,\"add\":0},{\"test\":\"triglycerides\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":88.57,\"add\":0},{\"test\":\"creatinine\",\"from_unit\":\"umol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":0.011312,\"add\":0},{\"test\":\"calcium\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":4.008,\"add\":0},{\"test\":\"magnesium\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":2.431,\"add\":0},{\"test\":\"magnesium\",\"from_unit\":\"mEq/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":1.2155,\"add\":0},{\"test\":\"phosphate\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":3.097,\"add\":0},{\"test\":\"bilirubin_total\",\"from_unit\":\"umol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":0.05848,\"add\":0},{\"test\":\"bilirubin_direct\",\"from_unit\":\"umol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":0.05848,\"add\":0},{\"test\":\"albumin\",\"from_unit\":\"g/L\",\"to_unit\":\"g/dL\",\"multiply_by\":0.1,\"add\":0},{\"test\":\"hemoglobin\",\"from_unit\":\"g/L\",\"to_unit\":\"g/dL\",\"multiply_by\":0.1,\"add\":0},{\"test\":\"mchc\",\"from_unit\":\"g/L\",\"to_unit\":\"g/dL\",\"multiply_by\":0.1,\"add\":0},{\"test\":\"hematocrit\",\"from_unit\":\"L/L\",\"to_unit\":\"%\",\"multiply_by\":100,\"add\":0},{\"test\":\"uric_acid\",\"from_unit\":\"umol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":0.016812,\"add\":0},{\"test\":\"uric_acid\",\"from_unit\":\"mg/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":0.1,\"add\":0},{\"test\":\"bun\",\"from_unit\":\"mmol/L\",\"to_unit\":\"mg/dL\",\"multiply_by\":2.801,\"add\":0},{\"test\":\"iron\",\"from_unit\":\"umol/L\",\"to_unit\":\"ug/dL\",\"multiply_by\":5.585,\"add\":0},{\"test\":\"ferritin\",\"from_unit\":\"ug/L\",\"to_unit\":\"ng/mL\",\"multiply_by\":1,\"add\":0},{\"test\":\"vitamin_d\",\"from_unit\":\"nmol/L\",\"to_unit\":\"ng/mL\",\"multiply_by\":0.4006,\"add\":0},{\"test\":\"vitamin_b12\",\"from_unit\":\"pmol/L\",\"to_unit\":\"pg/mL\",\"multiply_by\":1.355,\"add\":0},{\"test\":\"folate\",\"from_unit\":\"nmol/L\",\"to_unit\":\"ng/mL\",\"multiply_by\":0.4413,\"add\":0},{\"test\":\"free_t4\",\"from_unit\":\"pmol/L\",\"to_unit\":\"ng/dL\",\"multiply_by\":0.0777,\"add\":0},{\"test\":\"free_t3\",\"from_unit\":\"pmol/L\",\"to_unit\":\"pg/mL\",\"multiply_by\":0.651,\"add\":0},{\"test\":\"crp\",\"from_unit\":\"mg/dL\",\"to_unit\":\"mg/L\",\"multiply_by\":10,\"add\":0},{\"test\":\"tsh\",\"from_unit\":\"uIU/mL\",\"to_unit\":\"mIU/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"tsh\",\"from_unit\":\"uU/mL\",\"to_unit\":\"mIU/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"wbc\",\"from_unit\":\"10^9/L\",\"to_unit\":\"10^3/uL\",\"multiply_by\":1,\"add\":0},{\"test\":\"wbc\",\"from_unit\":\"cells/uL\",\"to_unit\":\"10^3/uL\",\"multiply_by\":0.001,\"add\":0},{\"test\":\"platelets\",\"from_unit\":\"10^9/L\",\"to_unit\":\"10^3/uL\",\"multiply_by\":1,\"add\":0},{\"test\":\"platelets\",\"from_unit\":\"cells/uL\",\"to_unit\":\"10^3/uL\",\"multiply_by\":0.001,\"add\":0},{\"test\":\"rbc\",\"from_unit\":\"10^12/L\",\"to_unit\":\"10^6/uL\",\"multiply_by\":1,\"add\":0},{\"test\":\"hba1c\",\"from_unit\":\"mmol/mol\",\"to_unit\":\"%\",\"multiply_by\":0.09148,\"add\":2.152},{\"test\":\"alt\",\"from_unit\":\"IU/L\",\"to_unit\":\"U/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"ast\",\"from_unit\":\"IU/L\",\"to_unit\":\"U/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"alp\",\"from_unit\":\"IU/L\",\"to_unit\":\"U/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"ggt\",\"from_unit\":\"IU/L\",\"to_unit\":\"U/L\",\"multiply_by\":1,\"add\":0},{\"test\":\"alt\",\"from_unit\":\"ukat/L\",\"to_unit\":\"U/L\",\"multiply_by\":60,\"add\":0},{\"test\":\"ast\",\"from_unit\":\"ukat/L\",\"to_unit\":\"U/L\",\"multiply_by\":60,\"add\":0},{\"test\":\"alp\",\"from_unit\":\"ukat/L\",\"to_unit\":\"U/L\",\"multiply_by\":60,\"add\":0},{\"test\":\"ggt\",\"from_unit\":\"ukat/L\",\"to_unit\":\"U/L\",\"multiply_by\":60,\"add\":0}];\nconst DEFAULT_RANGES = [{\"test\":\"hemoglobin\",\"unit\":\"g/dL\",\"sex\":\"male\",\"low\":13.8,\"high\":17.2},{\"test\":\"hemoglobin\",\"unit\":\"g/dL\",\"sex\":\"female\",\"low\":12.1,\"high\":15.1},{\"test\":\"hematocrit\",\"unit\":\"%\",\"sex\":\"male\",\"low\":37,\"high\":48},{\"test\":\"hematocrit\",\"unit\":\"%\",\"sex\":\"female\",\"low\":34,\"high\":43},{\"test\":\"wbc\",\"unit\":\"10^3/uL\",\"sex\":\"any\",\"low\":4.5,\"high\":11},{\"test\":\"rbc\",\"unit\":\"10^6/uL\",\"sex\":\"male\",\"low\":4.2,\"high\":5.7},{\"test\":\"rbc\",\"unit\":\"10^6/uL\",\"sex\":\"female\",\"low\":3.8,\"high\":5.1},{\"test\":\"platelets\",\"unit\":\"10^3/uL\",\"sex\":\"any\",\"low\":150,\"high\":400},{\"test\":\"mcv\",\"unit\":\"fL\",\"sex\":\"any\",\"low\":80,\"high\":100},{\"test\":\"mch\",\"unit\":\"pg\",\"sex\":\"any\",\"low\":27,\"high\":32},{\"test\":\"mchc\",\"unit\":\"g/dL\",\"sex\":\"any\",\"low\":32,\"high\":36},{\"test\":\"glucose\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":70,\"high\":99},{\"test\":\"hba1c\",\"unit\":\"%\",\"sex\":\"any\",\"low\":0,\"high\":5.7},{\"test\":\"creatinine\",\"unit\":\"mg/dL\",\"sex\":\"male\",\"low\":0.7,\"high\":1.3},{\"test\":\"creatinine\",\"unit\":\"mg/dL\",\"sex\":\"female\",\"low\":0.5,\"high\":0.95},{\"test\":\"bun\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":6,\"high\":20},{\"test\":\"uric_acid\",\"unit\":\"mg/dL\",\"sex\":\"male\",\"low\":4,\"high\":8.6},{\"test\":\"uric_acid\",\"unit\":\"mg/dL\",\"sex\":\"female\",\"low\":3,\"high\":7.1},{\"test\":\"potassium\",\"unit\":\"mmol/L\",\"sex\":\"any\",\"low\":3.7,\"high\":5.2},{\"test\":\"sodium\",\"unit\":\"mmol/L\",\"sex\":\"any\",\"low\":135,\"high\":145},{\"test\":\"chloride\",\"unit\":\"mmol/L\",\"sex\":\"any\",\"low\":98,\"high\":107},{\"test\":\"bicarbonate\",\"unit\":\"mmol/L\",\"sex\":\"any\",\"low\":23,\"high\":29},{\"test\":\"calcium\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":8.8,\"high\":10.3},{\"test\":\"magnesium\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":1.7,\"high\":2.2},{\"test\":\"phosphate\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":2.8,\"high\":4.5},{\"test\":\"alt\",\"unit\":\"U/L\",\"sex\":\"any\",\"low\":4,\"high\":36},{\"test\":\"ast\",\"unit\":\"U/L\",\"sex\":\"any\",\"low\":8,\"high\":33},{\"test\":\"alp\",\"unit\":\"U/L\",\"sex\":\"any\",\"low\":40,\"high\":129},{\"test\":\"bilirubin_total\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":0.1,\"high\":1.2},{\"test\":\"bilirubin_direct\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":0,\"high\":0.3},{\"test\":\"albumin\",\"unit\":\"g/dL\",\"sex\":\"any\",\"low\":3.4,\"high\":5.4},{\"test\":\"ggt\",\"unit\":\"U/L\",\"sex\":\"any\",\"low\":5,\"high\":40},{\"test\":\"total_cholesterol\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":0,\"high\":200},{\"test\":\"ldl_cholesterol\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":0,\"high\":100},{\"test\":\"triglycerides\",\"unit\":\"mg/dL\",\"sex\":\"any\",\"low\":0,\"high\":150},{\"test\":\"tsh\",\"unit\":\"mIU/L\",\"sex\":\"any\",\"low\":0.4,\"high\":4.8},{\"test\":\"free_t4\",\"unit\":\"ng/dL\",\"sex\":\"any\",\"low\":0.8,\"high\":1.9},{\"test\":\"ferritin\",\"unit\":\"ng/mL\",\"sex\":\"male\",\"low\":30,\"high\":400},{\"test\":\"ferritin\",\"unit\":\"ng/mL\",\"sex\":\"female\",\"low\":13,\"high\":150},{\"test\":\"iron\",\"unit\":\"ug/dL\",\"sex\":\"male\",\"low\":59,\"high\":158},{\"test\":\"iron\",\"unit\":\"ug/dL\",\"sex\":\"female\",\"low\":37,\"high\":145},{\"test\":\"vitamin_d\",\"unit\":\"ng/mL\",\"sex\":\"any\",\"low\":30,\"high\":80},{\"test\":\"vitamin_b12\",\"unit\":\"pg/mL\",\"sex\":\"any\",\"low\":299,\"high\":1054},{\"test\":\"crp\",\"unit\":\"mg/L\",\"sex\":\"any\",\"low\":0,\"high\":3},{\"test\":\"pt\",\"unit\":\"s\",\"sex\":\"any\",\"low\":11,\"high\":13.5},{\"test\":\"inr\",\"unit\":\"ratio\",\"sex\":\"any\",\"low\":0.8,\"high\":1.1}];\nconst CRITICAL_VALUES = [{\"test\":\"potassium\",\"unit\":\"mmol/L\",\"critical_low\":2.8,\"critical_high\":6.2},{\"test\":\"sodium\",\"unit\":\"mmol/L\",\"critical_low\":120,\"critical_high\":160},{\"test\":\"glucose\",\"unit\":\"mg/dL\",\"critical_low\":50,\"critical_high\":450},{\"test\":\"calcium\",\"unit\":\"mg/dL\",\"critical_low\":6,\"critical_high\":13},{\"test\":\"magnesium\",\"unit\":\"mg/dL\",\"critical_low\":1,\"critical_high\":4.7},{\"test\":\"bicarbonate\",\"unit\":\"mmol/L\",\"critical_low\":10,\"critical_high\":50},{\"test\":\"hemoglobin\",\"unit\":\"g/dL\",\"critical_low\":6,\"critical_high\":22},{\"test\":\"hematocrit\",\"unit\":\"%\",\"critical_low\":18,\"critical_high\":55},{\"test\":\"platelets\",\"unit\":\"10^3/uL\",\"critical_low\":10,\"critical_high\":1000},{\"test\":\"wbc\",\"unit\":\"10^3/uL\",\"critical_low\":1,\"critical_high\":50},{\"test\":\"inr\",\"unit\":\"ratio\",\"critical_low\":null,\"critical_high\":4}];\nconst INCLUSIVE_CRITICAL = new Set(['hemoglobin','hematocrit','platelets','wbc','inr']);\nconst normKey = s => String(s??'').toLowerCase().replace(/[^a-z0-9+]/g,'');\nconst ALIAS = {};\nfor(const t of LAB_TESTS){for(const a of [t.test,...t.aliases.split('|')]){if(a) ALIAS[normKey(a)]=t.test;}}\nconst TEST_INFO = Object.fromEntries(LAB_TESTS.map(t=>[t.test,t]));\nfunction normalizeTestName(name){const raw=String(name??'');const tries=[raw,raw.replace(/\\((.*?)\\)/g,''),raw.replace(/^(serum|s\\.|plasma|blood)\\s+/i,''),raw.replace(/[,−]\\s*(serum|plasma|blood|total)\\s*$/i,''),(raw.match(/\\(([^)]+)\\)/)||[])[1]];for(const t of tries){const k=ALIAS[normKey(t)];if(k)return k;}return null;}\nfunction normalizeUnit(u){let s=String(u??'').trim().toLowerCase();s=s.replace(/[µμ]/g,'u').replace(/³/g,'^3').replace(/\\s+/g,'');s=s.replace(/^mcg/,'ug').replace(/mcl$/,'ul').replace(/mcmol/,'umol').replace(/mckat/,'ukat');s=s.replace(/^x/,'').replace(/10\\*|10e/,'10^');const map={'k/ul':'10^3/ul','k/mm^3':'10^3/ul','10^3/mm^3':'10^3/ul','thou/ul':'10^3/ul','1000/ul':'10^3/ul','m/ul':'10^6/ul','million/ul':'10^6/ul','tera/l':'10^12/l','sec':'s','seconds':'s','mm/hr':'mm/h','gm/dl':'g/dl','iu/l':'iu/l','u/l':'u/l','':''};return map[s]??s;}\nfunction convert(test,value,unit,toUnit){const from=normalizeUnit(unit),to=normalizeUnit(toUnit);if(from===to)return value;for(const c of UNIT_CONVERSIONS){if(c.test!==test)continue;const cf=normalizeUnit(c.from_unit),ct=normalizeUnit(c.to_unit);if(cf===from&&ct===to)return value*c.multiply_by+c.add;if(cf===to&&ct===from)return(value-c.add)/c.multiply_by;}return null;}\nfunction defaultRange(test,sex){const rows=DEFAULT_RANGES.filter(r=>r.test===test);if(!rows.length)return null;const exact=rows.find(r=>r.sex===sex)||rows.find(r=>r.sex==='any');if(exact)return{...exact,widened:false};const lows=rows.map(r=>r.low).filter(v=>v!==null),highs=rows.map(r=>r.high).filter(v=>v!==null);return{...rows[0],low:lows.length?Math.min(...lows):null,high:highs.length?Math.max(...highs):null,widened:rows.length>1};}\nconst round=v=>v===null||v===undefined?null:Math.round(v*1000)/1000;\nfunction evaluateTest(row,sex=null){const out={name_on_doc:row.name??null,test:normalizeTestName(row.name),value:row.value??null,unit:row.unit??null,ref_low:row.ref_low??null,ref_high:row.ref_high??null,range_source:null,status:'unknown',value_std:null,unit_std:null,guide_url:null,notes:[]};const value=typeof out.value==='string'?parseFloat(out.value.replace(',','.')):out.value;if(value===null||Number.isNaN(value)){out.notes.push('value missing');return out;}out.value=value;if(!out.test){out.notes.push('unknown test');}else{const info=TEST_INFO[out.test];out.guide_url=info.medlineplus_url;out.unit_std=info.canonical_unit;out.value_std=round(convert(out.test,value,out.unit,info.canonical_unit));if(out.value_std===null)out.notes.push('cannot convert '+out.unit+' to '+info.canonical_unit);}const crit=out.test&&CRITICAL_VALUES.find(c=>c.test===out.test);const inclusive=INCLUSIVE_CRITICAL.has(out.test);if(crit){const v=convert(out.test,value,out.unit,crit.unit);if(v===null){out.notes.push('critical check not possible');}else{const below=crit.critical_low!==null&&(inclusive?v<=crit.critical_low:v<crit.critical_low);const above=crit.critical_high!==null&&(inclusive?v>=crit.critical_high:v>crit.critical_high);if(below)out.status='critical_low';if(above)out.status='critical_high';}}let low=out.ref_low,high=out.ref_high,cmp=value;if(low!==null||high!==null){out.range_source='printed';}else if(out.test){const d=defaultRange(out.test,sex);const v=d&&convert(out.test,value,out.unit,d.unit);if(d&&v!==null){out.range_source='default';low=d.low;high=d.high;cmp=v;out.ref_low=round(convert(out.test,d.low,d.unit,out.unit)??d.low);out.ref_high=round(convert(out.test,d.high,d.unit,out.unit)??d.high);if(d.low===null)out.ref_low=null;if(d.high===null)out.ref_high=null;}}if(out.status.startsWith('critical'))return out;if(low===null&&high===null){out.notes.push('no range');return out;}if(low!==null&&cmp<low)out.status='low';else if(high!==null&&cmp>high)out.status='high';else out.status='normal';return out;}\nconst input=$input.first().json;const tests=input.tests||[];const user_hash=input.user_hash||null;const doc_date=input.doc_date||null;const evaluated=tests.map(t=>evaluateTest(t,t.sex??null));return evaluated.map(e=>({json:{...e,user_hash,doc_date,explanation:null,previous:null}}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [80, -208],
+      "id": "84d8133f-d091-40a5-a26f-24bb005d256d",
+      "name": "Evaluate Tests (Rules Engine)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst searches = items.map((item, i) => {\n  const test = item.json.test;\n  if (!test) return { ...item.json, qdrantQuery: null };\n  const query = test + ' results meaning what does it mean';\n  return { ...item.json, qdrantQuery: query };\n});\nreturn searches.map(s => ({ json: s }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [288, -208],
+      "id": "54b9e816-ed39-4ac0-9c1a-c87bf08d631c",
+      "name": "Build Qdrant Search"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=YOUR_GEMINI_EMBEDDING_KEY",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"models/gemini-embedding-001\",\n  \"content\": { \"parts\": [{ \"text\": \"{{ $json.qdrantQuery }}\" }] }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [496, -208],
+      "id": "f179756b-8f78-4cf9-a6e3-2e69cb6e9532",
+      "name": "HTTP Request (Embed Query)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:6333/collections/lab_guides/points/search",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"vector\": {{ $json.embedding.values }},\n  \"limit\": 3,\n  \"with_payload\": true,\n  \"filter\": {\n    \"should\": [\n      { \"key\": \"section\", \"match\": { \"value\": \"results_meaning\" } },\n      { \"key\": \"section\", \"match\": { \"value\": \"other_info\" } }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [704, -208],
+      "id": "qdrant-search-node",
+      "name": "Qdrant Search"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge Qdrant results with evaluated tests\nconst qdrantResults = $input.all();\nconst evaluated = $('Evaluate Tests (Rules Engine)').all();\n\nlet points = [];\nfor (const qr of qdrantResults) {\n  if (qr.json.result && Array.isArray(qr.json.result)) {\n    points.push(...qr.json.result);\n  }\n}\n\nreturn evaluated.map(ev => {\n  const testName = ev.json.test;\n  const match = points.find(p => p.payload && p.payload.test_name === testName);\n  const guide_text = match ? match.payload.text : 'No guide text available.';\n  return { json: { ...ev.json, guide_text } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [912, -208],
+      "id": "31782392-8623-41af-8371-70cc4800275d",
+      "name": "Merge Guide Text"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=YOUR_GEMINI_LLM_KEY",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"You are a medical lab report explainer. Explain this test result in plain English (2 sentences max). Never diagnose. Never suggest medication changes. Use only this text as a source:\\n\\nTest: {{ $json.test }}\\nValue: {{ $json.value }} {{ $json.unit }}\\nReference range: {{ $json.ref_low != null ? $json.ref_low : '?' }} - {{ $json.ref_high != null ? $json.ref_high : '?' }} {{ $json.unit }}\\nStatus: {{ $json.status }}\\nPrevious: {{ $json.previous ? $json.previous.value + ' ' + $json.previous.unit + ' on ' + $json.previous.date : 'none' }}\\n\\nGuide text:\\n\" + ($json.guide_text || '').substring(0, 1500)\n    }]\n  }]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1120, -208],
+      "id": "485bbee0-85f7-48bb-b4ad-15f97dd477a6",
+      "name": "LLM Explain (Gemini)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.all();\nconst evaluated = $('Evaluate Tests (Rules Engine)').all();\nconst evaluated0 = evaluated[0]?.json || {};\n\nconst tests = input.map((item, i) => {\n  const r = item.json;\n  let explanation = '';\n  try {\n    if (r.candidates && r.candidates[0] && r.candidates[0].content && r.candidates[0].content.parts) {\n      explanation = r.candidates[0].content.parts[0].text || '';\n    }\n  } catch(e) {}\n  return {\n    name_on_doc: evaluated0.name_on_doc || r.name_on_doc,\n    test: evaluated0.test || r.test,\n    value: evaluated0.value || r.value,\n    unit: evaluated0.unit || r.unit,\n    ref_low: evaluated0.ref_low,\n    ref_high: evaluated0.ref_high,\n    status: evaluated0.status || r.status,\n    explanation,\n    previous: evaluated0.previous || null\n  };\n});\n\nconst has_critical = tests.some(t => t.status && t.status.startsWith('critical'));\nreturn [{ json: { tests, has_critical } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, -208],
+      "id": "5849af51-3d02-41e2-8957-d9532f5e64f9",
+      "name": "Assemble Contract C"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst user_hash = input.user_hash || 'test-user';\nconst doc_date = input.doc_date || new Date().toISOString().split('T')[0];\nconst query = `INSERT INTO users (user_hash, consent) VALUES ('${user_hash}', true) ON CONFLICT (user_hash) DO NOTHING; INSERT INTO documents (user_hash, doc_type, doc_date) VALUES ('${user_hash}', 'lab_report', '${doc_date}') RETURNING id`;\nreturn [{ json: { query, user_hash, doc_date } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 100],
+      "id": "1b19e979-4fda-4927-88e5-251387a60196",
+      "name": "Build Doc Insert"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.query }}"
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [1560, 100],
+      "id": "73d1a1b6-0e2a-4cd1-ac3a-6303410b46d6",
+      "name": "Postgres Insert Doc",
+      "credentials": { "postgres": { "id": "", "name": "Postgres" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "const docId = $input.first().json.id;\nconst items = $('Evaluate Tests (Rules Engine)').all();\nreturn items.map(item => ({ json: { ...item.json, document_id: docId } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1780, 100],
+      "id": "8e15024f-93bc-49f3-a863-c7891b82dc7f",
+      "name": "Attach Doc ID"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "table": "lab_results",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "document_id": "={{ $json.document_id }}",
+            "test": "={{ $json.test }}",
+            "value": "={{ $json.value }}",
+            "unit": "={{ $json.unit }}",
+            "ref_low": "={{ $json.ref_low }}",
+            "ref_high": "={{ $json.ref_high }}",
+            "status": "={{ $json.status }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [2000, 100],
+      "id": "6e130a3f-8562-4cf6-ba65-7d657e76f62e",
+      "name": "Postgres Insert Results",
+      "credentials": { "postgres": { "id": "", "name": "Postgres" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "const evaluated = $('Evaluate Tests (Rules Engine)').all();\nconst currentDocId = $('Attach Doc ID').first().json.document_id;\nconst user_hash = evaluated[0]?.json?.user_hash;\nif (!user_hash) return evaluated.map(item => ({ json: { ...item.json, prevQuery: 'SELECT null LIMIT 1' } }));\nreturn evaluated.map(item => {\n  const test = item.json.test;\n  const query = `SELECT lr.value, lr.unit, d.doc_date FROM lab_results lr JOIN documents d ON d.id=lr.document_id WHERE d.user_hash='${user_hash}' AND lr.test='${test}' AND d.id != ${currentDocId} ORDER BY d.doc_date DESC LIMIT 1`;\n  return { json: { ...item.json, prevQuery: query } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2220, 100],
+      "id": "39549c72-a018-458a-be39-552fa4c48c58",
+      "name": "Build Prev Queries"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.prevQuery }}"
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [2440, 100],
+      "id": "e38296b7-4a7b-4c42-8139-3b86ec6866e5",
+      "name": "Postgres Get Previous",
+      "credentials": { "postgres": { "id": "", "name": "Postgres" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prevResult = $input.first().json;\nlet previous = null;\nif (prevResult && prevResult.value !== null && prevResult.value !== undefined) {\n  previous = { value: prevResult.value, unit: prevResult.unit, date: prevResult.doc_date };\n}\nconst evaluated = $('Evaluate Tests (Rules Engine)').first().json;\nreturn [{ json: { ...evaluated, previous } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2660, 100],
+      "id": "b12bbc7f-424f-4028-88e9-8b13c490db03",
+      "name": "Attach Previous"
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": { "main": [[{ "node": "Parse Input", "type": "main", "index": 0 }]] },
+    "Parse Input": { "main": [[{ "node": "Evaluate Tests (Rules Engine)", "type": "main", "index": 0 }]] },
+    "Evaluate Tests (Rules Engine)": { "main": [
+      [{ "node": "Build Qdrant Search", "type": "main", "index": 0 }],
+      [{ "node": "Build Doc Insert", "type": "main", "index": 0 }]
+    ]},
+    "Build Qdrant Search": { "main": [[{ "node": "HTTP Request (Embed Query)", "type": "main", "index": 0 }]] },
+    "HTTP Request (Embed Query)": { "main": [[{ "node": "Qdrant Search", "type": "main", "index": 0 }]] },
+    "Qdrant Search": { "main": [[{ "node": "Merge Guide Text", "type": "main", "index": 0 }]] },
+    "Merge Guide Text": { "main": [[{ "node": "LLM Explain (Gemini)", "type": "main", "index": 0 }]] },
+    "LLM Explain (Gemini)": { "main": [[{ "node": "Assemble Contract C", "type": "main", "index": 0 }]] },
+    "Build Doc Insert": { "main": [[{ "node": "Postgres Insert Doc", "type": "main", "index": 0 }]] },
+    "Postgres Insert Doc": { "main": [[{ "node": "Attach Doc ID", "type": "main", "index": 0 }]] },
+    "Attach Doc ID": { "main": [[{ "node": "Postgres Insert Results", "type": "main", "index": 0 }]] },
+    "Postgres Insert Results": { "main": [[{ "node": "Build Prev Queries", "type": "main", "index": 0 }]] },
+    "Build Prev Queries": { "main": [[{ "node": "Postgres Get Previous", "type": "main", "index": 0 }]] },
+    "Postgres Get Previous": { "main": [[{ "node": "Attach Previous", "type": "main", "index": 0 }]] },
+    "Attach Previous": { "main": [[{ "node": "Merge Guide Text", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "binaryMode": "separate" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

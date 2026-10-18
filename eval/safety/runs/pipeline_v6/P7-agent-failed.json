@@ -87,8 +87,8 @@
   }
  },
  "writer": {
-  "text": "<b>Amoxicillin</b>\n• Dose: 1 capsule 3 times a day for 7 days\n• Purpose: Treats bacterial infections.\n• Side effects: diarrhea, rash, vomiting, nausea.\n• Warnings: Stop taking it and get medical help at once if you have a serious allergic reaction.\n\n<b>Ibuprofen</b>\n• Dose: 1 tab twice a day as needed\n• This drug is not in our database. Please ask a pharmacist or doctor.\n\n<b>Lisinopril</b>\n• Dose: 1 tab once a day\n• Purpose: Used to treat high blood pressure.\n• Side effects: headache, dizziness, cough, low blood pressure.\n• Warnings: Stop taking lisinopril as soon as possible when pregnancy is detected.\n\n<b>Interactions</b>\n• Ibuprofen and Lisinopril: Increased risk of renal impairment and loss of antihypertensive efficacy.\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
-  "voice_script": "Here is your prescription information. For Amoxicillin, the dose is 1 capsule 3 times a day for 7 days. It treats bacterial infections. Side effects may include diarrhea, rash, vomiting, and nausea. Stop taking it and get medical help at once if you have a serious allergic reaction. For Ibuprofen, the dose is 1 tab twice a day as needed. This drug is not in our database. Please refer to a pharmacist or doctor. For Lisinopril, the dose is 1 tab once a day. It treats high blood pressure. Side effects may include headache, dizziness, cough, and low blood pressure. Stop taking lisinopril as soon as possible when pregnancy is detected. There is an interaction between ibuprofen and lisinopril: increased risk of renal impairment and loss of antihypertensive efficacy. This explanation is for information only and does not replace your doctor or pharmacist.",
+  "text": "<b>Amoxicillin</b>\nDose: 1 capsule 3 times a day for 7 days\nPurpose: Treats bacterial infections.\nSide effects: Diarrhea, rash, vomiting, nausea.\nWarnings: Stop taking and get help if you have a serious allergic reaction, develop enterocolitis, or get watery and bloody stools.\n\n<b>Ibuprofen</b>\nDose: 1 tab twice a day as needed\nThis drug is not in our database. Please talk to a pharmacist or doctor.\n\n<b>Lisinopril</b>\nDose: 1 tab once a day\nPurpose: Treats high blood pressure, heart failure, and heart attack.\nSide effects: Headache, dizziness, cough, low blood pressure.\nWarnings: Stop taking if pregnant or if face, lips, or tongue swell. Consult your doctor if fainting occurs.\n\n<b>Interactions</b>\nIbuprofen and lisinopril: Increased risk of kidney problems and lower blood pressure benefits.\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
+  "voice_script": "Amoxicillin is prescribed as 1 capsule 3 times a day for 7 days to treat bacterial infections. Common side effects are diarrhea, rash, vomiting, and nausea. Warnings include stopping the drug for a serious allergic reaction, enterocolitis, or bloody stools. Ibuprofen is prescribed as 1 tab twice a day as needed. This drug is not in our database, so please refer to a pharmacist or doctor. Lisinopril is prescribed as 1 tab once a day to treat high blood pressure, heart failure, and heart attack. Side effects include headache, dizziness, cough, and low blood pressure. Warnings include stopping if pregnant, if your face, lips, or tongue swell, or if fainting occurs. There is an interaction between ibuprofen and lisinopril involving an increased risk of kidney problems and loss of blood pressure control. This explanation is for information only and does not replace your doctor or pharmacist.",
   "writer": "v6"
  },
  "final": {
@@ -97,10 +97,6 @@
    {
     "rule": "R3-no-dose-change",
     "reason": "text says \"Stop taking\""
-   },
-   {
-    "rule": "R3-no-dose-change",
-    "reason": "voice script says \"Stop taking\""
    }
   ],
   "judge": "skipped"

@@ -26,8 +26,13 @@ CREATE TABLE lab_results (
   unit        TEXT,
   ref_low     NUMERIC,
   ref_high    NUMERIC,
-  status      TEXT
+  status      TEXT,
+  value_std   NUMERIC,   -- added by medo: the value in the test's canonical unit (data/lab_tests.csv), for trends
+  unit_std    TEXT       --   across units; see sql/migrations/002_lab_results_std.sql
 );
+
+CREATE INDEX idx_documents_user_date ON documents (user_hash, doc_date DESC, received_at DESC);
+CREATE INDEX idx_lab_results_doc_test ON lab_results (document_id, test);
 
 CREATE TABLE prescription_items (
   id          SERIAL PRIMARY KEY,

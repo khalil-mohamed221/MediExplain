@@ -10,8 +10,9 @@ from history; each branch was merged with `git merge --no-ff`.
 | --- | --- | --- |
 | Person 2 — `p2-reader` (yassine) | **Yes, 3 small fixes** + 2 findings turned into rules | 4 files, 15 lines added / 7 removed |
 | Person 3 — `ons-feature` (ons) | **Yes, replaced by a rebuild** (the idea kept, the content not) | 51 files: 21 rewritten in place, 30 removed |
-| Person 4 — `p4-lab-rag` (mohamedaziz) | **No** (merged exactly as delivered), only a checker added in *our* files | 0 files of theirs changed |
-| Person 5 — `p5-prompts-safety` (asma) | **Merged as delivered**, 3 conflicts resolved for main, her 2 prototype workflows moved to `workflows/drafts/p5/`; then `SW_Safety`/`SW_Writer` built from her design, **new versions appended** to her cards (Writer v7, judge v8) | every prompt version of hers kept; placeholders replaced ("Pending" in `eval/safety/README.md`, the "-"/"no" index rows of `LIBRARY.md`); 5 contract examples replaced by real outputs |
+| Person 4 — `p4-lab-rag` (mohamedaziz) | Merged exactly as delivered, then **one alias added** (a real failure) and `SW_Lab` / `SW_History` / `ING` built on their rules, which run **unchanged** | 1 line of `data/lab_tests.csv` (+ the 2 files generated from it) |
+| lotussiem — `p6-evaluation` | Their draft `SW_Lab` and `ING_Lab_guides` **reworked** (kept byte-identical in `workflows/drafts/p6/`); the rest of the branch is still untouched | see §3b |
+| Person 5 — `p5-prompts-safety` (asma) | **Merged as delivered**, 3 conflicts resolved for main, their 2 prototype workflows moved to `workflows/drafts/p5/`; then `SW_Safety`/`SW_Writer` built from their design, **new versions appended** to their cards (Writer v7, judge v8) | every prompt version of theirs kept; placeholders replaced ("Pending" in `eval/safety/README.md`, the "-"/"no" index rows of `LIBRARY.md`); 5 contract examples replaced by real outputs |
 | `p6-evaluation` (lotussiem) | **Not merged yet**, untouched | — |
 
 ---
@@ -97,6 +98,38 @@ exists, `to_unit` is the test's canonical unit, and `multiply_by`/`add` are numb
 Their other note — that `p5-prompts-safety` also writes `data/critical_values.csv` in a format that fails the checker —
 is handled by keeping their version when P5 is merged.
 
+**What we built on top (18 Oct) and the one change to their data:**
+
+| File | Change | Why |
+| ---- | ------ | --- |
+| `data/lab_tests.csv` (+ regenerated `scripts/lab/lab_rules.js`, `workflows/code/SW_Lab_rules.js`) | alias `Glucose fasting` added to `glucose` | P2's real LAB-001 report prints **"Glucose, fasting"**; the rules did not recognise it, so that result got no test key: no explanation, no history. Names are compared with punctuation removed, so this one alias also matches "Glucose, fasting" / "Glucose (fasting)". A first attempt with a comma inside the cell broke the CSV columns (`check_data` failed, one of their tests failed) and was reverted. `check_data` OK, their 18 tests pass. The other names that do not match in lotussiem's 10 reports (Neutrophils, Lymphocytes, Ketones, pH, total T3/T4, "Glucose, Random") are tests outside our list: left as they are |
+| `sql/init/01_mediexplain.sql` | `lab_results` gets `value_std`, `unit_std` + two indexes; idempotent `sql/migrations/002_lab_results_std.sql` for existing databases | their own rules say SW_History must store `value_std` so a trend works across units, but the table had no column for it |
+| `prompts/LAB.md` | v1 (asma's) untouched; **v2 appended** with the failure, the fix and the measured result | iterative improvement (`eval/lab/README.md`) |
+| `workflows/code/SW_Lab_rules.js` | **used unchanged** as the "Lab rules" node (a test checks it byte for byte) | — |
+
+## 3b. lotussiem — Lab workflows from `p6-evaluation` (reworked, not merged)
+
+Their `SW_Lab` (16 nodes) and `ING_Lab_guides` (6 nodes) had the right idea: rules, Qdrant search, an explanation, then
+history in Postgres. What stopped us using them as they were (found by reading them; the originals are kept in
+`workflows/drafts/p6/`):
+
+| In their draft | In the rebuilt version |
+| --- | --- |
+| manual trigger; MAIN cannot call it | "When Executed by Another Workflow" |
+| `key=YOUR_GEMINI_LLM_KEY` in two URLs, no credentials | n8n credentials `Gemini - key 3`, `Qdrant - local`, `Postgres - mediexplain` |
+| `host.docker.internal` for Qdrant and the corpus | `http://qdrant:6333`; the corpus is carried in a generated Code node (the repository is private) |
+| one node id of 18 characters | UUIDs |
+| an older copy of the rules code (22 KB vs the 36 KB merged one) | P4's merged file, unchanged |
+| the assembly step read `evaluated[0]` for every row, so a multi-test report would copy the first test onto all rows (read, not run) | one item per test through the whole flow; tested on LAB-001 (11 tests) |
+| an explanation for **every** test through a raw HTTP call to `gemini-3.8-flash` (20 requests/day) | an agent with the `lab_guides` search tool, **abnormal results only**, `gemini-3.5-flash-lite`, one at a time |
+| previous value returned without checking the unit | stored as `value_std`; shown only if it converts into today's unit |
+| SQL built by pasting `user_hash` and the test name into the text | every query uses parameters; the hash is validated first |
+| no `/delete`, no consent | `consent` / `delete` modes; no consent = nothing stored |
+| `ING` re-run duplicates points (random ids) | deterministic ids (same as the Python loader) |
+
+Their test documents, ground truth and 40 queries are not imported yet (step "import `p6-evaluation`"). **Note for that
+import:** their JSON files start with a UTF-8 byte-order mark, which breaks `JSON.parse`; strip it.
+
 ---
 
 ## 4. Person 5 — prompts and safety (`p5-prompts-safety`, merged 2026-10-18)
@@ -107,35 +140,35 @@ is handled by keeping their version when P5 is merged.
 
 | # | File | What was the problem | What we did |
 | - | ---- | -------------------- | ----------- |
-| 1 | `prompts/PHARMACIST.md`, `READER.md`, `ROUTER.md` | add/add conflict: her files were v1 placeholders ("Result: Pending") for pieces already built and measured on `main` | kept `main`'s cards (hers stay in the branch history) |
-| 2 | `data/critical_values.csv` | the format conflict noted by P4 | her branch had already taken P4's version in its own merge with `p4-lab-rag`: nothing to do, P4's file is unchanged |
-| 3 | `workflows/stubs/SW_Safety.json`, `SW_Writer.json` | she built her prototypes **inside the stub files**. They start from a manual trigger with hard-coded test text, so MAIN could not call them, and the test chain would lose its stubs | `main`'s generated stubs kept; her two workflows and `SW_Safety_checks.js` moved **byte-identical** to `workflows/drafts/p5/`. They are the source of the real `SW_Safety` / `SW_Writer` (next section) |
+| 1 | `prompts/PHARMACIST.md`, `READER.md`, `ROUTER.md` | add/add conflict: their files were v1 placeholders ("Result: Pending") for pieces already built and measured on `main` | kept `main`'s cards (theirs stay in the branch history) |
+| 2 | `data/critical_values.csv` | the format conflict noted by P4 | their branch had already taken P4's version in its own merge with `p4-lab-rag`: nothing to do, P4's file is unchanged |
+| 3 | `workflows/stubs/SW_Safety.json`, `SW_Writer.json` | they built their prototypes **inside the stub files**. They start from a manual trigger with hard-coded test text, so MAIN could not call them, and the test chain would lose its stubs | `main`'s generated stubs kept; their two workflows and `SW_Safety_checks.js` moved **byte-identical** to `workflows/drafts/p5/`. They are the source of the real `SW_Safety` / `SW_Writer` (next section) |
 
-**What we found when reviewing (her work is the starting point, these are the gaps):**
-- The full Writer prompt text is only in her draft workflow; `WRITER.md` lists the changes between versions.
+**What we found when reviewing (their work is the starting point, these are the gaps):**
+- The full Writer prompt text is only in their draft workflow; `WRITER.md` lists the changes between versions.
 - The PASS/FAIL tables in `eval/safety/` have no saved inputs or outputs, so they cannot be re-run. We re-measure with
   saved runs (`eval/safety/runs/`).
-- Her design decision is good and is kept: **R4 and R7 in code, the judge for R2, R3, R5, R8.** Following the design
+- Their design decision is good and is kept: **R4 and R7 in code, the judge for R2, R3, R5, R8.** Following the design
   rule we also move **R1** (urgent line first) and **R6** (dose exactly as prescribed) into code, and add the
   regex starters for R2/R3 from `docs/05` as a code layer before the judge.
-- Her draft R4 check passes any text containing the word "doctor" (so "no need to see a doctor" passes); the
+- Their draft R4 check passes any text containing the word "doctor" (so "no need to see a doctor" passes); the
   judge received the code's result and had to copy it back, and it never received the facts, so R5 could not work
-  (her own v6 note says so). The pre-check (critical values → urgent lines) was not built.
+  (their own v6 note says so). The pre-check (critical values → urgent lines) was not built.
 
 **What we built from it (branch `p5-safety-writer`, 18 Oct)** — `SW_Safety` and `SW_Writer` as real n8n workflows,
 generated by `scripts/safety/build_sw_safety_writer.py`, 58 tests, measured in n8n. The reasoning is in `docs/08`
-step 8b. What changed in **her** files (append-only, nothing of hers deleted):
+step 8b. What changed in **their** files (append-only, nothing of theirs deleted):
 
 | File | Change |
 | ---- | ------ |
-| `prompts/WRITER.md` | v1–v6 untouched; **v7 added** (marked "added by medo"), with its full prompt and real numbers; a note saying where her full v6 text is |
+| `prompts/WRITER.md` | v1–v6 untouched; **v7 added** (marked "added by medo"), with its full prompt and real numbers; a note saying where their full v6 text is |
 | `prompts/SAFETY_JUDGE.md` | v1–v7 untouched; **v8 added** (same) |
 | `prompts/LIBRARY.md` | index rows filled from the cards (they all said "-" / "no") |
-| `eval/safety/README.md` | her header kept; "Pending integration testing" replaced by the measured results |
+| `eval/safety/README.md` | their header kept; "Pending integration testing" replaced by the measured results |
 | `contracts/examples/safety/input_final.json`, `expected_output_final*.json`, `writer/input.json`, `writer/expected_output.json` | replaced by real outputs (lab example, v7); `facts` in the final-check input is now the S1 object, S2 carries `judge` (contracts/README.md §8) |
 
-Her v6 Writer prompt is run **verbatim** as the "before" (`workflows/eval/EVAL_Writer_v6.json`, copied from her draft
-by the build script), on the same inputs and model as v7: messages with a real safety violation v6 4/8 → v7 0/8. Her
+Their v6 Writer prompt is run **verbatim** as the "before" (`workflows/eval/EVAL_Writer_v6.json`, copied from their draft
+by the build script), on the same inputs and model as v7: messages with a real safety violation v6 4/8 → v7 0/8. Their
 design (code for R4/R7, judge for R2/R3/R5/R8) is what the final check does.
 
 ## 5. Not merged yet (untouched)

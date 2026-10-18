@@ -52,6 +52,22 @@ which are also the single source of truth for the stubs (`python scripts/make_st
      with `code_only: true` and send that. If the only failed rule is `JUDGE-unavailable`, go to `code_only` at once
      (a rewrite cannot help).
 
+9. **`SW_History` (new, 18 Oct; not in the master plan's contract list) and the Lab.** `contracts/examples/history/`.
+   Contract C is unchanged; `SW_Lab` input = `{tests: [contract A tests], user_hash?, doc_date?, sex?}`.
+   - `SW_History` takes `{mode, user_hash, ...}` with **mode** `consent` (MAIN's `/start`: stores that the user agrees),
+     `record` (SW_Lab calls it with every result + `value_std`; it returns the previous values and stores the new
+     ones) or `delete` (`/delete`: removes the user, their documents and their lab results, and says how many).
+   - **No consent, nothing stored:** `record` for a user who never sent `consent` answers `saved: false` and writes
+     nothing. `SW_Lab` stores only when it receives `user_hash`; without one it neither reads nor writes history.
+   - `user_hash` = SHA-256 of the Telegram id + `USER_HASH_SECRET`, computed by MAIN (6-128 characters `A-Za-z0-9_-`;
+     anything else is refused with `{"error": "bad_request", ...}`). The raw Telegram id never reaches the database.
+   - The previous value is stored in the test's canonical unit (`value_std`, `unit_std`) and `SW_Lab` returns it in contract
+     C `previous` converted into the unit printed on the new document; if it cannot be converted `previous` is `null`
+     (never two values in different units). A `SW_History` failure only means no trend; today's result is still returned.
+   - Database: `lab_results` gained `value_std`, `unit_std` (`sql/migrations/002_lab_results_std.sql`, applied by
+     `scripts/dev/n8n_local_setup.py`; also in `sql/init/`).
+   - n8n credential `Postgres - mediexplain` (id `postgresMediexplain`); sub-workflow ids `swLab`, `swHistory`.
+
 ## Handoff checklist (copy from master plan section 7)
 
 Before asking Person 1 to merge your real sub-workflow:

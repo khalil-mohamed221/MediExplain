@@ -1,0 +1,68 @@
+{
+ "id": "L2-anemia",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "Hemoglobin",
+    "test": "hemoglobin",
+    "value": 9.1,
+    "unit": "g/dL",
+    "ref_low": 13,
+    "ref_high": 17,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "Hemoglobin is a protein in your red blood cells that carries oxygen from your lungs to the rest of your body. A low level can be linked to a lack of certain nutrients like iron, or blood loss from a heavy menstrual period or injury.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "MCV",
+    "test": "mcv",
+    "value": 72,
+    "unit": "fL",
+    "ref_low": 80,
+    "ref_high": 100,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "MCV measures the average size of your red blood cells. A low level can be linked to not having enough iron in your body.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Ferritin",
+    "test": "ferritin",
+    "value": 8,
+    "unit": "ng/mL",
+    "ref_low": 30,
+    "ref_high": 400,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "Ferritin measures a protein that stores iron in your body. A low level can be linked to low iron levels or certain medicines.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Platelets",
+    "test": "platelets",
+    "value": 470,
+    "unit": "k/mm³",
+    "ref_low": 150,
+    "ref_high": 400,
+    "range_source": "printed",
+    "status": "high",
+    "explanation": "Platelets are small blood cells that help your blood clot and stop bleeding. A high count can be linked to anemia, an infection, or inflammation in the body.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "WBC",
+    "test": "wbc",
+    "value": 6.2,
+    "unit": "k/mm³",
+    "ref_low": 4,
+    "ref_high": 11,
+    "range_source": "printed",
+    "status": "normal",
+    "explanation": "",
+    "previous": null
+   }
+  ],
+  "has_critical": false
+ }
+}

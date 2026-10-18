@@ -1,0 +1,18 @@
+{
+  "mode": "record",
+  "saved": true,
+  "document_id": 2,
+  "rows_saved": 2,
+  "previous": {
+    "potassium": {
+      "value_std": 4.6,
+      "unit_std": "mmol/L",
+      "date": "2026-08-12"
+    },
+    "glucose": {
+      "value_std": 90.09,
+      "unit_std": "mg/dL",
+      "date": "2026-08-12"
+    }
+  }
+}

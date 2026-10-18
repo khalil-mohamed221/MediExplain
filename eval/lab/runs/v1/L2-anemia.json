@@ -1,0 +1,68 @@
+{
+ "id": "L2-anemia",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "Hemoglobin",
+    "test": "hemoglobin",
+    "value": 9.1,
+    "unit": "g/dL",
+    "ref_low": 13,
+    "ref_high": 17,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "A hemoglobin test measures the amount of hemoglobin in your blood. Hemoglobin is an iron-rich protein found inside red blood cells that carries oxygen from your lungs to the rest of your body.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "MCV",
+    "test": "mcv",
+    "value": 72,
+    "unit": "fL",
+    "ref_low": 80,
+    "ref_high": 100,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "The MCV (mean corpuscular volume) test measures the average size of your red blood cells. If your red blood cells are larger than normal (a high value), it may mean you have an anemia caused by a vitamin B deficiency or liver disease. If your red blood cells are smaller than normal (a low value), it may mean you have iron deficiency anemia or thalassemia.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Ferritin",
+    "test": "ferritin",
+    "value": 8,
+    "unit": "ng/mL",
+    "ref_low": 30,
+    "ref_high": 400,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "A ferritin test measures the amount of ferritin in your blood, which is a protein that stores iron in your body. High values usually mean you have too much iron in your body, or they can be caused by conditions such as inflammation, infection, liver disease, or autoimmune disorders. Low values usually mean you have iron deficiency or iron deficiency anemia, which happens when your body lacks enough iron to make healthy red blood cells.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Platelets",
+    "test": "platelets",
+    "value": 470,
+    "unit": "k/mm³",
+    "ref_low": 150,
+    "ref_high": 400,
+    "range_source": "printed",
+    "status": "high",
+    "explanation": "A platelet test measures the number of platelets in your blood. Platelets are small blood cells formed in your bone marrow that help your blood clot to stop bleeding.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "WBC",
+    "test": "wbc",
+    "value": 6.2,
+    "unit": "k/mm³",
+    "ref_low": 4,
+    "ref_high": 11,
+    "range_source": "printed",
+    "status": "normal",
+    "explanation": "",
+    "previous": null
+   }
+  ],
+  "has_critical": false
+ }
+}

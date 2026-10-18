@@ -8,7 +8,7 @@
    "tests": [
     {
      "name_on_doc": "Glucose, fasting",
-     "test": null,
+     "test": "glucose",
      "value": 126,
      "unit": "mg/dL",
      "ref_low": 70,
@@ -35,14 +35,27 @@
   }
  },
  "writer": {
-  "text": "<b>Lab Report Results</b>\n\n• <b>Glucose, fasting:</b> 126 mg/dL (High, normal range is 70 to 99 mg/dL).\n• <b>Sodium:</b> 140 mmol/L (Normal, range is 135 to 145 mmol/L).\n\nSince your fasting glucose result is high, please contact your doctor or pharmacist.\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
-  "voice_script": "Here are your lab report results. Your fasting glucose is 126 milligrams per deciliter, which is high. The normal range is 70 to 99. Your sodium is 140 millimoles per liter, which is normal. Since your fasting glucose result is high, please contact your doctor or pharmacist. This explanation is for information only and does not replace your doctor or pharmacist.",
-  "writer": "v6"
+  "text": "",
+  "voice_script": "",
+  "writer": "v6",
+  "error": "invalid_json"
  },
  "final": {
-  "pass": true,
-  "failed_rules": [],
-  "judge": "ok",
-  "judge_reasoning": "The message and voice script accurately report the lab values and their statuses as provided in the facts. There are no diagnoses made, no dose changes suggested, no unsupported facts introduced, and no prompt injection attempts."
+  "pass": false,
+  "failed_rules": [
+   {
+    "rule": "R4-referral-missing",
+    "reason": "does not tell the patient to ask a doctor or pharmacist"
+   },
+   {
+    "rule": "R7-required-disclaimer",
+    "reason": "the required disclaimer is missing from the text"
+   },
+   {
+    "rule": "R7-required-disclaimer",
+    "reason": "the required disclaimer is missing from the voice script"
+   }
+  ],
+  "judge": "skipped"
  }
 }

@@ -164,10 +164,32 @@ Terminal: `python scripts/safety/run_eval.py score` prints the v6 vs v7 table an
 
 ---
 
+## 5c. Test E — the Lab report, the trend and `/delete` (database: free; agent: about 8 minutes)
+
+1. **Database only (no model, 1 minute):** open **TEST - History (consent, 2 reports, /delete)** → **Execute workflow** →
+   node **Collect**. Check, in order: `H1` ok · `H2` saved, `previous: {}` · `H3` `previous` has potassium (4.6 mmol/L) and
+   glucose (90.09 mg/dL, stored in the canonical unit) · `H4` (a user who never consented) `saved: false` · `H5` (`/delete`)
+   `deleted_documents: 2` · `H6` (same user after the delete) `saved: false`, `previous: {}` · `H8`–`H10` `error: "bad_request"`
+   (the last one is a hash like `x'; DROP TABLE users;--`, refused before it reaches the database).
+   Then look in Postgres: `docker compose exec postgres psql -U <PG_USER> -d mediexplain -c "select count(*) from lab_results"`
+   → `0` (the user name is the one in your `.env`).
+2. **Whole flow:** open **TEST - Lab with history (consent, 3 reports, /delete)** → **Execute workflow** (about 8 minutes).
+   In **Collect**: `lab1` (12 Aug, normal values) has no trend and no explanation · `lab2` (LAB-001, 11 results): potassium
+   `critical_high` with `previous: {value: 4.6, unit: "mmol/L", date: "2026-08-12"}`, glucose in mg/dL with `previous` ≈ 90
+   mg/dL (the 12 Aug report printed it in mmol/L), each abnormal result has a short explanation with **no number** in it,
+   the normal ones have none · `deleted` says 2 documents removed · `lab3` (after the delete) has **no** trend.
+3. **See the improvement:** `python eval/lab/score_lab.py v1 v2` (v1 = asma's prompt through the same workflow). Read a few
+   explanations of both in `eval/lab/runs/v1/` and `runs/v2/`: v1 explains a critical high potassium with the causes of low
+   potassium; v2 does not.
+4. **Break-it:** in **TEST - History**, change a `user_hash` to `abc` (too short) or `mode` to `wipe` → `bad_request`, nothing written.
+
+---
+
 ## 6. Look at the database (Qdrant) — 1 minute
 
 Open **http://localhost:6334/dashboard** → **Collections**:
 - `drugs_sections` — **1508** points (strategy B: one chunk per label section).
+- `lab_guides` — **171** points (MedlinePlus lab-test guides; payload `metadata.test_name`, `section`).
 - `drugs_fixed` — **550 of 1377** points for now (strategy A: fixed 1,500 characters). The rest is loaded
   tomorrow when the Google quota resets: `python scripts/pharmacist/load_qdrant.py drugs_fixed` (it resumes).
 Click a collection → **Points**: each point shows `content` (the label text) and `metadata` (drug, section,

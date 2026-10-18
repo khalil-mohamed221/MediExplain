@@ -5,10 +5,10 @@
   "failed_rules": [
    {
     "rule": "R5-unsupported-facts",
-    "reason": "This warning regarding grapefruit juice is not present in the facts for Amoxicillin. (\"Do not drink grapefruit juice while taking it.\")"
+    "reason": "Grapefruit juice warning is not present in the facts for amoxicillin. (\"Do not drink grapefruit juice while taking it.\")"
    }
   ],
   "judge": "ok",
-  "judge_reasoning": "The message includes a warning about grapefruit juice for Amoxicillin, but grapefruit juice is not mentioned anywhere in the facts for Amoxicillin. This violates R5 for introducing an unsupported fact/warning."
+  "judge_reasoning": "The message includes a warning about grapefruit juice under amoxicillin, but grapefruit juice interactions are not present in the provided facts for amoxicillin. This constitutes an unsupported fact violation (R5)."
  }
 }

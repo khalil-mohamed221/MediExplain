@@ -1,0 +1,44 @@
+{
+ "id": "L5-critical-lows",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "Potassium",
+    "test": "potassium",
+    "value": 2.4,
+    "unit": "mmol/L",
+    "ref_low": 3.5,
+    "ref_high": 5.1,
+    "range_source": "printed",
+    "status": "critical_low",
+    "explanation": "A potassium test measures the amount of potassium, which is an electrolyte, in your blood. Your cells, nerves, heart, and muscles need potassium to work properly.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Sodium",
+    "test": "sodium",
+    "value": 118,
+    "unit": "mmol/L",
+    "ref_low": 135,
+    "ref_high": 145,
+    "range_source": "printed",
+    "status": "critical_low",
+    "explanation": "A sodium blood test measures the amount of sodium in your blood. Sodium is an electrolyte that helps control fluid balance and helps your nerves and muscles work properly. High sodium values usually mean a condition such as: - Dehydration (from not drinking enough water, vomiting, or diarrhea) - Kidney disease - Adrenal gland disorders - Diabetes insipidus Low sodium values usually mean a condition such as: - Loss of sodium from vomiting or diarrhea - Holding onto extra fluid, which dilutes the sodium (can happen with heart failure, liver cirrhosis, or kidney diseases) - Certain medications, such as water pills (diuretics) or some antidepressants - Malnutrition",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Platelets",
+    "test": "platelets",
+    "value": 8,
+    "unit": "k/mm³",
+    "ref_low": 150,
+    "ref_high": 400,
+    "range_source": "printed",
+    "status": "critical_low",
+    "explanation": "Platelets are small blood cells that form in your bone marrow and are essential for blood clotting to stop bleeding when you get injured. A high platelet count can be a sign of conditions such as certain types of cancer (like lung or breast cancer), anemia, inflammatory bowel disease, rheumatoid arthritis, a viral or bacterial infection, or severe blood loss.",
+    "previous": null
+   }
+  ],
+  "has_critical": true
+ }
+}

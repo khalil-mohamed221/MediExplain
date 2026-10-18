@@ -1,0 +1,438 @@
+{
+  "name": "SW_History",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "a4221967-bfeb-5fa2-8947-1679fe2150eb",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_History, Code node \"History request\" (P4 history, built by medo). The only workflow that touches patient data.\n// Input: {mode: \"consent\" | \"record\" | \"delete\", user_hash, doc_date?, tests?: [{test, value, unit, ref_low, ref_high,\n//         status, value_std, unit_std}]}.  user_hash = SHA-256 of the Telegram id + secret (MAIN); never the raw id.\n// Everything is whitelisted and typed here, then handed to the database as query PARAMETERS (never pasted into SQL).\nconst j = $input.first().json || {};\nconst mode = ['consent', 'record', 'delete'].includes(j.mode) ? j.mode : null;\nconst hash = typeof j.user_hash === 'string' ? j.user_hash.trim() : '';\nconst num = (v) => (v === null || v === undefined || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null);\nconst text = (v, max = 40) => (typeof v === 'string' ? v.slice(0, max) : null);\n\nlet doc_date = typeof j.doc_date === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(j.doc_date) && !Number.isNaN(Date.parse(j.doc_date))\n  ? j.doc_date : new Date().toISOString().slice(0, 10);\n\nconst tests = (Array.isArray(j.tests) ? j.tests : [])\n  .filter((t) => t && typeof t.test === 'string' && /^[a-z0-9_]{1,40}$/.test(t.test) && num(t.value) !== null)\n  .slice(0, 100)\n  .map((t) => ({ test: t.test, value: num(t.value), unit: text(t.unit), ref_low: num(t.ref_low), ref_high: num(t.ref_high),\n    status: text(t.status, 20), value_std: num(t.value_std), unit_std: text(t.unit_std) }));\n\nlet reason = null;\nif (!mode) reason = 'mode must be consent, record or delete';\nelse if (!/^[A-Za-z0-9_-]{6,128}$/.test(hash)) reason = 'user_hash missing or not a hash';\nelse if (mode === 'record' && !Array.isArray(j.tests)) reason = 'tests missing';\n\nreturn [{ json: { mode, user_hash: hash, doc_date, tests_json: JSON.stringify(tests), test_keys: [...new Set(tests.map((t) => t.test))],\n  _valid: reason === null, _reason: reason } }];\n"
+      },
+      "id": "75f9f7fd-2c90-50e6-a578-91aa3846a532",
+      "name": "History request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d55af3fd-1e40-535b-8e00-efe7097bc0f8",
+              "leftValue": "={{ $json._valid === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "262039c7-49b9-5870-b196-3fbc5a71b090",
+      "name": "Valid request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_History, Code node \"Bad request\": a clean answer instead of a crash (nothing was read or written).\nconst r = $input.first().json || {};\nreturn [{ json: { error: 'bad_request', reason: r._reason || 'invalid request', saved: false, previous: {} } }];\n"
+      },
+      "id": "0d42d765-279a-5064-b002-2fb0106a919a",
+      "name": "Bad request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7cc12e4b-1072-593c-9b7c-4d818efc1ef3",
+              "leftValue": "={{ $json.mode === 'consent' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b496c565-bfde-566f-bcc7-828c4c2c1313",
+      "name": "Consent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "INSERT INTO users (user_hash, consent) VALUES ($1, true) ON CONFLICT (user_hash) DO UPDATE SET consent = true RETURNING user_hash",
+        "options": {
+          "queryReplacement": "={{ [ $json.user_hash ] }}"
+        }
+      },
+      "id": "d196362e-7bb2-5130-aa80-d107f51e8e12",
+      "name": "Consent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        -160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "postgresMediexplain",
+          "name": "Postgres - mediexplain"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_History, Code node \"Consent result\": answer of mode \"consent\" (the database returned the user row).\nconst r = $input.first().json || {};\nreturn [{ json: { mode: 'consent', ok: Boolean(r.user_hash) } }];\n"
+      },
+      "id": "62b3b837-c75a-5178-9a7a-10e62217cbc8",
+      "name": "Consent result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fab82e62-088e-5759-87ae-996e2f3b2d7e",
+              "leftValue": "={{ $json.mode === 'delete' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d8c33e01-6d82-57ff-8994-20d190e147a0",
+      "name": "Delete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "WITH d AS (DELETE FROM documents WHERE user_hash = $1 RETURNING id), u AS (DELETE FROM users WHERE user_hash = $1 RETURNING user_hash) SELECT (SELECT count(*) FROM d)::int AS deleted_documents, (SELECT count(*) FROM u)::int AS deleted_user",
+        "options": {
+          "queryReplacement": "={{ [ $json.user_hash ] }}"
+        }
+      },
+      "id": "39b8315d-a39c-573e-8b1e-181a0e0f4d87",
+      "name": "Delete",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        -20
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "postgresMediexplain",
+          "name": "Postgres - mediexplain"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_History, Code node \"Delete result\": answer of mode \"delete\" (/delete in Telegram). The database returns how many\n// rows it removed, so MAIN can say \"nothing was stored\" or \"your data was deleted\" truthfully.\nconst r = $input.first().json || {};\nreturn [{ json: { mode: 'delete', deleted_user: Number(r.deleted_user) > 0, deleted_documents: Number(r.deleted_documents) || 0 } }];\n"
+      },
+      "id": "a5c0b087-a55e-5c02-8391-2b9a3bc05c5e",
+      "name": "Delete result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "SELECT DISTINCT ON (r.test) r.test, r.value_std, r.unit_std, to_char(d.doc_date, 'YYYY-MM-DD') AS doc_date FROM lab_results r JOIN documents d ON d.id = r.document_id WHERE d.user_hash = $1 AND d.doc_date <= $3::date AND r.value_std IS NOT NULL AND r.test = ANY (ARRAY(SELECT jsonb_array_elements_text($2::jsonb))) ORDER BY r.test, d.doc_date DESC, d.received_at DESC",
+        "options": {
+          "queryReplacement": "={{ [ $json.user_hash, JSON.stringify($json.test_keys), $json.doc_date ] }}"
+        }
+      },
+      "id": "a59edd09-cb15-516a-8a40-9613ac58d8fb",
+      "name": "Previous values",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "postgresMediexplain",
+          "name": "Postgres - mediexplain"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_History, Code node \"Collect previous\": the lookup returns one row per test (or none: the node is set to\n// always output an item). Make it ONE item {previous: {test: {value_std, unit_std, date}}}, so \"Save results\"\n// runs once.\nconst previous = {};\nfor (const item of $input.all()) {\n  const r = item.json || {};\n  if (r.test && r.value_std !== null && r.value_std !== undefined && Number.isFinite(Number(r.value_std))) {\n    previous[r.test] = { value_std: Number(r.value_std), unit_std: r.unit_std || null, date: r.doc_date || null };\n  }\n}\nreturn [{ json: { previous } }];\n"
+      },
+      "id": "e2c7fdca-18fa-5275-9ac5-edeef33de1e9",
+      "name": "Collect previous",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "WITH u AS (SELECT user_hash FROM users WHERE user_hash = $1 AND consent), d AS (INSERT INTO documents (user_hash, doc_type, doc_date) SELECT user_hash, 'lab_report', $2::date FROM u RETURNING id), r AS (INSERT INTO lab_results (document_id, test, value, unit, ref_low, ref_high, status, value_std, unit_std) SELECT d.id, t->>'test', (t->>'value')::numeric, t->>'unit', (t->>'ref_low')::numeric, (t->>'ref_high')::numeric, t->>'status', (t->>'value_std')::numeric, t->>'unit_std' FROM d, jsonb_array_elements($3::jsonb) t RETURNING 1) SELECT (SELECT id FROM d) AS document_id, (SELECT count(*) FROM r)::int AS rows_saved",
+        "options": {
+          "queryReplacement": "={{ [ $('History request').first().json.user_hash, $('History request').first().json.doc_date, $('History request').first().json.tests_json ] }}"
+        }
+      },
+      "id": "2a5b8d11-8c60-5485-b4bb-3752a0c4d34c",
+      "name": "Save results",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        160
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "postgresMediexplain",
+          "name": "Postgres - mediexplain"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_History, Code node \"Record result\": answer of mode \"record\".\n// \"Save results\" returns document_id = null (and rows_saved 0) when the user has not given consent: nothing is stored.\nconst previous = $('Collect previous').first().json.previous || {};\nconst r = $input.first().json || {};\nconst id = r.document_id === null || r.document_id === undefined ? null : Number(r.document_id);\nreturn [{ json: { mode: 'record', saved: id !== null, document_id: id, rows_saved: Number(r.rows_saved) || 0, previous } }];\n"
+      },
+      "id": "68df975c-9c9c-58e7-99a8-d76ed26b7b6c",
+      "name": "Record result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        160
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "History request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "History request": {
+      "main": [
+        [
+          {
+            "node": "Valid request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid request?": {
+      "main": [
+        [
+          {
+            "node": "Consent?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bad request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consent?": {
+      "main": [
+        [
+          {
+            "node": "Consent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consent": {
+      "main": [
+        [
+          {
+            "node": "Consent result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete?": {
+      "main": [
+        [
+          {
+            "node": "Delete",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Previous values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete": {
+      "main": [
+        [
+          {
+            "node": "Delete result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Previous values": {
+      "main": [
+        [
+          {
+            "node": "Collect previous",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect previous": {
+      "main": [
+        [
+          {
+            "node": "Save results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save results": {
+      "main": [
+        [
+          {
+            "node": "Record result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 60
+  },
+  "tags": []
+}

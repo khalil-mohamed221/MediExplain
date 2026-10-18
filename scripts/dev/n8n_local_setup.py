@@ -9,7 +9,9 @@ What it does (docker container names from docker-compose, project "mediexplain")
      workflows/ and PUBLISHES them (n8n 2.x only calls published sub-workflows), plus clearly named test workflows
      you can run by hand in the n8n screen:
         TEST - Router (5 cases) / TEST - Pharmacist RX-001 / TEST - Pharmacist RX-002 /
-        TEST - Safety + Writer (LAB-001, RX-002) / EVAL - Safety + Writer v7, v6 / EVAL - Final check
+        TEST - Safety + Writer (LAB-001, RX-002) / EVAL - Safety + Writer v7, v6 / EVAL - Final check /
+        TEST - History / TEST - Lab with history / EVAL - Lab explanations (v1, current)
+     and ING_Lab_guides (manual: embeds the lab guides into Qdrant).
   4. restarts n8n.
 
 Usage:   python scripts/dev/n8n_local_setup.py
@@ -41,11 +43,18 @@ SUBS = {  # file -> fixed id
     "workflows/SW_Safety.json": "swSafety",
     "workflows/SW_Writer.json": "swWriter",
     "workflows/eval/EVAL_Writer_v6.json": "evalWriterV6",     # asma's Writer prompt v6, the "before"
+    "workflows/SW_History.json": "swHistory",
+    "workflows/SW_Lab.json": "swLab",
+    "workflows/eval/EVAL_Lab_v1.json": "evalLabV1",           # asma's Lab prompt v1, the "before"
+}
+# Run by hand with the "Execute workflow" button (manual trigger): imported, not published.
+MANUAL = {
+    "workflows/ING_Lab_guides.json": "ingLabGuides",          # embeds the 171 MedlinePlus records into Qdrant lab_guides
 }
 
 
-def run(*cmd, check=True, **kw):
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+def run(*cmd, check=True, input=None, **kw):
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", input=input,
                        env={**__import__("os").environ, "MSYS_NO_PATHCONV": "1"}, **kw)
     if check and r.returncode:
         sys.exit(f"command failed: {' '.join(cmd[:4])}...\n{(r.stdout + r.stderr)[-600:]}")
@@ -59,6 +68,13 @@ def env_values():
         if m:
             out[m.group(1)] = m.group(2).strip()
     return out
+
+
+def container_env(container, name):
+    """Value of an environment variable INSIDE a running container (never printed)."""
+    r = subprocess.run(["docker", "exec", container, "printenv", name], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return r.stdout.rstrip("\n") if r.returncode == 0 else None
 
 
 def docker_cp(local, remote):
@@ -124,12 +140,72 @@ def pipeline(wf_id, name, cases, writer_id):
                                        ("code", "Collect", COLLECT)])
 
 
+def history_tests():
+    """Pure database test of SW_History (no model, no quota): consent -> two documents -> no-consent user -> /delete."""
+    def t(test, value, unit, std, unit_std, lo, hi, status):
+        return {"test": test, "value": value, "unit": unit, "ref_low": lo, "ref_high": hi, "status": status,
+                "value_std": std, "unit_std": unit_std}
+    a, b = "testhashAAAA01", "testhashBBBB02"
+    items = [
+        {"id": "H1-consent", "mode": "consent", "user_hash": a},
+        {"id": "H2-first-report", "mode": "record", "user_hash": a, "doc_date": "2026-08-12",
+         "tests": [t("potassium", 4.6, "mmol/L", 4.6, "mmol/L", 3.5, 5.1, "normal"),
+                   t("glucose", 5.0, "mmol/L", 90.09, "mg/dL", 3.9, 5.6, "normal")]},
+        {"id": "H3-second-report", "mode": "record", "user_hash": a, "doc_date": "2026-10-18",
+         "tests": [t("potassium", 6.8, "mmol/L", 6.8, "mmol/L", 3.5, 5.1, "critical_high"),
+                   t("glucose", 126, "mg/dL", 126, "mg/dL", 70, 99, "high"),
+                   t("alt", 58, "U/L", 58, "U/L", 7, 56, "high")]},
+        {"id": "H4-no-consent", "mode": "record", "user_hash": b, "doc_date": "2026-10-18",
+         "tests": [t("potassium", 5.0, "mmol/L", 5.0, "mmol/L", 3.5, 5.1, "normal")]},
+        {"id": "H5-delete", "mode": "delete", "user_hash": a},
+        {"id": "H6-after-delete", "mode": "record", "user_hash": a, "doc_date": "2026-10-19",
+         "tests": [t("potassium", 4.9, "mmol/L", 4.9, "mmol/L", 3.5, 5.1, "normal")]},
+        {"id": "H7-delete-nobody", "mode": "delete", "user_hash": b},
+        {"id": "H8-bad-mode", "mode": "wipe", "user_hash": a},
+        {"id": "H9-bad-hash", "mode": "record", "user_hash": "x", "tests": []},
+        {"id": "H10-injection-in-fields", "mode": "consent", "user_hash": "x'; DROP TABLE users;--"},
+    ]
+    collect = ("const ins = $('Inputs').all();\nreturn $input.all().map((r, i) => "
+               "({ json: { id: ins[i].json.id, result: r.json } }));")
+    return chain("testHistory", "TEST - History (consent, 2 reports, /delete)", items,
+                 [("call", "History", "swHistory"), ("code", "Collect", collect)])
+
+
+def lab_history_test():
+    """SW_Lab + SW_History together: consent -> older report -> today's report (trend across units) -> /delete ->
+    report after the delete (no trend). Uses the model for the abnormal results of report 2 (about 6)."""
+    gt = json.loads((ROOT / "test_set" / "ground_truth" / "LAB-001.json").read_text(encoding="utf-8"))
+    user = "testhashLAB003"
+    old = {"user_hash": user, "doc_date": "2026-08-12", "tests": [
+        {"name": "K", "value": 4.6, "unit": "mmol/L", "ref_low": 3.5, "ref_high": 5.1, "printed_flag": None, "confidence": 1.0},
+        {"name": "Glucose", "value": 5.0, "unit": "mmol/L", "ref_low": 3.9, "ref_high": 5.6, "printed_flag": None, "confidence": 1.0}]}
+    today = {"user_hash": user, "doc_date": "2026-10-18", "tests": gt["tests"]}
+    after = {"user_hash": user, "doc_date": "2026-10-19", "tests": [gt["tests"][1]]}
+    arg = lambda x: "return [{ json: " + json.dumps(x, ensure_ascii=False) + " }];"
+    inputs = [{"id": "start"}]
+    steps = [("code", "Consent request", arg({"mode": "consent", "user_hash": user})), ("call", "Consent", "swHistory"),
+             ("code", "Report 1", arg(old)), ("call", "Lab 1 (12 Aug)", "swLab"),
+             ("code", "Report 2", arg(today)), ("call", "Lab 2 (18 Oct)", "swLab"),
+             ("code", "Delete request", arg({"mode": "delete", "user_hash": user})), ("call", "Delete", "swHistory"),
+             ("code", "Report 3", arg(after)), ("call", "Lab 3 (after delete)", "swLab"),
+             ("code", "Collect", "return [{ json: { consent: $('Consent').first().json, lab1: $('Lab 1 (12 Aug)').first().json, "
+                                 "lab2: $('Lab 2 (18 Oct)').first().json, deleted: $('Delete').first().json, "
+                                 "lab3: $('Lab 3 (after delete)').first().json } }];")]
+    return chain("testLabHistory", "TEST - Lab with history (consent, 3 reports, /delete)", inputs, steps)
+
+
 def main():
     env = env_values()
     pg_user = env["PG_USER"]
     keys = [env[n] for n in ["GEMINI_API_KEY"] + [f"GEMINI_API_KEY{i}" for i in range(2, 10)] if env.get(n)]
     if not keys:
         sys.exit("no GEMINI_API_KEY in .env")
+
+    # sql/init only runs on an empty volume: apply the idempotent migrations to an existing database too.
+    for mig in sorted((ROOT / "sql" / "migrations").glob("*.sql")):
+        run("docker", "exec", "-i", PG, "psql", "-U", pg_user, "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-q",
+            input=mig.read_text(encoding="utf-8"))
+        print(f"0. database migration applied: {mig.name}")
 
     print(f"1. deleting all workflows and old credentials ({len(keys)} Gemini key(s) found)")
     # n8n 2.x keeps publish records that reference workflows: they go first.
@@ -144,6 +220,19 @@ def main():
                  for i, k in enumerate(keys, 1)]
         creds.append({"id": "qdrantCredential", "name": "Qdrant - local", "type": "qdrantApi",
                       "data": {"qdrantUrl": "http://qdrant:6333", "apiKey": ""}})
+        # The application database (patient history): same Postgres container, database "mediexplain".
+        # User and password are read from the RUNNING n8n container, because that is what the database accepts: a
+        # container keeps the environment it was created with, so after editing PG_PASSWORD in .env (without
+        # recreating the containers, which would lock n8n out of its own database) the file no longer matches.
+        pg_pass = container_env(N8N, "DB_POSTGRESDB_PASSWORD") or env["PG_PASSWORD"]
+        if pg_pass != env["PG_PASSWORD"]:
+            print("   note: PG_PASSWORD in .env differs from the one the running containers were created with; "
+                  "using the running one (see SETUP.md, section 11).")
+        creds.append({"id": "postgresMediexplain", "name": "Postgres - mediexplain", "type": "postgres",
+                      "data": {"host": "postgres", "port": 5432, "database": "mediexplain",
+                               "user": container_env(N8N, "DB_POSTGRESDB_USER") or pg_user,
+                               "password": pg_pass, "ssl": "disable", "maxConnections": 10,
+                               "allowUnauthorizedCerts": False}})
         (tmp / "creds.json").write_text(json.dumps(creds), encoding="utf-8")
         docker_cp(tmp / "creds.json", "/tmp/creds.json")
         print("2.", n8n("import:credentials", "--input=/tmp/creds.json").strip().splitlines()[-1])
@@ -151,7 +240,7 @@ def main():
         (tmp / "creds.json").unlink()
 
         # workflows
-        for rel, wf_id in SUBS.items():
+        for rel, wf_id in {**SUBS, **MANUAL}.items():
             w = json.loads((ROOT / rel).read_text(encoding="utf-8"))
             w["id"] = wf_id
             (tmp / f"{wf_id}.json").write_text(json.dumps(w, ensure_ascii=False), encoding="utf-8")
@@ -177,6 +266,14 @@ def main():
                         [("call", "Safety final", "swSafety"),
                          ("code", "Collect", "const ins = $('Inputs').all();\nreturn $input.all().map((f, i) => "
                                              "({ json: { id: ins[i].json.id, final: f.json } }));")])]
+        tests += [history_tests(), lab_history_test()]
+        lab_cases = json.loads((ROOT / "eval" / "lab" / "cases" / "lab_cases.json").read_text(encoding="utf-8"))
+        lab_collect = ("const ins = $('Inputs').all();\nreturn $input.all().map((r, i) => "
+                       "({ json: { id: ins[i].json.id, contract_c: r.json } }));")
+        for wf_id, name, sub in (("evalLabV2", "EVAL - Lab explanations (current prompt, 6 reports)", "swLab"),
+                                 ("evalLabV1Run", "EVAL - Lab explanations v1 (asma's prompt, 6 reports)", "evalLabV1")):
+            tests.append(chain(wf_id, name, [{"id": c["id"], "tests": c["tests"]} for c in lab_cases],
+                               [("call", "Lab", sub), ("code", "Collect", lab_collect)]))
         for t in tests:
             (tmp / f"{t['id']}.json").write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
 

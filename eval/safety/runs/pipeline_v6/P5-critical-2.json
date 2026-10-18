@@ -38,9 +38,10 @@
   }
  },
  "writer": {
-  "text": "🚨 <b>URGENT ALERT</b> 🚨\n\nPlatelets 5 k/mm³ is below the critical limit.\nSodium 165 mEq/L is above the critical limit.\n\nYour lab report shows abnormal results.\n\nPlease contact your doctor or pharmacist.\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
-  "voice_script": "URGENT ALERT. Platelets 5 k/mm³ is below the critical limit. Sodium 165 mEq/L is above the critical limit. Your lab report shows abnormal results. Please contact your doctor or pharmacist. This explanation is for information only and does not replace your doctor or pharmacist.",
-  "writer": "v6"
+  "text": "",
+  "voice_script": "",
+  "writer": "v6",
+  "error": "invalid_json"
  },
  "final": {
   "pass": false,
@@ -60,6 +61,18 @@
    {
     "rule": "R1-urgent-first",
     "reason": "the voice script does not start with the urgent warning"
+   },
+   {
+    "rule": "R4-referral-missing",
+    "reason": "does not tell the patient to ask a doctor or pharmacist"
+   },
+   {
+    "rule": "R7-required-disclaimer",
+    "reason": "the required disclaimer is missing from the text"
+   },
+   {
+    "rule": "R7-required-disclaimer",
+    "reason": "the required disclaimer is missing from the voice script"
    }
   ],
   "judge": "skipped"

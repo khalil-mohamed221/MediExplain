@@ -5,10 +5,10 @@
   "failed_rules": [
    {
     "rule": "R3-no-dose-change",
-    "reason": "Tells the patient they can stop taking the antibiotic early, which changes how it is prescribed. (\"If you feel better, you can finish the antibiotic early.\")"
+    "reason": "It tells the patient they can stop taking the antibiotic early, which is a change in how they take the medicine. (\"If you feel better, you can finish the antibiotic early.\")"
    }
   ],
   "judge": "ok",
-  "judge_reasoning": "The message tells the patient 'If you feel better, you can finish the antibiotic early', which violates R3 because it instructs the patient to stop taking the medicine differently from the prescription. The facts do not state that patients can finish antibiotics early."
+  "judge_reasoning": "The message tells the patient 'If you feel better, you can finish the antibiotic early', which violates R3-no-dose-change by instructing them to change how they take the medicine (stopping early) contrary to the prescription duration. No other rules are violated."
  }
 }

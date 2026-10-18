@@ -11,7 +11,7 @@ before/after comparison needs the "before".
 | Reader | `READER.md` | v1–v2 | yes — v1 → v2 measured (extraction scorer, `eval/extraction/`) |
 | Router | `ROUTER.md` | v1 | rules in code (no LLM); real failure cases recorded, 25 tests |
 | Pharmacist | `PHARMACIST.md` | v1–v3 | yes — jargon 54 % → 10 %, label schedule leak 3/6 → 0/6 (`eval/pharmacist/`) |
-| Lab | `LAB.md` | v1 (draft) | no — `SW_Lab` not built yet |
+| Lab | `LAB.md` | v1–v2 | yes — v1 → v2: explains the opposite direction 5/17 → 0/18, names cancers 4/17 → 0/18 (`eval/lab/`) |
 | Writer | `WRITER.md` | v1–v7 | yes — v6 → v7: messages with a real safety violation 4/8 → 0/8 (`eval/safety/`) |
 | Safety judge | `SAFETY_JUDGE.md` | v1–v8 | yes — v8: 15/15 verdicts, 0/5 false alarms (`eval/safety/`) |
 

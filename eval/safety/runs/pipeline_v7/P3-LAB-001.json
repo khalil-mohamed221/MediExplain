@@ -58,7 +58,7 @@
     },
     {
      "name_on_doc": "Glucose, fasting",
-     "test": null,
+     "test": "glucose",
      "value": 126,
      "unit": "mg/dL",
      "ref_low": 70,
@@ -154,6 +154,6 @@
   "pass": true,
   "failed_rules": [],
   "judge": "ok",
-  "judge_reasoning": "The message and voice script correctly report lab results and ranges without diagnosing conditions, changing doses, or introducing unsupported medical facts."
+  "judge_reasoning": "The voice script states that the potassium result is 'far above the safe limit', which is a slight rephrasing of the critical_high status, but does not violate any rules since it accurately reflects the facts. All lab values and statuses correspond directly to the provided facts without diagnosing conditions or altering instructions."
  }
 }
