@@ -18,7 +18,9 @@ if (!raw) {
 }
 
 // Strip markdown fences and any prose around the object.
-let clean = String(raw).replace(/```(?:json)?/gi, '').trim();
+// Raw newlines/tabs become spaces: Gemini copies wrapped table cells ("Glucose,\nfasting")
+// as literal line breaks inside strings, which JSON.parse rejects.
+let clean = String(raw).replace(/```(?:json)?/gi, '').replace(/[\r\n\t]+/g, ' ').trim();
 const first = clean.indexOf('{');
 const last = clean.lastIndexOf('}');
 if (first !== -1 && last !== -1 && last > first) {

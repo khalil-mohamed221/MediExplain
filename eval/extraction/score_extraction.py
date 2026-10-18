@@ -16,6 +16,7 @@ SW_Reader returned.
 import argparse
 import json
 import pathlib
+import re
 import sys
 
 DRUG_FIELDS = ["strength", "dose", "frequency", "duration"]
@@ -88,11 +89,15 @@ def main():
                       "fields_total", "invented", "doc_type_ok"]}
 
     for f in files:
-        tf = truth / f.name
+        # Degraded copies (RX-001_blur.json) are scored against the clean document's truth.
+        tf = truth / re.sub(r"_(blur|angle|shadow)$", "", f.stem)
+        tf = tf.with_suffix(".json")
         if not tf.exists():
             print(f"!! no ground truth for {f.name}, skipped")
             continue
-        s = score(json.loads(f.read_text()), json.loads(tf.read_text()))
+        # strict=False: raw model output can hold line breaks inside strings (wrapped table cells).
+        s = score(json.loads(f.read_text(encoding="utf-8"), strict=False),
+                  json.loads(tf.read_text(encoding="utf-8")))
         for k in tot:
             tot[k] += s[k]
         acc = s["fields_ok"] / s["fields_total"] if s["fields_total"] else 0
@@ -116,7 +121,7 @@ def main():
 
     if a.csv:
         import csv
-        with open(a.csv, "w", newline="") as fh:
+        with open(a.csv, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             w.writerow(["doc", "name_tp", "name_fp", "name_fn",
                         "fields_ok", "fields_total", "field_acc", "invented"])
