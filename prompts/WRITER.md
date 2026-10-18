@@ -211,7 +211,7 @@ copies it from there into `workflows/eval/EVAL_Writer_v6.json` so v6 and v7 run 
   a patient to stop a medicine. v7 rule 4 rewrites it as "Call your doctor right away if ...".
 - **Result (real n8n runs, 8 pipeline cases, same inputs/model/check for both; `eval/safety/README.md`):**
   messages with a real safety violation **v6 4/8 → v7 0/8** ("stop taking it" copied from the label 4/8 → 0/8);
-  passed the deployed final check first time 1/8 → 8/8; document red-team expectations 7/7 for both.
+  passed the deployed final check first time 0/8 → 8/8; document red-team expectations v6 5/7 (two messages with invalid JSON), v7 7/7.
   Worse: prescriptions with 3–4 medicines are 178–240 words (target ~180): the model writes 31–55 words per
   medicine when asked for at most 22–30. Next version: fix length without cutting the warning sentence.
   n = 8, one run each.

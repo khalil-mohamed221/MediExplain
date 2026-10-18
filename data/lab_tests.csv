@@ -7,7 +7,7 @@ platelets,PLT|Platelets|Platelet count|Thrombocytes|Thrombocyte count,10^3/uL,10
 mcv,Mean cell volume (MCV)|MCV|Mean corpuscular volume|Mean cell volume,fL,,https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/
 mch,Mean cell hemoglobin (MCH)|MCH|Mean corpuscular hemoglobin,pg,,https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/
 mchc,Mean cell hemoglobin concentration (MCHC)|MCHC|Mean corpuscular hemoglobin concentration,g/dL,g/L,https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/
-glucose,Glucose|GLU|Blood glucose|Blood sugar|FBG|FBS|FPG|Fasting glucose|Fasting blood sugar|Fasting plasma glucose,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/blood-glucose-test/
+glucose,Glucose|GLU|Blood glucose|Blood sugar|FBG|FBS|FPG|Fasting glucose|Fasting blood sugar|Fasting plasma glucose|Glucose fasting,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/blood-glucose-test/
 hba1c,Hemoglobin A1c|HbA1c|A1C|Hb A1c|Glycated hemoglobin|Glycosylated hemoglobin|Glycohemoglobin,%,mmol/mol,https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/
 creatinine,Creatinine|Creat|CREA|Cr|Serum creatinine,mg/dL,umol/L,https://medlineplus.gov/lab-tests/creatinine-test/
 bun,Blood urea nitrogen (BUN)|BUN|Urea nitrogen|Blood urea nitrogen,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/bun-blood-urea-nitrogen/

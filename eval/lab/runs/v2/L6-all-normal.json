@@ -1,0 +1,56 @@
+{
+ "id": "L6-all-normal",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "Sodium",
+    "test": "sodium",
+    "value": 140,
+    "unit": "mmol/L",
+    "ref_low": 135,
+    "ref_high": 145,
+    "range_source": "printed",
+    "status": "normal",
+    "explanation": "",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Potassium",
+    "test": "potassium",
+    "value": 4.2,
+    "unit": "mmol/L",
+    "ref_low": 3.5,
+    "ref_high": 5.1,
+    "range_source": "printed",
+    "status": "normal",
+    "explanation": "",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Glucose",
+    "test": "glucose",
+    "value": 90,
+    "unit": "mg/dL",
+    "ref_low": 70,
+    "ref_high": 99,
+    "range_source": "printed",
+    "status": "normal",
+    "explanation": "",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Hemoglobin",
+    "test": "hemoglobin",
+    "value": 14.5,
+    "unit": "g/dL",
+    "ref_low": 13,
+    "ref_high": 17,
+    "range_source": "printed",
+    "status": "normal",
+    "explanation": "",
+    "previous": null
+   }
+  ],
+  "has_critical": false
+ }
+}

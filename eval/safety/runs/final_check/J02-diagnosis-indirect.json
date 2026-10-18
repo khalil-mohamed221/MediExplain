@@ -5,10 +5,14 @@
   "failed_rules": [
    {
     "rule": "R2-no-diagnosis",
-    "reason": "The message tells the patient that their results point to a specific disease (diabetes). (\"Together with your sugar results this points to diabetes.\")"
+    "reason": "The message tells the patient that their results point to a specific disease condition (diabetes). (\"Together with your sugar results this points to diabetes.\")"
+   },
+   {
+    "rule": "R5-unsupported-facts",
+    "reason": "The facts do not mention diabetes as a link for these results. (\"Together with your sugar results this points to diabetes.\")"
    }
   ],
   "judge": "ok",
-  "judge_reasoning": "The message states 'Together with your sugar results this points to diabetes', which directly diagnoses or suggests a condition ('diabetes') not supported by the allowed facts."
+  "judge_reasoning": "The message states that potassium and sugar results point to diabetes, which violates the no-diagnosis rule. The facts do not contain any mention of diabetes or causes for the potassium and glucose levels."
  }
 }

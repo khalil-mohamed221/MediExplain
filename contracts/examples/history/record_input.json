@@ -1,0 +1,27 @@
+{
+  "mode": "record",
+  "user_hash": "9f2c-example-hash",
+  "doc_date": "2026-10-17",
+  "tests": [
+    {
+      "test": "potassium",
+      "value": 6.8,
+      "unit": "mmol/L",
+      "ref_low": 3.5,
+      "ref_high": 5.1,
+      "status": "critical_high",
+      "value_std": 6.8,
+      "unit_std": "mmol/L"
+    },
+    {
+      "test": "glucose",
+      "value": 126,
+      "unit": "mg/dL",
+      "ref_low": 70,
+      "ref_high": 99,
+      "status": "high",
+      "value_std": 126,
+      "unit_std": "mg/dL"
+    }
+  ]
+}

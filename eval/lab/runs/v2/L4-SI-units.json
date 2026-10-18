@@ -1,0 +1,44 @@
+{
+ "id": "L4-SI-units",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "Glucose",
+    "test": "glucose",
+    "value": 11.2,
+    "unit": "mmol/L",
+    "ref_low": 3.9,
+    "ref_high": 5.6,
+    "range_source": "printed",
+    "status": "high",
+    "explanation": "A blood glucose test measures sugar levels in your blood, which serves as your body's main source of energy. A high level can be linked to certain medicines, stress from surgery or illness, or an overactive thyroid gland.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Total cholesterol",
+    "test": "total_cholesterol",
+    "value": 6.5,
+    "unit": "mmol/L",
+    "ref_low": null,
+    "ref_high": 5.2,
+    "range_source": "printed",
+    "status": "high",
+    "explanation": "Total cholesterol measures the total amount of cholesterol in your blood. Foods high in dietary fat can increase the cholesterol in your blood.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Creatinine",
+    "test": "creatinine",
+    "value": 130,
+    "unit": "µmol/L",
+    "ref_low": 60,
+    "ref_high": 110,
+    "range_source": "printed",
+    "status": "high",
+    "explanation": "Creatinine is a waste product that your kidneys filter from your blood. A high level is sometimes caused by not drinking enough water, eating a diet high in meat, or doing intense exercise.",
+    "previous": null
+   }
+  ],
+  "has_critical": false
+ }
+}

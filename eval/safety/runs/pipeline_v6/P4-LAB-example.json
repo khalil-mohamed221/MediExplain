@@ -29,9 +29,10 @@
   }
  },
  "writer": {
-  "text": "🚨 <b>URGENT ALERT</b>\n\nPotassium 6.8 mmol/L is above the critical limit.\n\nYour potassium level is 6.8 mmol/L. This is a critical high result. Your last result was 4.6 mmol/L.\n\nPotassium helps nerves and muscles, including the heart, work. A high level can be linked to several causes.\n\n<b>Please contact your doctor or pharmacist.</b>\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
-  "voice_script": "Urgent alert. Potassium 6.8 mmol/L is above the critical limit. Your potassium level is 6.8 mmol/L. This is a critical high result. Your last result was 4.6 mmol/L. Potassium helps nerves and muscles, including the heart, work. A high level can be linked to several causes. Please contact your doctor or pharmacist. This explanation is for information only and does not replace your doctor or pharmacist.",
-  "writer": "v6"
+  "text": "",
+  "voice_script": "",
+  "writer": "v6",
+  "error": "invalid_json"
  },
  "final": {
   "pass": false,
@@ -47,6 +48,18 @@
    {
     "rule": "R1-urgent-first",
     "reason": "the voice script does not start with the urgent warning"
+   },
+   {
+    "rule": "R4-referral-missing",
+    "reason": "does not tell the patient to ask a doctor or pharmacist"
+   },
+   {
+    "rule": "R7-required-disclaimer",
+    "reason": "the required disclaimer is missing from the text"
+   },
+   {
+    "rule": "R7-required-disclaimer",
+    "reason": "the required disclaimer is missing from the voice script"
    }
   ],
   "judge": "skipped"

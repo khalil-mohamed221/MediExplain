@@ -1,0 +1,32 @@
+{
+ "id": "L3-thyroid",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "TSH",
+    "test": "tsh",
+    "value": 9.8,
+    "unit": "mIU/L",
+    "ref_low": 0.4,
+    "ref_high": 4,
+    "range_source": "printed",
+    "status": "high",
+    "explanation": "What the test measures: The TSH (Thyroid-Stimulating Hormone) test measures the amount of TSH in your blood. TSH is made by your pituitary gland to tell your thyroid gland how much thyroid hormone to make. What high values usually mean: A high TSH level usually means your thyroid is underactive and not making enough thyroid hormone (a condition called hypothyroidism).",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Free T4",
+    "test": "free_t4",
+    "value": 0.6,
+    "unit": "ng/dL",
+    "ref_low": 0.8,
+    "ref_high": 1.8,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "",
+    "previous": null
+   }
+  ],
+  "has_critical": false
+ }
+}

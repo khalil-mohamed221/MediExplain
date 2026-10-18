@@ -130,5 +130,21 @@ const judgeSaw = []; final(s1Rx1, g.w, (j) => { judgeSaw.push(j); return { outpu
 check('judge receives message, voice and the facts (R5 needs them)', judgeSaw[0].message.includes('Amoxicillin') && judgeSaw[0].facts.drugs.length === 3
   && judgeSaw[0].voice_script === g.w.voice_script);
 
+// ---- 7. Real SW_Lab output (saved run: agent explanations + trend) through Safety + Writer ----
+const fs = require('fs');
+const savedLab = require('path').join(__dirname, '..', '..', 'eval', 'lab', 'runs', 'history', 'lab_history.json');
+if (fs.existsSync(savedLab)) {
+  const real = JSON.parse(fs.readFileSync(savedLab, 'utf8')).lab2;      // LAB-001 with history, explanations by the agent
+  const s1Real = pre('lab_report', real);
+  const llmOut = writer(s1Real, goodLlm);
+  const codeOnly = writer({ ...s1Real, code_only: true }).w;
+  check('real SW_Lab output: urgent line, 6 explained results, trend line', s1Real.urgent && codeOnly.text.startsWith('<b>This result may need urgent attention.</b>')
+    && codeOnly.text.includes('Last time (12 Aug 2026): 4.6 mmol/L.') && (codeOnly.text.match(/^• /gm) || []).length === 6);
+  check('real SW_Lab output: the code-only message passes every code rule (explanations included)', final(s1Real, codeOnly).pass === true,
+    JSON.stringify(final(s1Real, codeOnly).failed_rules));
+  check('real SW_Lab output: a model-written message passes too', llmOut.w.writer === 'llm' && final(s1Real, llmOut.w).pass === true,
+    JSON.stringify(final(s1Real, llmOut.w).failed_rules));
+}
+
 console.log(fail ? `${fail} FAILED` : 'all passed');
 process.exitCode = fail ? 1 : 0;

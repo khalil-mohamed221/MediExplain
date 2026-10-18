@@ -1,0 +1,32 @@
+{
+ "id": "L3-thyroid",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "TSH",
+    "test": "tsh",
+    "value": 9.8,
+    "unit": "mIU/L",
+    "ref_low": 0.4,
+    "ref_high": 4,
+    "range_source": "printed",
+    "status": "high",
+    "explanation": "The TSH test checks the hormone made by your pituitary gland that tells your thyroid how to work. A high level can be linked to your thyroid making too little hormone, or it may happen in people over age eighty who do not have thyroid problems.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Free T4",
+    "test": "free_t4",
+    "value": 0.6,
+    "unit": "ng/dL",
+    "ref_low": 0.8,
+    "ref_high": 1.8,
+    "range_source": "printed",
+    "status": "low",
+    "explanation": "A low level can sometimes be caused by getting too much or too little iodine in your diet, severe illness, or certain medicines.",
+    "previous": null
+   }
+  ],
+  "has_critical": false
+ }
+}

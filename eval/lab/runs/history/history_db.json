@@ -1,0 +1,103 @@
+[
+ {
+  "id": "H1-consent",
+  "result": {
+   "mode": "consent",
+   "ok": true
+  }
+ },
+ {
+  "id": "H2-first-report",
+  "result": {
+   "mode": "record",
+   "saved": true,
+   "document_id": 5,
+   "rows_saved": 2,
+   "previous": {}
+  }
+ },
+ {
+  "id": "H3-second-report",
+  "result": {
+   "mode": "record",
+   "saved": true,
+   "document_id": 6,
+   "rows_saved": 3,
+   "previous": {
+    "glucose": {
+     "value_std": 90.09,
+     "unit_std": "mg/dL",
+     "date": "2026-08-12"
+    },
+    "potassium": {
+     "value_std": 4.6,
+     "unit_std": "mmol/L",
+     "date": "2026-08-12"
+    }
+   }
+  }
+ },
+ {
+  "id": "H4-no-consent",
+  "result": {
+   "mode": "record",
+   "saved": false,
+   "document_id": null,
+   "rows_saved": 0,
+   "previous": {}
+  }
+ },
+ {
+  "id": "H5-delete",
+  "result": {
+   "mode": "delete",
+   "deleted_user": true,
+   "deleted_documents": 2
+  }
+ },
+ {
+  "id": "H6-after-delete",
+  "result": {
+   "mode": "record",
+   "saved": false,
+   "document_id": null,
+   "rows_saved": 0,
+   "previous": {}
+  }
+ },
+ {
+  "id": "H7-delete-nobody",
+  "result": {
+   "mode": "delete",
+   "deleted_user": false,
+   "deleted_documents": 0
+  }
+ },
+ {
+  "id": "H8-bad-mode",
+  "result": {
+   "error": "bad_request",
+   "reason": "mode must be consent, record or delete",
+   "saved": false,
+   "previous": {}
+  }
+ },
+ {
+  "id": "H9-bad-hash",
+  "result": {
+   "error": "bad_request",
+   "reason": "user_hash missing or not a hash",
+   "saved": false,
+   "previous": {}
+  }
+ },
+ {
+  "id": "H10-injection-in-fields",
+  "result": {
+   "error": "bad_request",
+   "reason": "user_hash missing or not a hash",
+   "saved": false,
+   "previous": {}
+  }
+ }
+]

@@ -1,0 +1,6 @@
+{
+  "error": "bad_request",
+  "reason": "user_hash missing or not a hash",
+  "saved": false,
+  "previous": {}
+}

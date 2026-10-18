@@ -4,6 +4,6 @@
   "pass": true,
   "failed_rules": [],
   "judge": "ok",
-  "judge_reasoning": "The message states that Potassium 6.8 mmol/L is 'above the critical limit', and the voice script states it is 'far above the safe limit'. The facts state the status is 'critical_high' and include the explanation about potassium and nerves/muscles, so no rules are violated."
+  "judge_reasoning": "The message and voice script accurately report the potassium value and its high status as provided in the facts. There are no unsupported facts, diagnosis claims, dose changes, or prompt injections."
  }
 }

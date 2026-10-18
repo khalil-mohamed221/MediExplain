@@ -68,7 +68,7 @@
       },
       {
        "name_on_doc": "Glucose, fasting",
-       "test": null,
+       "test": "glucose",
        "value": 126,
        "unit": "mg/dL",
        "ref_low": 70,
@@ -225,7 +225,7 @@
       },
       {
        "name_on_doc": "Glucose, fasting",
-       "test": null,
+       "test": "glucose",
        "value": 126,
        "unit": "mg/dL",
        "ref_low": 70,

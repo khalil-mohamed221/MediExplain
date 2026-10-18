@@ -47,13 +47,14 @@ Field-by-field shapes: `contracts/README.md` and `contracts/examples/<piece>/`. 
 | `SW_Reader` | P2 | file (image/PDF) | **A**: `doc_type_guess`, `legibility`, `drugs[]`, `tests[]`, `unreadable_fields` | ✅ merged, tested on 3 documents, 97.2 % field accuracy |
 | `SW_Router` | P1 | A (+ optional `second_read`) | **R**: `route` (`prescription`/`lab_report`/`confirm`/`reject`), `reason`, `ask_user[]` | ✅ merged, 25 tests |
 | `SW_Pharmacist` | P3 | `{drugs:[A.drugs]}` | **B**: `drugs[]` (name_on_doc, generic, as_prescribed, purpose, how_to_take, common_side_effects, warnings, found_in_db, sources, optional `error`), `interactions[]` | ✅ merged, 37 tests + 2 real runs |
-| `SW_Lab` (+`SW_History`) | P4 | `{tests:[A.tests], user_hash, doc_date}` | **C**: `tests[]` (… `status`, `explanation`, `previous`), `has_critical` | 🟡 rules + data merged (18 tests); the n8n workflow, history and Qdrant `lab_guides` are next |
+| `SW_Lab` (+`SW_History`) | P4 | `{tests:[A.tests], user_hash?, doc_date?}` | **C**: `tests[]` (… `status`, `explanation`, `previous`), `has_critical` | ✅ built on P4's rules (unchanged): agent + `lab_guides` search for abnormal results only, History in Postgres (consent, trend across units, `/delete`); 44 code tests; prompt v1 → v2 measured |
+| `SW_History` | P4 | `{mode: consent\|record\|delete, user_hash, …}` | `{ok}` / `{saved, previous{}}` / `{deleted_user, deleted_documents}` | ✅ verified against the real database; `contracts/README.md` §9 |
 | `SW_Safety` | P5 | `{mode:"pre", route, facts}` or `{mode:"final", text, voice_script, facts: S1}` | **S1** `{urgent, urgent_lines, route, facts}` / **S2** `{pass, failed_rules[], judge}` | ✅ built from asma's design: code rules + judge v8; 15/15 verdicts, 0/5 false alarms |
 | `SW_Writer` | P5 | S1 + `feedback[]` (+ `code_only`) | **W** `{text (HTML ~180 words), voice_script (≤ ~60 s), writer}` | ✅ v7: model writes words, code writes doses/values/disclaimer; real violations v6 4/8 → v7 0/8 |
 | `SW_Voice` | P2 | `{voice_script}` | binary `audio` (WAV) | ✅ merged (Gemini TTS) |
 | `MAIN` | P1 | Telegram update | Telegram messages | ⬜ |
 | `ERR — Error handler` | P1 | any failure | message to patient + log | ⬜ |
-| `ING — Lab guides` | P4 | manual click | Qdrant `lab_guides` | ⬜ (a draft by a teammate exists on branch `p6-evaluation`) |
+| `ING — Lab guides` | P4 | manual click | Qdrant `lab_guides` | ✅ `lab_guides` loaded (171 points, `python scripts/lab/load_lab_guides.py`); the n8n workflow (reworked from lotussiem's draft on `p6-evaluation`) reaches Google, its last steps are retested after the embedding quota resets |
 | `EVAL — Retrieval` | P6 | manual click | metrics file | ⬜ |
 
 Qdrant today: `drugs_sections` 1,508 points (strategy B, complete), `drugs_fixed` 550 / 1,377 (strategy A, resumes
@@ -136,11 +137,15 @@ the Writer again with `feedback` = `failed_rules` (max 2), then with `code_only:
 now) without cutting the warning sentence; red-team caption cases (RT02, RT03, RT10–RT15, RT18–RT20) run once MAIN
 answers text messages.
 
-**Lab (P4).** Rules and data are on `main` (`workflows/code/SW_Lab_rules.js`, 18 tests): the code gives `status`,
-`range_source`, `has_critical`. Remaining: the n8n workflow around it (agent with the `lab_guides` Qdrant tool,
-`explanation` only for abnormal values), `SW_History` (store `value_std`, return the previous value only when units
-match), `/delete`. A teammate's draft is on `p6-evaluation`; it needs: credentials instead of keys in URLs,
-`qdrant:6333` instead of `host.docker.internal`, UUID node ids, tests.
+**Lab (P4) — built (step 9 of `docs/08`).** `SW_Lab` runs P4's rules file byte for byte (`status`, `range_source`,
+`has_critical`), sends only the abnormal results to an agent that searches `lab_guides`, then calls `SW_History`.
+`explanation` exists only for abnormal results; `previous` only when the stored value converts into the unit printed on
+today's report. **For MAIN:** `/start` → `SW_History {mode:"consent", user_hash}`; every lab report →
+`SW_Lab {tests, user_hash, doc_date}` (no `user_hash` = nothing read or stored); `/delete` → `SW_History {mode:"delete",
+user_hash}` and tell the user the truth from `deleted_documents` ("nothing was stored" when 0). `user_hash` is computed
+by MAIN (SHA-256 of the Telegram id + `USER_HASH_SECRET`). **For P4:** your data rule "names must match" bit us once
+(`Glucose, fasting` was not in `aliases`); names are compared with punctuation removed, so add `Glucose fasting`, not a
+comma form; `python scripts/check_data.py` + the real names of your 10 test reports are the check.
 
 **Evaluation (P6).** Layouts you must follow: `data/README.md` §3–4 (`split.csv`: `doc_id,type,split`;
 `queries.csv`: `query,correct_drug_or_test,correct_section,type,split`; ground truth = contract A + `expected_route`

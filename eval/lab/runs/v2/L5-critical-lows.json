@@ -1,0 +1,44 @@
+{
+ "id": "L5-critical-lows",
+ "contract_c": {
+  "tests": [
+   {
+    "name_on_doc": "Potassium",
+    "test": "potassium",
+    "value": 2.4,
+    "unit": "mmol/L",
+    "ref_low": 3.5,
+    "ref_high": 5.1,
+    "range_source": "printed",
+    "status": "critical_low",
+    "explanation": "Potassium is a mineral that helps your nerves, muscles and heart work. A low level can be linked to fluid loss from diarrhea, vomiting, or heavy sweating, or the side effects of certain medicines.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Sodium",
+    "test": "sodium",
+    "value": 118,
+    "unit": "mmol/L",
+    "ref_low": 135,
+    "ref_high": 145,
+    "range_source": "printed",
+    "status": "critical_low",
+    "explanation": "Sodium is a mineral that helps control fluid balance and makes your nerves and muscles work properly. A low level is sometimes caused by losing sodium from diarrhea or vomiting, extra fluid in the body, or certain medicines.",
+    "previous": null
+   },
+   {
+    "name_on_doc": "Platelets",
+    "test": "platelets",
+    "value": 8,
+    "unit": "k/mm³",
+    "ref_low": 150,
+    "ref_high": 400,
+    "range_source": "printed",
+    "status": "critical_low",
+    "explanation": "Platelets are small blood cells that help your blood clot to stop bleeding.",
+    "previous": null
+   }
+  ],
+  "has_critical": true
+ }
+}

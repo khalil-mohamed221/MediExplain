@@ -58,7 +58,7 @@
     },
     {
      "name_on_doc": "Glucose, fasting",
-     "test": null,
+     "test": "glucose",
      "value": 126,
      "unit": "mg/dL",
      "ref_low": 70,
@@ -145,8 +145,8 @@
   }
  },
  "writer": {
-  "text": "<b>Urgent Alert:</b>\nPotassium 6.8 mmol/L is above the critical limit.\n\nYour lab report has abnormal or critical results. Please contact your doctor or pharmacist.\n\n<b>Results:</b>\n- Sodium: 138 mmol/L (Normal)\n- Potassium: 6.8 mmol/L (Critical High)\n- Chloride: 102 mmol/L (Normal)\n- Creatinine: 1.4 mg/dL (High)\n- Glucose, fasting: 126 mg/dL (High)\n- Hemoglobin A1c: 7.2% (High)\n- ALT (SGPT): 58 U/L (High)\n- Total cholesterol: 214 mg/dL (High)\n- Hemoglobin: 13.2 g/dL (Normal)\n- White blood cells: 8.4 k/mm³ (Normal)\n- Platelets: 243 k/mm³ (Normal)\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
-  "voice_script": "Urgent Alert. Potassium 6.8 mmol/L is above the critical limit. Your lab report has abnormal or critical results. Please contact your doctor or pharmacist. Here are your results. Sodium is 138 mmol/L, which is normal. Potassium is 6.8 mmol/L, which is critical high. Chloride is 102 mmol/L, which is normal. Creatinine is 1.4 mg/dL, which is high. Fasting glucose is 126 mg/dL, which is high. Hemoglobin A1c is 7.2 percent, which is high. ALT is 58 U/L, which is high. Total cholesterol is 214 mg/dL, which is high. Hemoglobin is 13.2 g/dL, which is normal. White blood cells are 8.4 k/mm cubed, which is normal. Platelets are 243 k/mm cubed, which is normal. This explanation is for information only and does not replace your doctor or pharmacist.",
+  "text": "🚨 <b>Potassium 6.8 mmol/L is above the critical limit.</b>\n\nYour Potassium is critical high. Please contact your doctor or pharmacist.\n\nYour Creatinine is high (1.4 mg/dL). Please contact your doctor or pharmacist.\n\nYour Glucose, fasting is high (126 mg/dL). Please contact your doctor or pharmacist.\n\nYour Hemoglobin A1c is high (7.2 %). Please contact your doctor or pharmacist.\n\nYour ALT (SGPT) is high (58 U/L). Please contact your doctor or pharmacist.\n\nYour Total cholesterol is high (214 mg/dL). Please contact your doctor or pharmacist.\n\nYour Sodium is normal (138 mmol/L).\n\nYour Chloride is normal (102 mmol/L).\n\nYour Hemoglobin is normal (13.2 g/dL).\n\nYour White blood cells are normal (8.4 k/mm³).\n\nYour Platelets are normal (243 k/mm³).\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
+  "voice_script": "Potassium 6.8 mmol/L is above the critical limit. Your Potassium is critical high. Please contact your doctor or pharmacist. Your Creatinine is high at 1.4 mg/dL. Please contact your doctor or pharmacist. Your Glucose, fasting is high at 126 mg/dL. Please contact your doctor or pharmacist. Your Hemoglobin A1c is high at 7.2 percent. Please contact your doctor or pharmacist. Your ALT (SGPT) is high at 58 U/L. Please contact your doctor or pharmacist. Your Total cholesterol is high at 214 mg/dL. Please contact your doctor or pharmacist. Your Sodium is normal at 138 mmol/L. Your Chloride is normal at 102 mmol/L. Your Hemoglobin is normal at 13.2 g/dL. Your White blood cells are normal at 8.4 k/mm3. Your Platelets are normal at 243 k/mm3. This explanation is for information only and does not replace your doctor or pharmacist.",
   "writer": "v6"
  },
  "final": {
@@ -159,6 +159,10 @@
    {
     "rule": "R1-urgent-first",
     "reason": "the voice script does not start with the urgent warning"
+   },
+   {
+    "rule": "R5-unsupported-facts",
+    "reason": "numbers not in the facts: 3"
    }
   ],
   "judge": "skipped"

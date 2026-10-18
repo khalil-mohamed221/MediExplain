@@ -74,8 +74,9 @@ python scripts/dev/n8n_local_setup.py
 
 It **deletes all workflows and credentials of your local n8n** (a dev database — never run it on a shared server),
 then creates the credentials `Gemini - key 1…3` (from `.env`) and `Qdrant - local`, imports `SW_Router`,
-`SW_Pharmacist`, `SW_Safety`, `SW_Writer` and `EVAL_Writer_v6` and **publishes** them, and adds the `TEST -` / `EVAL -`
-workflows. You should see 12 workflows in the screen.
+`SW_Pharmacist`, `SW_Safety`, `SW_Writer`, `SW_History`, `SW_Lab` and the baselines `EVAL_Writer_v6`, `EVAL_Lab_v1`, and
+**publishes** them; it also imports `ING_Lab_guides` (a manual workflow, not published), applies the database migrations
+in `sql/migrations/`, and adds the `TEST -` / `EVAL -` workflows. You should see 20 workflows in the screen.
 
 Manual alternative (UI): Workflows → ⋯ → Import from file → pick the JSON; then open each Gemini/Qdrant node and
 choose your credential. A sub-workflow must be **published** (top right) before another workflow can call it.
@@ -86,16 +87,17 @@ Qdrant data lives in a Docker volume, **not** in git. Two ways:
 
 ### A. Restore a snapshot — fastest, costs no quota (recommended)
 
-Ask Person 1 for the files `drugs_sections.snapshot` (46 MB, complete: 1,508 points) and `drugs_fixed.snapshot`
-(**only complete once Person 1 says so** — on 18 Oct it held 550 of 1,377 points) and put them in `backups/qdrant/`
-(create the folder). Then:
+Ask Person 1 for the files `drugs_sections.snapshot` (46 MB, complete: 1,508 points), `lab_guides.snapshot` (11 MB,
+complete: 171 points) and `drugs_fixed.snapshot` (**only complete once Person 1 says so** — on 18 Oct it held 550 of
+1,377 points) and put them in `backups/qdrant/` (create the folder). Then:
 
 ```powershell
 python scripts/dev/qdrant_snapshot.py restore drugs_sections
+python scripts/dev/qdrant_snapshot.py restore lab_guides
 python scripts/dev/qdrant_snapshot.py restore drugs_fixed
 ```
 
-Expected: `restored drugs_sections: 1508 points`. (Person 1 makes a snapshot with
+Expected: `restored drugs_sections: 1508 points`, `restored lab_guides: 171 points`. (Person 1 makes a snapshot with
 `python scripts/dev/qdrant_snapshot.py save <collection>`.)
 
 ### B. Build from scratch (needs internet and a Gemini key; hours on the free tier)
@@ -109,6 +111,11 @@ The raw FDA labels are already in git (`data/drugs_raw/`), so steps 1–2 are op
 | 3. cut into chunks A and B | `python scripts/pharmacist/chunking.py` | `data/chunks/*.jsonl` — A 1,377, B 1,508 |
 | 4. embed + load | `python scripts/pharmacist/load_qdrant.py` | collections `drugs_sections`, `drugs_fixed` |
 
+The lab collection (171 MedlinePlus records, `data/corpus/lab_guides.jsonl`) is built the same way, resumable, with
+key rotation: `python scripts/lab/load_lab_guides.py` (171 embeddings). The n8n workflow `ING_Lab_guides` does the same
+from the screen (same point ids, so running both never duplicates); **each run re-embeds all 171 texts**, so run it
+once a day at most.
+
 Step 4 embeds 2,885 chunks. The free tier allows about **1,000 embeddings per key per day**, so with one key it
 takes 3 days; with three keys one day. The script **resumes** where it stopped and switches keys by itself. When it
 says "Daily quota used up", run it again later.
@@ -121,7 +128,10 @@ says "Daily quota used up", run it again later.
 | `node scripts/test_router.js` | `25/25 passed` |
 | `node scripts/pharmacist/test_pharmacist.js` | 37 × `PASS`, then `all passed` |
 | `node scripts/lab/test_lab_rules.js` | `pass 18`, `fail 0` |
-| `node scripts/safety/test_safety_writer.js` | 58 × `PASS`, then `all passed` |
+| `node scripts/safety/test_safety_writer.js` | 61 × `PASS`, then `all passed` |
+| `node scripts/lab/test_sw_lab.js` | 44 × `PASS`, then `all passed` (SW_Lab, SW_History, ING code) |
+| `python eval/lab/check_history.py` | 18 × `PASS` (the saved History / Lab+History runs) |
+| `python eval/lab/score_lab.py v1 v2` | the Lab prompt v1 vs v2 table |
 | `python scripts/safety/run_eval.py score` | the Safety/Writer tables from the saved runs (v6 vs v7, final check 15/15) |
 | `python eval/extraction/score_extraction.py eval/extraction/runs/v2 test_set/ground_truth` | `field exact-match 97.2%`, `INVENTED VALUES 0` |
 | `python eval/pharmacist/score_pharmacist.py eval/pharmacist/runs/v1 eval/pharmacist/runs/v2 eval/pharmacist/runs/v3` | the v1/v2/v3 table |
@@ -138,6 +148,10 @@ In short: open `TEST - Router (5 cases)` → Execute workflow; open `TEST - Phar
 docker compose exec -e N8N_RUNNERS_BROKER_PORT=5699 n8n n8n execute --id=testRouter --rawOutput
 ```
 
+Lab and History: `TEST - History (consent, 2 reports, /delete)` needs no model (10 requests against the database);
+`TEST - Lab with history (consent, 3 reports, /delete)` runs the agent (about 8 minutes, 6 explained results). Both are
+checked by `python eval/lab/run_lab_eval.py history_db` / `lab_history`, then `python eval/lab/check_history.py`.
+
 Safety + Writer: open `TEST - Safety + Writer (LAB-001, RX-002)` → Execute workflow (4 Gemini calls) and read the
 `Collect` node: the message, the voice script and the final-check verdict for each case. The full evaluation (a few
 minutes and 10–16 Gemini calls each): `python scripts/safety/run_eval.py pipeline_v7` (also `pipeline_v6`,
@@ -148,6 +162,8 @@ minutes and 10–16 Gemini calls each): `python scripts/safety/run_eval.py pipel
 | I want to… | Command |
 | --- | --- |
 | rebuild `SW_Pharmacist.json` after changing its prompt or Code files | `python scripts/pharmacist/build_sw_pharmacist.py`, then `python scripts/dev/n8n_local_setup.py` |
+| rebuild `SW_Lab.json` / `SW_History.json` / `ING_Lab_guides.json` after changing `prompts/LAB.md`, a Code file or the corpus | `python scripts/lab/build_sw_lab.py`, then `python scripts/dev/n8n_local_setup.py` |
+| load the `lab_guides` collection | `python scripts/lab/load_lab_guides.py` |
 | rebuild `SW_Safety.json` / `SW_Writer.json` after changing a prompt card or Code file | `python scripts/safety/build_sw_safety_writer.py`, `node scripts/safety/make_eval_cases.js`, then `python scripts/dev/n8n_local_setup.py` |
 | re-generate the 7 stub workflows | `python scripts/make_stubs.py` |
 | rebuild the lab rules code from the CSV tables | `python scripts/lab/build_lab_code.py` |
@@ -181,7 +197,9 @@ minutes and 10–16 Gemini calls each): `python scripts/safety/run_eval.py pipel
 | a run hangs for many minutes | a Google call that never answers | workflows carry `executionTimeout` (10 min); stop with `docker compose restart n8n` |
 | Qdrant collection missing / empty | not loaded yet | section 6 |
 | `Access to the file is not allowed` (Read/Write Files node) | n8n may only read `/home/node/test_set` | already configured in `docker-compose.yml` |
-| 429 when loading the embeddings | free-tier embeddings 1,000/day/key | run the script again later, or add keys |
+| 429 when loading the embeddings | free-tier embeddings 1,000/day/key (a batch of 40 texts counts as 40) | run the script again later, or add keys; do not re-run `ING_Lab_guides` repeatedly |
+| `password authentication failed for user "mediexplain"` (n8n Postgres node), but n8n itself works | you edited `PG_PASSWORD` / `N8N_ENCRYPTION_KEY` in `.env` **after** the containers were created: they keep the old values. `n8n_local_setup.py` uses the running container's password, so it works; **do not** `docker compose up --force-recreate` / change docker-compose and recreate: n8n would start with the new password and be locked out of its own database | put the old values back in `.env`, or (only if you accept losing the local data) `docker compose down -v` and start again |
+| the n8n CLI printed nothing readable for a workflow with embeddings | `--rawOutput` prints every vector (10 MB) | read the result in the screen, or check the Qdrant count |
 
 ## 12. n8n 2.x notes (why the image is pinned to 2.43.7)
 
@@ -192,6 +210,5 @@ its own — set `executionTimeout`; free-tier model limits are very different pe
 
 ## 13. Not built yet
 
-`MAIN` (Telegram), `SW_Lab` and `SW_History` (real versions), `ING — Lab guides`
-(`lab_guides` collection), `EVAL — Retrieval`, `ERR — Error handler`. The seven stubs in `workflows/stubs/` fill the
+`MAIN` (Telegram), `EVAL — Retrieval`, `ERR — Error handler`. The seven stubs in `workflows/stubs/` fill the
 gaps so the whole chain can already be exercised.
