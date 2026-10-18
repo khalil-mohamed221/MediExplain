@@ -1,23 +1,59 @@
 import json
 from pathlib import Path
 
-PROCESSED_DIR = Path("data/drugs_processed")
+from qdrant_client import QdrantClient
+from qdrant_client.models import Filter, FieldCondition, MatchValue
 
 
-def load_drug(drug_name: str):
-    file_path = PROCESSED_DIR / f"{drug_name.lower()}.json"
+client = QdrantClient("localhost", port=6333)
 
-    if not file_path.exists():
+INTERACTIONS_FILE = Path("data/drug_interactions.json")
+
+with open(INTERACTIONS_FILE, encoding="utf-8") as f:
+    INTERACTIONS = json.load(f)
+
+
+def load_from_qdrant(drug_name):
+
+    results, _ = client.scroll(
+        collection_name="drugs_sections",
+        scroll_filter=Filter(
+            must=[
+                FieldCondition(
+                    key="drug",
+                    match=MatchValue(value=drug_name.lower())
+                )
+            ]
+        ),
+        limit=20
+    )
+
+    if not results:
         return None
 
-    with open(file_path, encoding="utf-8") as f:
-        return json.load(f)
+    drug = {
+        "drug": drug_name.lower(),
+        "purpose": "",
+        "usage": "",
+        "dosage": "",
+        "warnings": "",
+        "side_effects": ""
+    }
+
+    for point in results:
+
+        section = point.payload["section"]
+
+        drug[section] = point.payload["text"]
+
+    return drug
 
 
 def explain_drug(drug_input):
+
     name = drug_input["name"]
 
-    drug = load_drug(name)
+    drug = load_from_qdrant(name)
 
     if drug is None:
         return {
@@ -55,11 +91,37 @@ def explain_drug(drug_input):
             else []
         ),
         "found_in_db": True,
-        "sources": ["openFDA"]
+        "sources": ["openFDA", "Qdrant"]
     }
 
 
+def check_interactions(drugs):
+
+    interactions = []
+
+    names = [
+        drug["name"].lower()
+        for drug in drugs
+    ]
+
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+
+            key = f"{names[i]}|{names[j]}"
+
+            if key in INTERACTIONS:
+
+                interactions.append({
+                    "drugs": [names[i], names[j]],
+                    "note": INTERACTIONS[key],
+                    "source": "drug_interactions.json"
+                })
+
+    return interactions
+
+
 def run_pharmacist(input_data):
+
     results = []
 
     for drug in input_data["drugs"]:
@@ -67,7 +129,9 @@ def run_pharmacist(input_data):
 
     return {
         "drugs": results,
-        "interactions": []
+        "interactions": check_interactions(
+            input_data["drugs"]
+        )
     }
 
 
@@ -81,6 +145,13 @@ if __name__ == "__main__":
                 "dose": "1 tablet",
                 "frequency": "every 6 hours",
                 "duration": "5 days"
+            },
+            {
+                "name": "aspirin",
+                "strength": "81 mg",
+                "dose": "1 tablet",
+                "frequency": "daily",
+                "duration": "30 days"
             }
         ]
     }
