@@ -1,0 +1,39 @@
+{
+  "doc_type_guess": "prescription",
+  "legibility": 1.0,
+  "drugs": [
+    {
+      "name": "Warfarin",
+      "strength": "5 mg",
+      "dose": null,
+      "frequency": "OD",
+      "duration": null,
+      "confidence": 1.0
+    },
+    {
+      "name": "Atorvastatin",
+      "strength": "40 mg",
+      "dose": null,
+      "frequency": "OD",
+      "duration": null,
+      "confidence": 1.0
+    },
+    {
+      "name": "Metronidazole",
+      "strength": "500 mg",
+      "dose": null,
+      "frequency": "TID",
+      "duration": null,
+      "confidence": 1.0
+    }
+  ],
+  "tests": [],
+  "unreadable_fields": [],
+  "expected_route": "prescription",
+  "expected_interactions": [
+    [
+      "Metronidazole",
+      "Warfarin"
+    ]
+  ]
+}

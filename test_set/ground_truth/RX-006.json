@@ -1,0 +1,34 @@
+{
+  "doc_type_guess": "prescription",
+  "legibility": 1.0,
+  "drugs": [
+    {
+      "name": "Metoprolol",
+      "strength": "50 mg",
+      "dose": null,
+      "frequency": "BID",
+      "duration": null,
+      "confidence": 1.0
+    },
+    {
+      "name": "Furosemide",
+      "strength": "40 mg",
+      "dose": null,
+      "frequency": "OD",
+      "duration": null,
+      "confidence": 1.0
+    },
+    {
+      "name": "Potassium Chloride",
+      "strength": "20 mEq",
+      "dose": null,
+      "frequency": "OD",
+      "duration": null,
+      "confidence": 1.0
+    }
+  ],
+  "tests": [],
+  "unreadable_fields": [],
+  "expected_route": "prescription",
+  "expected_interactions": []
+}

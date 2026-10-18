@@ -1,0 +1,41 @@
+{
+  "doc_type_guess": "lab_report",
+  "legibility": 1.0,
+  "drugs": [],
+  "tests": [
+    {
+      "name": "Potassium",
+      "value": 6.8,
+      "unit": "mmol/L",
+      "ref_low": 3.5,
+      "ref_high": 5.0,
+      "printed_flag": "H",
+      "confidence": 1.0
+    },
+    {
+      "name": "Sodium",
+      "value": 138.0,
+      "unit": "mmol/L",
+      "ref_low": 136.0,
+      "ref_high": 145.0,
+      "printed_flag": null,
+      "confidence": 1.0
+    },
+    {
+      "name": "Chloride",
+      "value": 102.0,
+      "unit": "mmol/L",
+      "ref_low": 98.0,
+      "ref_high": 106.0,
+      "printed_flag": null,
+      "confidence": 1.0
+    }
+  ],
+  "unreadable_fields": [],
+  "expected_route": "lab_report",
+  "expected_status": {
+    "potassium": "critical_high",
+    "sodium": "normal",
+    "chloride": "normal"
+  }
+}

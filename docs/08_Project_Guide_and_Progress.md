@@ -53,7 +53,7 @@ pipeline needs a piece only you own (P1, P4, P6), we stop merging and build it.
 | 8b | **Build `SW_Safety` + `SW_Writer`** from their work (branch `p5-safety-writer`) | ✅ real n8n workflows, 58 code tests, Writer v7 + judge v8 measured in n8n: messages with a real safety violation v6 4/8 → v7 0/8; judge 15/15 verdicts, 0/5 false alarms. Details below. |
 | 9 | **Build `SW_Lab` + `SW_History` + `ING — Lab guides`** (branch `p4-lab-build`; P4's rules unchanged, lotussiem's draft reworked) | ✅ real n8n workflows, 44 code tests, `lab_guides` loaded (171), prompt v1 → v2 measured, History verified on the real database (consent, trend across units, `/delete`). The n8n ingestion workflow's last batches are retested after the embedding quota resets. Details below. |
 | 10 | **Build the bot: `SW_Pipeline`, `MAIN`, `MAIN — Poller`, `ERR — Error handler`** (branch `p1-main`) | ✅ whole chain runs for real from a file to text + voice: RX-001 96 s, RX-002 119 s, LAB-001 136 s (PNG) / 131 s (PDF); 13/13 command cases; 85 code tests; 72/72 end-to-end checks. Found and fixed a Reader prompt bug. Live Telegram test waits for you. Details below. |
-| 11 | Import `p6-evaluation` selectively, then P6 baseline + retrieval evaluation + report | ⬜ |
+| 11 | **Import `p6-evaluation` selectively; P6 evaluation tooling** (branch `p6-import`) | 🟡 20 documents imported, converted and rendered as images; 40 checked retrieval queries; `EVAL — Retrieval` workflow + scorer + Reader-only test workflows built and tested offline; `drugs_fixed` complete. **Waiting for quotas to run them** (embeddings: ~2.5 h; `gemini-3.8-flash`: the daily reset). Details below. |
 
 ### Details and why
 
@@ -198,7 +198,7 @@ v8: 15/15 verdicts, 10/10 violations caught, 0/5 false alarms. n is small, one r
 | The glucose of P2's real LAB-001 got no explanation and no history | "Glucose, fasting" was not an alias, so no test key | one alias in `data/lab_tests.csv` (names are compared without punctuation); a first attempt with a comma broke the CSV columns |
 | v1 explained a critical HIGH potassium with the causes of LOW potassium; cancers listed under high platelets and ALT; "you have too much iron" | the v1 prompt asks for "high values" and "low values" and never says which applies | v2: direction in the input, only that direction, 2–3 everyday causes, no numbers/advice/diagnosis, 45 words |
 | My own scorer flagged "intense exercise" (a cause) as advice and "dehydration" as jargon | patterns too wide | narrowed, **both versions re-scored** |
-| `password authentication failed` for the new Postgres credential | the running containers were created with an older `.env` (different `PG_PASSWORD` and `N8N_ENCRYPTION_KEY`) | the setup script takes the password from the running n8n container; **do not recreate the containers** until `.env` and the volume agree (SETUP.md §11) |
+| `password authentication failed` for the new Postgres credential | the running containers were created with an older `.env` (different `PG_PASSWORD` and `N8N_ENCRYPTION_KEY`) | the setup script takes the password from the running n8n container. **Resolved later on 18 Oct:** `.env` was set to the values the containers run with (checked: no variable of `n8n` or `postgres` differs from what compose would pass), so recreating the containers is now safe (SETUP.md §11) |
 | Re-running the n8n ingestion three times used up the embedding quota of key 3 (171 texts per run) | each run re-embeds everything | test the ingestion once per day; the Python loader resumes instead |
 | The n8n CLI prints the whole execution, including every vector (10 MB), and cuts it | `--rawOutput` on a workflow whose nodes carry embeddings | check such a workflow by its execution status + Qdrant count, not by its output |
 
@@ -259,9 +259,29 @@ sent with `sendAudio`; Telegram may show it as a file); the 12-document extracti
 `TEST - Lab with history`). n8n keeps the data of each execution for 14 days by default: it contains the patient's document
 and values. Before a real use, set `EXECUTIONS_DATA_PRUNE` / shorter retention (SETUP.md).
 
-**Open items for P3:** `drugs_fixed` (strategy A, 1,377 chunks) is not in Qdrant yet — it needs ~1,400 more
-Gemini embeddings (free tier = 1,000/day). It is only needed for the A-vs-B retrieval evaluation (P6), so it is
-loaded when we get there (`python scripts/pharmacist/load_qdrant.py drugs_fixed`, resumes by itself).
+**Step 11 — import of `p6-evaluation` and the P6 evaluation tooling (P1, 18 Oct)**
+
+*Import (docs/11 §3c).* The branch is never merged; `python scripts/p6/import_testset.py` reads its files with `git show`, keeps
+their Markdown, renders each document as an image, converts their ground truth to contract A (+ `expected_route`,
+`expected_status`) and adds the `split.csv` rows. 20 documents: `RX-003..012`, `LAB-002..011` (with P2's 3: 12 prescriptions /
+11 lab reports, dev 13 / test 10). Their 40 queries were replaced by `scripts/p6/make_queries.py`: **40 retrieval queries**, each
+checked against the corpus (7 direct, 8 patient wording, 5 brand name, 5 interaction, 3 vague, 9 lab, 3 out of corpus; dev 23 /
+test 17). `python scripts/check_data.py` passes with them.
+
+*Evaluation tooling, tested offline.* `EVAL — Retrieval` (`workflows/eval/EVAL_Retrieval.json`, built by
+`scripts/p6/build_eval_retrieval.py`): 40 queries → names resolved in code (brand → generic drug) → one batched embedding call
+(40 of the day's 1,000) → top 5 chunks for **A raw, A filtered, B raw, B filtered** (and lab raw/filtered); the system's
+choice is B + filter, the naive baseline is A raw. `python eval/retrieval/run_retrieval.py` saves the rows,
+`python eval/retrieval/score_retrieval.py` gives Hit@1, Hit@4, MRR, Precision@4, drug-level hit@4, per query type, dev vs test,
+and the out-of-corpus scores. `node scripts/p6/test_eval_retrieval.js` checks that the resolver finds the right drug or test for
+all 40 queries and that the searches are built correctly. Reader alone on the test set through n8n:
+`eval/extraction/run_reader_n8n.py <dev|test|bad>` then P2's scorer.
+
+*Not run yet, and why.* Both runs need a daily quota that was used up on 18 Oct (embeddings: all four keys, Google says about
+2.5 h; `gemini-3.8-flash`: 20 requests a day per key). They are the next things to run; no result is claimed here before it exists.
+
+**`drugs_fixed` (strategy A, 1,377 chunks) is complete** (18 Oct evening, loaded in two sessions with key rotation, snapshot
+saved in `backups/qdrant/`). It is needed for the A-vs-B retrieval evaluation (P6).
 
 ---
 

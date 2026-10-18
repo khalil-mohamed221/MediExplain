@@ -1,1 +1,41 @@
 query,correct_drug_or_test,correct_section,type,split
+What is lisinopril indicated for?,lisinopril,indications_and_usage,direct,dev
+What is the recommended starting dose of metformin?,metformin hydrochloride,dosage_and_administration,direct,test
+What are the contraindications of warfarin?,warfarin sodium,contraindications,direct,dev
+What adverse reactions are reported with amoxicillin?,amoxicillin,adverse_reactions,direct,test
+What warnings apply to ibuprofen regarding cardiovascular thrombotic events?,ibuprofen,warnings_and_cautions,direct,dev
+Which drugs interact with simvastatin?,simvastatin,drug_interactions,direct,test
+What are the indications for amlodipine?,amlodipine besylate,indications_and_usage,direct,dev
+What is atorvastatin for?,atorvastatin calcium,indications_and_usage,patient_wording,dev
+"When should I take omeprazole, before or after eating?",omeprazole,dosage_and_administration,patient_wording,test
+What side effects could I get from sertraline?,sertraline hydrochloride,adverse_reactions,patient_wording,dev
+Who should not take prednisone?,prednisone,contraindications,patient_wording,test
+Is it safe to drink alcohol while taking metronidazole?,metronidazole,warnings_and_cautions,patient_wording,dev
+"How do I take levothyroxine, with food or without?",levothyroxine sodium,dosage_and_administration,patient_wording,test
+Can furosemide make me dizzy?,furosemide,adverse_reactions,patient_wording,dev
+Why should I not stop taking clopidogrel suddenly?,clopidogrel,warnings_and_cautions,patient_wording,test
+What is Glucophage used for?,metformin hydrochloride,indications_and_usage,brand_name,dev
+What are the side effects of Augmentin?,amoxicillin and clavulanate potassium,adverse_reactions,brand_name,test
+What is Lipitor prescribed for?,atorvastatin calcium,indications_and_usage,brand_name,dev
+How should I take Zoloft?,sertraline hydrochloride,dosage_and_administration,brand_name,test
+What is Tylenol used for?,acetaminophen,indications_and_usage,brand_name,dev
+Can I take ibuprofen together with lisinopril?,lisinopril,drug_interactions,interaction,dev
+Does warfarin interact with aspirin?,warfarin sodium,drug_interactions,interaction,test
+What happens if I take clopidogrel with omeprazole?,clopidogrel,drug_interactions,interaction,dev
+Is it safe to combine simvastatin and amlodipine?,simvastatin,drug_interactions,interaction,test
+Do antacids affect ciprofloxacin?,ciprofloxacin,drug_interactions,interaction,dev
+warfarin bleeding,warfarin sodium,warnings_and_cautions,vague,dev
+ciprofloxacin tendon,ciprofloxacin,warnings_and_cautions,vague,test
+gabapentin dizziness,gabapentin,adverse_reactions,vague,dev
+What is a potassium blood test used for?,potassium,used_for,lab,dev
+Why would my doctor order a creatinine test?,creatinine,why_needed,lab,test
+What does a high ALT result mean?,alt,results_meaning,lab,dev
+What does a low hemoglobin result mean?,hemoglobin,results_meaning,lab,test
+What is the HbA1c test used for?,hba1c,used_for,lab,dev
+What do high total cholesterol results mean?,total_cholesterol,results_meaning,lab,test
+Why is a TSH test ordered?,tsh,why_needed,lab,dev
+What does a high platelet count mean?,platelets,results_meaning,lab,test
+How is a blood sodium test used?,sodium,used_for,lab,dev
+What is the usual dose of gliclazide?,,,out_of_corpus,dev
+What are the side effects of sildenafil?,,,out_of_corpus,test
+What does a lactate blood test measure?,,,out_of_corpus,dev

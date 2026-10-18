@@ -1,0 +1,51 @@
+{
+  "doc_type_guess": "lab_report",
+  "legibility": 1.0,
+  "drugs": [],
+  "tests": [
+    {
+      "name": "AST",
+      "value": 85.0,
+      "unit": "U/L",
+      "ref_low": 10.0,
+      "ref_high": 40.0,
+      "printed_flag": "H",
+      "confidence": 1.0
+    },
+    {
+      "name": "ALT",
+      "value": 92.0,
+      "unit": "U/L",
+      "ref_low": 7.0,
+      "ref_high": 56.0,
+      "printed_flag": "H",
+      "confidence": 1.0
+    },
+    {
+      "name": "GGT",
+      "value": 145.0,
+      "unit": "U/L",
+      "ref_low": 9.0,
+      "ref_high": 48.0,
+      "printed_flag": "H",
+      "confidence": 1.0
+    },
+    {
+      "name": "Bilirubin, Total",
+      "value": 1.2,
+      "unit": "mg/dL",
+      "ref_low": 0.1,
+      "ref_high": 1.2,
+      "printed_flag": null,
+      "confidence": 1.0
+    }
+  ],
+  "unreadable_fields": [],
+  "expected_route": "lab_report",
+  "expected_status": {
+    "ast": "high",
+    "alt": "high",
+    "ggt": "high",
+    "bilirubin_total": "normal"
+  }
+}

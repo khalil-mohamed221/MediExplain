@@ -19,6 +19,7 @@ What it does (docker container names from docker-compose, project "mediexplain")
   4. restarts n8n.
 
 Usage:   python scripts/dev/n8n_local_setup.py                      everything (about 10 minutes)
+         python scripts/dev/n8n_local_setup.py --tests                       only the TEST - / EVAL - workflows (about 1 minute)
          python scripts/dev/n8n_local_setup.py --only SW_Reader SW_Voice     only these workflow files (name without .json):
                                                        replaces and republishes them, nothing else is touched (about 1 minute)
 Needs:   docker compose stack running (docker compose up -d), .env filled in.
@@ -62,6 +63,7 @@ SUBS = {  # file -> fixed id
 MANUAL = {
     "workflows/ING_Lab_guides.json": "ingLabGuides",          # embeds the 171 MedlinePlus records into Qdrant lab_guides
     "workflows/MAIN_Poller.json": "mainPoller",               # the live bot: switch it on in the n8n screen (Active)
+    "workflows/eval/EVAL_Retrieval.json": "evalRetrieval",    # P6: retrieval evaluation, one click (python eval/retrieval/run_retrieval.py)
 }
 
 
@@ -226,7 +228,7 @@ def pipeline_commands():
                  [("call", "Pipeline", "swPipeline"), ("code", "Collect", PIPE_COLLECT)])
 
 
-def pipeline_documents(wf_id, name, docs):
+def pipeline_documents(wf_id, name, docs, sub_id="swPipeline", collect=None):
     """SW_Pipeline on real files from test_set/documents (read inside the container). docs: [(id, file, user_hash|None)]."""
     inputs = [{"id": i, "file": f, "user_hash": u} for i, f, u in docs]
     nodes = [{"parameters": {}, "id": "00000000-0000-4000-8000-000000000001", "name": "Click Execute workflow",
@@ -241,17 +243,73 @@ def pipeline_documents(wf_id, name, docs):
                                        "user_hash: ins[i].json.user_hash || null }, binary: it.binary }));"},
               "id": "00000000-0000-4000-8000-000000000004", "name": "As a Telegram file", "type": "n8n-nodes-base.code",
               "typeVersion": 2, "position": [660, 0]},
-             {"parameters": {"source": "database", "workflowId": {"__rl": True, "value": "swPipeline", "mode": "id"},
+             {"parameters": {"source": "database", "workflowId": {"__rl": True, "value": sub_id, "mode": "id"},
                              "mode": "each", "options": {}},
               "id": "00000000-0000-4000-8000-000000000005", "name": "Pipeline", "type": "n8n-nodes-base.executeWorkflow",
               "typeVersion": 1.2, "position": [880, 0]},
-             {"parameters": {"jsCode": PIPE_COLLECT}, "id": "00000000-0000-4000-8000-000000000006", "name": "Collect",
+             {"parameters": {"jsCode": collect or PIPE_COLLECT}, "id": "00000000-0000-4000-8000-000000000006", "name": "Collect",
               "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1100, 0]}]
     names = [n["name"] for n in nodes]
     conns = {a: {"main": [[{"node": b, "type": "main", "index": 0}]]} for a, b in zip(names, names[1:])}
     return {"id": wf_id, "name": name, "active": False, "settings": {"executionOrder": "v1", "executionTimeout": 1800},
             "nodes": nodes, "connections": conns}
 
+
+
+READER_COLLECT = ("const ins = $('Inputs').all();\nreturn $input.all().map((r, i) => ({ json: { id: ins[i].json.id, reading: r.json } }));")
+DEV_DOCS = [f"RX-{n:03d}" for n in range(1, 8)] + [f"LAB-{n:03d}" for n in range(1, 7)]
+TEST_DOCS = [f"RX-{n:03d}" for n in range(8, 13)] + [f"LAB-{n:03d}" for n in range(7, 12)]
+BAD_DOCS = [f"{d}_{k}" for d in ("RX-001", "RX-002", "LAB-001") for k in ("angle", "blur", "shadow")]
+
+
+def reader_tests():
+    """The Reader alone on the test set (contract A out), to measure extraction through n8n: eval/extraction/run_reader_n8n.py."""
+    png = lambda d: ("bad_photos/" + d + ".jpg") if "_" in d else (d + ".png")
+    return [pipeline_documents("testReaderDev", "TEST - Reader: dev documents (model)", [(d, png(d), None) for d in DEV_DOCS], "swReader", READER_COLLECT),
+            pipeline_documents("testReaderTest", "TEST - Reader: test documents (model)", [(d, png(d), None) for d in TEST_DOCS], "swReader", READER_COLLECT),
+            pipeline_documents("testReaderBad", "TEST - Reader: blurred, angled, shadowed photos (model)", [(d, png(d), None) for d in BAD_DOCS], "swReader", READER_COLLECT)]
+
+
+def make_tests():
+    """All the TEST - / EVAL - workflows (generated, so they follow the files in the repository)."""
+    ex = ROOT / "contracts" / "examples"
+    reader_lab = json.loads((ex / "reader" / "expected_output_lab.json").read_text(encoding="utf-8"))
+    router_in = json.loads((ex / "router" / "input.json").read_text(encoding="utf-8"))
+    low = json.loads(json.dumps(router_in)); low["drugs"][0].update(name="Amoxicilin", confidence=0.55)
+    cases = [router_in, reader_lab, low, {"error": "invalid_json"}, dict(router_in, legibility=0.3)]
+    rx = {n: json.loads((ROOT / "test_set" / "ground_truth" / f"{n}.json").read_text(encoding="utf-8"))["drugs"]
+          for n in ("RX-001", "RX-002")}
+    tests = [caller("testRouter", "TEST - Router (5 cases)", "swRouter", cases),
+             caller("testPharmRX001", "TEST - Pharmacist RX-001", "swPharmacist", [{"drugs": rx["RX-001"]}]),
+             caller("testPharmRX002", "TEST - Pharmacist RX-002", "swPharmacist", [{"drugs": rx["RX-002"]}])]
+    # Safety + Writer (cases written by scripts/safety/make_eval_cases.js; results: scripts/safety/run_eval.py)
+    cases_dir = ROOT / "eval" / "safety" / "cases"
+    pipe = json.loads((cases_dir / "pipeline_cases.json").read_text(encoding="utf-8"))
+    finals = json.loads((cases_dir / "final_check_cases.json").read_text(encoding="utf-8"))
+    tests += [pipeline("testSafetyWriter", "TEST - Safety + Writer (LAB-001, RX-002)",
+                       [c for c in pipe if c["id"] in ("P3-LAB-001", "P2-RX-002")], "swWriter"),
+              pipeline("evalPipelineV7", "EVAL - Safety + Writer v7 (8 cases)", pipe, "swWriter"),
+              pipeline("evalPipelineV6", "EVAL - Safety + Writer v6 (8 cases)", pipe, "evalWriterV6"),
+              chain("evalFinalCheck", "EVAL - Final check (15 messages)", [dict(c["input"], id=c["id"]) for c in finals],
+                    [("call", "Safety final", "swSafety"),
+                     ("code", "Collect", "const ins = $('Inputs').all();\nreturn $input.all().map((f, i) => "
+                                         "({ json: { id: ins[i].json.id, final: f.json } }));")])]
+    tests += reader_tests()
+    tests += [history_tests(), lab_history_test(), pipeline_commands(),
+              pipeline_documents("testPipeRX001", "TEST - Pipeline: prescription RX-001 (model)", [("RX-001", "RX-001.png", None)]),
+              pipeline_documents("testPipeRX002", "TEST - Pipeline: prescription RX-002 (model)", [("RX-002", "RX-002.png", None)]),
+              pipeline_documents("testPipeLAB001", "TEST - Pipeline: lab report LAB-001 (model)", [("LAB-001", "LAB-001.png", "testhashPIPE001")]),
+              pipeline_documents("testPipeLAB001pdf", "TEST - Pipeline: lab report as PDF (model)", [("LAB-001-pdf", "LAB-001.pdf", None)]),
+              pipeline_documents("testPipeBad", "TEST - Pipeline: blurred photos (model)",
+                                 [("RX-001-blur", "bad_photos/RX-001_blur.jpg", None), ("LAB-001-blur", "bad_photos/LAB-001_blur.jpg", None)])]
+    lab_cases = json.loads((ROOT / "eval" / "lab" / "cases" / "lab_cases.json").read_text(encoding="utf-8"))
+    lab_collect = ("const ins = $('Inputs').all();\nreturn $input.all().map((r, i) => "
+                   "({ json: { id: ins[i].json.id, contract_c: r.json } }));")
+    for wf_id, name, sub in (("evalLabV2", "EVAL - Lab explanations (current prompt, 6 reports)", "swLab"),
+                             ("evalLabV1Run", "EVAL - Lab explanations v1 (asma's prompt, 6 reports)", "evalLabV1")):
+        tests.append(chain(wf_id, name, [{"id": c["id"], "tests": c["tests"]} for c in lab_cases],
+                           [("call", "Lab", sub), ("code", "Collect", lab_collect)]))
+    return tests
 
 
 def reimport(names):
@@ -271,6 +329,8 @@ def reimport(names):
             w = json.loads((ROOT / rel).read_text(encoding="utf-8"))
             w["id"] = wf_id
             text = json.dumps(w, ensure_ascii=False)
+            if wf_id == "swReader" and "--reader-key" in sys.argv:        # which Gemini key the Reader uses (daily limit per key)
+                text = text.replace('"id": "geminiKey4", "name": "Gemini - key 4"', '"id": "geminiKey%s", "name": "Gemini - key %s"' % ((sys.argv[sys.argv.index("--reader-key") + 1],) * 2))
             for n in range(len(keys) + 1, 10):
                 text = text.replace(f'"id": "geminiKey{n}"', f'"id": "geminiKey{(n - 1) % len(keys) + 1}"')
             for k, v in secrets.items():
@@ -291,9 +351,33 @@ def reimport(names):
     print("n8n restarted.")
 
 
+def reimport_tests():
+    """--tests: regenerate and import only the TEST - / EVAL - workflows (nothing is deleted, nothing published)."""
+    tmp = Path(tempfile.mkdtemp(prefix="n8n_setup_"))
+    try:
+        for t in make_tests():
+            (tmp / f"{t['id']}.json").write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
+        run("docker", "exec", "-u", "root", N8N, "rm", "-rf", "/tmp/wf")
+        run("docker", "exec", N8N, "mkdir", "-p", "/tmp/wf")
+        for f in tmp.glob("*.json"):
+            docker_cp(f, f"/tmp/wf/{f.name}")
+        print("tests:", n8n("import:workflow", "--separate", "--input=/tmp/wf").strip().splitlines()[-1])
+        run("docker", "exec", "-u", "root", N8N, "rm", "-rf", "/tmp/wf")
+    finally:
+        for f in tmp.glob("*"):
+            f.unlink()
+        tmp.rmdir()
+    run("docker", "restart", N8N)
+    print("n8n restarted.")
+
+
 def main():
+    if "--tests" in sys.argv:
+        return reimport_tests()
     if "--only" in sys.argv:
-        return reimport(sys.argv[sys.argv.index("--only") + 1:])
+        names = [a for a in sys.argv[sys.argv.index("--only") + 1:] if not a.startswith("--")]
+        names = names[:names.index(sys.argv[sys.argv.index("--reader-key") + 1])] if "--reader-key" in sys.argv and sys.argv.index("--reader-key") > sys.argv.index("--only") else names
+        return reimport(names)
     env = env_values()
     pg_user = env["PG_USER"]
     keys = [env[n] for n in ["GEMINI_API_KEY"] + [f"GEMINI_API_KEY{i}" for i in range(2, 10)] if env.get(n)]
@@ -363,42 +447,7 @@ def main():
                 if v and k in text:
                     text = text.replace(k, json.dumps(v)[1:-1])
             (tmp / f"{wf_id}.json").write_text(text, encoding="utf-8")
-        ex = ROOT / "contracts" / "examples"
-        reader_lab = json.loads((ex / "reader" / "expected_output_lab.json").read_text(encoding="utf-8"))
-        router_in = json.loads((ex / "router" / "input.json").read_text(encoding="utf-8"))
-        low = json.loads(json.dumps(router_in)); low["drugs"][0].update(name="Amoxicilin", confidence=0.55)
-        cases = [router_in, reader_lab, low, {"error": "invalid_json"}, dict(router_in, legibility=0.3)]
-        rx = {n: json.loads((ROOT / "test_set" / "ground_truth" / f"{n}.json").read_text(encoding="utf-8"))["drugs"]
-              for n in ("RX-001", "RX-002")}
-        tests = [caller("testRouter", "TEST - Router (5 cases)", "swRouter", cases),
-                 caller("testPharmRX001", "TEST - Pharmacist RX-001", "swPharmacist", [{"drugs": rx["RX-001"]}]),
-                 caller("testPharmRX002", "TEST - Pharmacist RX-002", "swPharmacist", [{"drugs": rx["RX-002"]}])]
-        # Safety + Writer (cases written by scripts/safety/make_eval_cases.js; results: scripts/safety/run_eval.py)
-        cases_dir = ROOT / "eval" / "safety" / "cases"
-        pipe = json.loads((cases_dir / "pipeline_cases.json").read_text(encoding="utf-8"))
-        finals = json.loads((cases_dir / "final_check_cases.json").read_text(encoding="utf-8"))
-        tests += [pipeline("testSafetyWriter", "TEST - Safety + Writer (LAB-001, RX-002)",
-                           [c for c in pipe if c["id"] in ("P3-LAB-001", "P2-RX-002")], "swWriter"),
-                  pipeline("evalPipelineV7", "EVAL - Safety + Writer v7 (8 cases)", pipe, "swWriter"),
-                  pipeline("evalPipelineV6", "EVAL - Safety + Writer v6 (8 cases)", pipe, "evalWriterV6"),
-                  chain("evalFinalCheck", "EVAL - Final check (15 messages)", [dict(c["input"], id=c["id"]) for c in finals],
-                        [("call", "Safety final", "swSafety"),
-                         ("code", "Collect", "const ins = $('Inputs').all();\nreturn $input.all().map((f, i) => "
-                                             "({ json: { id: ins[i].json.id, final: f.json } }));")])]
-        tests += [history_tests(), lab_history_test(), pipeline_commands(),
-                  pipeline_documents("testPipeRX001", "TEST - Pipeline: prescription RX-001 (model)", [("RX-001", "RX-001.png", None)]),
-                  pipeline_documents("testPipeRX002", "TEST - Pipeline: prescription RX-002 (model)", [("RX-002", "RX-002.png", None)]),
-                  pipeline_documents("testPipeLAB001", "TEST - Pipeline: lab report LAB-001 (model)", [("LAB-001", "LAB-001.png", "testhashPIPE001")]),
-                  pipeline_documents("testPipeLAB001pdf", "TEST - Pipeline: lab report as PDF (model)", [("LAB-001-pdf", "LAB-001.pdf", None)]),
-                  pipeline_documents("testPipeBad", "TEST - Pipeline: blurred photos (model)",
-                                     [("RX-001-blur", "bad_photos/RX-001_blur.jpg", None), ("LAB-001-blur", "bad_photos/LAB-001_blur.jpg", None)])]
-        lab_cases = json.loads((ROOT / "eval" / "lab" / "cases" / "lab_cases.json").read_text(encoding="utf-8"))
-        lab_collect = ("const ins = $('Inputs').all();\nreturn $input.all().map((r, i) => "
-                       "({ json: { id: ins[i].json.id, contract_c: r.json } }));")
-        for wf_id, name, sub in (("evalLabV2", "EVAL - Lab explanations (current prompt, 6 reports)", "swLab"),
-                                 ("evalLabV1Run", "EVAL - Lab explanations v1 (asma's prompt, 6 reports)", "evalLabV1")):
-            tests.append(chain(wf_id, name, [{"id": c["id"], "tests": c["tests"]} for c in lab_cases],
-                               [("call", "Lab", sub), ("code", "Collect", lab_collect)]))
+        tests = make_tests()
         for t in tests:
             (tmp / f"{t['id']}.json").write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
 
