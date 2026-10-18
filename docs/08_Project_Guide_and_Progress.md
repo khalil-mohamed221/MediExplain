@@ -49,7 +49,7 @@ pipeline needs a piece only you own (P1, P4, P6), we stop merging and build it.
 | 5 | **Rebuild P3 drug corpus + `SW_Pharmacist`** (branch `p3-pharmacist`) | 59 correct labels, 7 patient sections, 188 aliases, chunks A 1,377 / B 1,508, Gemini embeddings in Qdrant, agent workflow with 2 tools, interaction check in code, 33 code tests, real n8n runs on RX-001/RX-002, prompt v1 → v2 measured. |
 | 6 | **P4 Lab + History.** Merged `p4-lab-rag` (mohamedaziz): 46 lab tests, 46 default ranges, 11 critical values, 47 unit conversions, 171-record MedlinePlus corpus, lab rules in code (18 tests pass). `unit_conversions.csv` added to the data dictionary and checker. | 🟡 base merged. **Found on GitHub:** branch `p6-evaluation` (lotussiem) with a draft `SW_Lab`, `ING_Lab_guides`, 20 test documents + ground truth and 40 queries. Not mergeable as-is (older base, other CSV layout, key placeholders in URLs, no n8n credentials). Plan: import its workflows and test set selectively, rework to our standards. |
 | 7 | P6 test set (to 20 docs), 40 queries, retrieval evaluation | ⬜ (teammate draft exists on `p6-evaluation`, see step 6) |
-| 8 | Merge `p5-prompts-safety` (Safety + Writer) | ⬜ |
+| 8 | **Merge `p5-prompts-safety`** (asma: Writer + judge prompts, red-team set) | ✅ merged (`8fb570c`): her prompt cards, design, red-team set and notes kept as delivered; 3 placeholder cards lost to `main`'s real ones; her prototype workflows (built inside the stub files) moved to `workflows/drafts/p5/`. Details: `docs/11` §4. Next: build the real `SW_Safety` + `SW_Writer` from them. |
 | 9 | P1 `MAIN` + error handler, end-to-end tests, then P6 baseline + report | ⬜ |
 
 ### Details and why

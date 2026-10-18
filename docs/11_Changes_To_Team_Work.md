@@ -11,7 +11,7 @@ from history; each branch was merged with `git merge --no-ff`.
 | Person 2 — `p2-reader` (yassine) | **Yes, 3 small fixes** + 2 findings turned into rules | 4 files, 15 lines added / 7 removed |
 | Person 3 — `ons-feature` (ons) | **Yes, replaced by a rebuild** (the idea kept, the content not) | 51 files: 21 rewritten in place, 30 removed |
 | Person 4 — `p4-lab-rag` (mohamedaziz) | **No** (merged exactly as delivered), only a checker added in *our* files | 0 files of theirs changed |
-| Person 5 — `p5-prompts-safety` (asma) | **Not merged yet**, untouched | — |
+| Person 5 — `p5-prompts-safety` (asma) | **Merged; her files kept as delivered**, 3 conflicts resolved for main, her 2 prototype workflows moved to `workflows/drafts/p5/` | 0 of her prompt/eval files changed |
 | `p6-evaluation` (lotussiem) | **Not merged yet**, untouched | — |
 
 ---
@@ -99,10 +99,31 @@ is handled by keeping their version when P5 is merged.
 
 ---
 
-## 4. Not merged yet (untouched)
+## 4. Person 5 — prompts and safety (`p5-prompts-safety`, merged 2026-10-18)
 
-- **`p5-prompts-safety` (asma):** `WRITER.md`, `SAFETY_JUDGE.md` (v1 prompts), `redteam.csv` (19 cases),
-  and a `critical_values.csv` that conflicts with P4's. To be merged when we reach Safety/Writer.
+**Kept exactly as delivered:** `prompts/WRITER.md` (v1–v6), `prompts/SAFETY_JUDGE.md` (v1–v7),
+`prompts/SAFETY_DESIGN.md`, `prompts/LAB.md` (v1 draft), `test_set/redteam.csv` (20 cases, 5 unseen),
+`eval/safety/*`. Merge commit `8fb570c`, authorship in the message.
+
+| # | File | What was the problem | What we did |
+| - | ---- | -------------------- | ----------- |
+| 1 | `prompts/PHARMACIST.md`, `READER.md`, `ROUTER.md` | add/add conflict: her files were v1 placeholders ("Result: Pending") for pieces already built and measured on `main` | kept `main`'s cards (hers stay in the branch history) |
+| 2 | `data/critical_values.csv` | the format conflict noted by P4 | her branch had already taken P4's version in its own merge with `p4-lab-rag`: nothing to do, P4's file is unchanged |
+| 3 | `workflows/stubs/SW_Safety.json`, `SW_Writer.json` | she built her prototypes **inside the stub files**. They start from a manual trigger with hard-coded test text, so MAIN could not call them, and the test chain would lose its stubs | `main`'s generated stubs kept; her two workflows and `SW_Safety_checks.js` moved **byte-identical** to `workflows/drafts/p5/`. They are the source of the real `SW_Safety` / `SW_Writer` (next section) |
+
+**What we found when reviewing (her work is the starting point, these are the gaps):**
+- The full Writer prompt text is only in her draft workflow; `WRITER.md` lists the changes between versions.
+- The PASS/FAIL tables in `eval/safety/` have no saved inputs or outputs, so they cannot be re-run. We re-measure with
+  saved runs (`eval/safety/runs/`).
+- Her design decision is good and is kept: **R4 and R7 in code, the judge for R2, R3, R5, R8.** Following the design
+  rule we also move **R1** (urgent line first) and **R6** (dose exactly as prescribed) into code, and add the
+  regex starters for R2/R3 from `docs/05` as a code layer before the judge.
+- Her draft R4 check passes any text containing the word "doctor" (so "no need to see a doctor" passes); the
+  judge received the code's result and had to copy it back, and it never received the facts, so R5 could not work
+  (her own v6 note says so). The pre-check (critical values → urgent lines) was not built.
+
+## 5. Not merged yet (untouched)
+
 - **`p6-evaluation` (lotussiem):** a test set (10 prescriptions + 10 lab reports as text, ground truth, 5 smoke
   documents, 40 queries), a draft `SW_Lab` and `ING_Lab_guides`. It was cut from an older `main`, so a plain merge
   would overwrite `README.md` and `docker-compose.yml` with old versions; its `split.csv`/`queries.csv` use another
@@ -112,7 +133,7 @@ is handled by keeping their version when P5 is merged.
 
 ---
 
-## 5. New things that are ours (for completeness)
+## 6. New things that are ours (for completeness)
 
 `SW_Router` (+ 25 tests, prompt card), `scripts/dev/n8n_local_setup.py`, `scripts/dev/qdrant_snapshot.py`,
 `SETUP.md`, `docs/08–11`, key rotation in the loader, port variables in `docker-compose.yml`,
