@@ -1,5 +1,7 @@
 # Person 6 — Test Data, Evaluation and Report
 
+> **Background file.** This is the original week-by-week plan (written before the build). The build is finished; what to do now is in [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md). The "Questions the jury may ask you" section below is still the best Q&A preparation.
+
 **Owner: unassigned** (nobody has taken this role yet)
 
 > **Your mission:** prove that the system works, with numbers. You create the test documents and the test questions, you run the measurements, you build the "one big prompt" comparison, and you assemble the 8-page report and the demo.

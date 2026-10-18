@@ -1,5 +1,7 @@
 # Person 1 — Integration Lead
 
+> **Background file.** This is the original week-by-week plan (written before the build). The build is finished; what to do now is in [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md). The "Questions the jury may ask you" section below is still the best Q&A preparation.
+
 **Owner: medo**
 
 > **Your mission:** build the "road" everyone drives on. You set up the servers, the Telegram bot and the main n8n workflow, you own the Router, and in week 4 you connect everybody's pieces into one working system.

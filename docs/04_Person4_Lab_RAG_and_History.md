@@ -1,5 +1,6 @@
 # Person 4 — Lab Knowledge Base, Lab Agent and History
 
+> **Background file.** This is the original week-by-week plan (written before the build). The build is finished; what to do now is in [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md). The "Questions the jury may ask you" section below is still the best Q&A preparation.
 
 > **Your mission:** make lab reports understandable and trackable. You build the lab-test knowledge base, the Lab agent (low / normal / high / critical + plain explanation) and the patient history that shows how results change over time.
 

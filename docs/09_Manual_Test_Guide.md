@@ -3,8 +3,9 @@
 Owner: medo (Person 1). Everything here is something **you** can run and see with your own eyes. Each step says
 what to do and **what you should see**. If you see something else, go to section 6.
 
-> On this machine n8n runs on **http://localhost:5679** and Qdrant on **http://localhost:6334**
-> (your other project "adl" already uses 5678 and 6333). The ports are set in `.env` (`N8N_PORT`, `QDRANT_PORT`).
+> The addresses below use medo's ports: n8n **http://localhost:5679**, Qdrant **http://localhost:6334**. Yours are the
+> `N8N_PORT` / `QDRANT_PORT` in your `.env` (defaults 5678 and 6333). Install and first start: [SETUP.md](../SETUP.md) §1–6.
+> Which test belongs to whom: [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md).
 
 ---
 
@@ -41,9 +42,11 @@ accuracy all work **without any AI** — they are plain code, so they give the s
 1. Open **http://localhost:5679**.
 2. n8n asks you to create the owner account: any email and password (stays on your computer). Skip any
    "survey" or "license" questions.
-3. Click **Workflows**. You should see exactly **5**:
-   `SW_Router`, `SW_Pharmacist`, `TEST - Router (5 cases)`, `TEST - Pharmacist RX-001`, `TEST - Pharmacist RX-002`.
-4. Click **Credentials** (left menu): `Gemini - key 1`, `Gemini - key 2`, `Gemini - key 3`, `Qdrant - local`.
+3. Click **Workflows**. You should see about **32**: the pieces (`SW_Reader`, `SW_Router`, `SW_Pharmacist`, `SW_Lab`, `SW_History`,
+   `SW_Safety`, `SW_Writer`, `SW_Voice`, `SW_Pipeline`), the bot (`MAIN - MediExplain`, `MAIN - Poller`, `ERR - Error handler`),
+   `ING - Lab guides`, and the `TEST - …` / `EVAL - …` workflows used below.
+4. Click **Credentials** (left menu): `Gemini - key 1` … (one per key in your `.env`), `Gemini TTS - key 1`, `Qdrant - local`,
+   `Postgres - mediexplain`, `Telegram - MediExplain`.
 
 ---
 
@@ -243,8 +246,9 @@ The full story with the real failures is in `prompts/PHARMACIST.md`.
 | A red node, "The service is receiving too many requests" | Google free tier: per-minute / per-day limit | Wait 1 minute and run again. The Pharmacist chat uses **key 2**, its search embeddings **key 3**; you can switch the credential on those nodes to another key |
 | `found_in_db: false` **and** `error: "agent_failed"` for a drug that should exist | the search failed (usually the limit above) — **not** "unknown drug" | same as above |
 | Nothing opens at localhost:5679 | stack not running | `docker compose up -d` |
-| `Access to the file is not allowed` | P2's Reader test files | n8n needs `N8N_RESTRICT_FILE_ACCESS_TO` (already in docker-compose) |
-| The Reader / Voice are not in the list | their credential is P2's own Google account | I import them when we build `MAIN` |
+| `Access to the file is not allowed` | a test reads a file outside `/home/node/test_set` | n8n needs `N8N_RESTRICT_FILE_ACCESS_TO` (already in docker-compose) |
+| A workflow you expect is missing | the setup was not run, or it failed half way | `python scripts/dev/n8n_local_setup.py` (or `--only <name>`) |
+| Everything else | — | [SETUP.md](../SETUP.md) §11 (troubleshooting table) |
 
 ## 9. What to send me
 
