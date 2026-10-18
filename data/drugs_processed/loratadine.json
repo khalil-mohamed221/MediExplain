@@ -1,0 +1,23 @@
+{
+ "drug_generic": "loratadine",
+ "brand_names": [
+  "Loratadine"
+ ],
+ "product_type": "HUMAN PRESCRIPTION DRUG",
+ "route": [
+  "ORAL"
+ ],
+ "set_id": "0d74af21-3ef7-418b-a2ef-78737b0af288",
+ "effective_time": "20250613",
+ "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0d74af21-3ef7-418b-a2ef-78737b0af288",
+ "openfda_query": "https://api.fda.gov/drug/label.json?search=openfda.generic_name.exact:\"LORATADINE\"+AND+openfda.product_type:\"HUMAN+PRESCRIPTION+DRUG\"+AND+openfda.route:\"ORAL\"&sort=effective_time:desc&limit=10",
+ "sections": {
+  "indications_and_usage": "Antihistamine (S) temporarily relieves these symptoms due to hay fever or other upper respiratory allergies:  runny nose  sneezing  itchy, water eyes  itching of the nose or throat",
+  "dosage_and_administration": "adults and children 6 years and over 1 tablet daily; not more than 1 tablet in 24 hours children under 6 years of age ask a doctor consumers with liver or kidney disease ask a doctor",
+  "contraindications": "if you have ever had an allergic reaction to this product or any of its ingredients",
+  "warnings_and_cautions": "DO NOT USE if you have ever had an allergic reaction to this product or any of its ingredients liver or kidney disease. Your doctor should determine if you need a different dose. STOP USE AND ASK DOCTOR IF an allergic reaction to this product occurs. Seek medical help right away. do not take more than directed. Taking more than directed may cause drowsiness. PREGNANCY/BREASTFEEDING ask a health professional before use",
+  "adverse_reactions": "",
+  "drug_interactions": "",
+  "information_for_patients": ""
+ }
+}

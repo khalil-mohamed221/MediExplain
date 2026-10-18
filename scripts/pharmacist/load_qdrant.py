@@ -1,81 +1,111 @@
+"""Embed the chunks with Gemini and load Qdrant collections drugs_fixed and drugs_sections (Person 3, step 4).
+
+Same embedding model as the queries in n8n: Gemini gemini-embedding-001, no task type, default size
+(the n8n "Embeddings Google Gemini" node sends exactly that). Never mix models: if you change it,
+delete both collections and load again.
+
+Resumable: points already in Qdrant are skipped, so a free-tier quota error loses nothing - run it again.
+Payload = {"content": text, "metadata": {...}}: the layout n8n's Qdrant Vector Store node reads.
+
+Usage:  python scripts/pharmacist/load_qdrant.py [drugs_fixed|drugs_sections ...]
+Env:    GEMINI_API_KEY (or in .env), QDRANT_URL (default http://localhost:6333)
+"""
 import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
-from qdrant_client import QdrantClient
-from qdrant_client.models import PointStruct
+ROOT = Path(__file__).resolve().parents[2]
+CHUNKS = ROOT / "data" / "chunks"
+MODEL = "gemini-embedding-001"
+BATCH = 100
 
-client = QdrantClient("localhost", port=6333)
 
-SECTION_DIR = Path("data/chunks_sections")
-FIXED_DIR = Path("data/chunks_fixed")
+def env(name, default=None):
+    if os.environ.get(name):
+        return os.environ[name]
+    dotenv = ROOT / ".env"
+    if dotenv.exists():
+        for line in dotenv.read_text(encoding="utf-8").splitlines():
+            if line.startswith(name + "="):
+                return line.split("=", 1)[1].strip()
+    return default
 
-point_id = 1
 
-# -------------------------
-# Load section chunks
-# -------------------------
+QDRANT = env("QDRANT_URL", "http://localhost:6333").rstrip("/")
 
-for file_path in SECTION_DIR.glob("*.json"):
 
-    with open(file_path, encoding="utf-8") as f:
-        chunks = json.load(f)
+def call(method, url, body=None, headers=None, tries=6):
+    data = json.dumps(body).encode() if body is not None else None
+    for attempt in range(tries):
+        req = urllib.request.Request(url, data=data, method=method,
+                                     headers={"Content-Type": "application/json", **(headers or {})})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and method == "GET":
+                return None
+            if e.code in (429, 500, 503) and attempt < tries - 1:
+                wait = 20 * (attempt + 1)
+                print(f"   HTTP {e.code}, waiting {wait}s")
+                time.sleep(wait)
+                continue
+            raise RuntimeError(f"{method} {url.split('?')[0]} -> {e.code}: {e.read()[:300]!r}") from None
 
-    points = []
 
-    for chunk in chunks:
+def embed(texts, key):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:batchEmbedContents"
+    body = {"requests": [{"model": f"models/{MODEL}", "content": {"parts": [{"text": t}]}} for t in texts]}
+    return [e["values"] for e in call("POST", url, body, {"x-goog-api-key": key})["embeddings"]]
 
-        vector = [0.1] * 384
 
-        points.append(
-            PointStruct(
-                id=point_id,
-                vector=vector,
-                payload=chunk
-            )
-        )
+def existing_ids(name):
+    ids, offset = set(), None
+    while True:
+        body = {"limit": 1000, "with_payload": False, "with_vector": False, **({"offset": offset} if offset else {})}
+        res = call("POST", f"{QDRANT}/collections/{name}/points/scroll", body)["result"]
+        ids |= {p["id"] for p in res["points"]}
+        offset = res.get("next_page_offset")
+        if not offset:
+            return ids
 
-        point_id += 1
 
-    client.upsert(
-        collection_name="drugs_sections",
-        points=points
-    )
+def ensure_collection(name, size):
+    if call("GET", f"{QDRANT}/collections/{name}") is None:
+        call("PUT", f"{QDRANT}/collections/{name}", {"vectors": {"size": size, "distance": "Cosine"}})
+        for field in ("metadata.drug_generic", "metadata.section", "metadata.sections"):
+            call("PUT", f"{QDRANT}/collections/{name}/index", {"field_name": field, "field_schema": "keyword"})
+        print(f"created {name} (size {size})")
 
-    print(f"Loaded SECTIONS: {file_path.name}")
 
-# -------------------------
-# Load fixed chunks
-# -------------------------
+def load(name, key):
+    rows = [json.loads(l) for l in (CHUNKS / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()]
+    have = existing_ids(name) if call("GET", f"{QDRANT}/collections/{name}") else set()
+    todo = [r for r in rows if r["id"] not in have]
+    print(f"{name}: {len(rows)} chunks, {len(have)} already loaded, {len(todo)} to embed")
+    for i in range(0, len(todo), BATCH):
+        part = todo[i:i + BATCH]
+        vectors = embed([r["text"] for r in part], key)
+        ensure_collection(name, len(vectors[0]))
+        points = [{"id": r["id"], "vector": v, "payload": {"content": r["text"], "metadata": r["metadata"]}}
+                  for r, v in zip(part, vectors)]
+        call("PUT", f"{QDRANT}/collections/{name}/points?wait=true", {"points": points})
+        print(f"   {min(i + BATCH, len(todo))}/{len(todo)}")
+    count = call("POST", f"{QDRANT}/collections/{name}/points/count", {"exact": True})["result"]["count"]
+    print(f"{name}: {count} points in Qdrant")
 
-for file_path in FIXED_DIR.glob("*.json"):
 
-    with open(file_path, encoding="utf-8") as f:
-        chunks = json.load(f)
+def main():
+    key = env("GEMINI_API_KEY")
+    if not key:
+        sys.exit("GEMINI_API_KEY is not set (environment or .env)")
+    for name in sys.argv[1:] or ["drugs_sections", "drugs_fixed"]:
+        load(name, key)
 
-    points = []
 
-    for chunk in chunks:
-
-        vector = [0.1] * 384
-
-        points.append(
-            PointStruct(
-                id=point_id,
-                vector=vector,
-                payload={
-                    "drug": file_path.stem,
-                    "text": chunk
-                }
-            )
-        )
-
-        point_id += 1
-
-    client.upsert(
-        collection_name="drugs_fixed",
-        points=points
-    )
-
-    print(f"Loaded FIXED: {file_path.name}")
-
-print("Done!")
+if __name__ == "__main__":
+    main()
