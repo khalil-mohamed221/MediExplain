@@ -1,4 +1,4 @@
--- Owner: asma (Person 4), run together with medo (Person 1) - see OWNERS.md
+-- Owner: asma (Person 4), run together with medo (Person 1) - see README.md
 -- Runs once on first start of the Postgres container (empty volume).
 -- Creates the application database and the 4 tables from the master plan / Person 4's file.
 CREATE DATABASE mediexplain;

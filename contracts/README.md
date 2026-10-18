@@ -1,6 +1,6 @@
 # Contracts (frozen after week 1)
 
-Owner: medo (Person 1) keeps this file; each example folder belongs to the piece's owner (see [OWNERS.md](../OWNERS.md)).
+Owner: medo (Person 1) keeps this file; each example folder belongs to the piece's owner (see [README.md](../README.md)).
 
 The JSON shapes that pass between sub-workflows. **Changing one needs the whole team.**
 Field names, types and allowed values are defined by the examples in `examples/<piece>/`,
@@ -26,8 +26,8 @@ which are also the single source of truth for the stubs (`python scripts/make_st
 4. **`SW_Voice` returns binary only**, in the property named `audio`.
 5. **`SW_Router` input = contract A + optional `second_read`** (a second, independent `SW_Reader`
    output of the same file). Any value the two reads disagree on gives `confirm`. Contract R is
-   unchanged. Why: `eval/extraction/v2_observations.md` (blurred photo misread critical potassium
-   with confidence 0.75). See `prompts/ROUTER.md`.
+   unchanged. Why: `eval/README.md [extraction v2]` (blurred photo misread critical potassium
+   with confidence 0.75). See `prompts/LIBRARY.md [ROUTER]`.
 6. **n8n 2.x only calls published sub-workflows.** Every `SW_*` workflow must be published
    (active) before MAIN can call it. CLI: `n8n publish:workflow --id=<id>`, then restart n8n.
    **After re-importing an updated workflow, publish it again in the UI.** In n8n 2.43.7 the CLI

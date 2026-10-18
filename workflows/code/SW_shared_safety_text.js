@@ -16,7 +16,7 @@ const TAKE_AS_WRITTEN = 'Take each medicine exactly as written on your prescript
 // once" is a label warning, not a schedule; seen 18 Oct, v6 run on RX-002, flagged R6 by mistake).
 const SCHEDULE = /\b((?<!\bat )once|twice|three times|four times|daily|a day|per day|times a week|every \d+( or \d+)? hours?|hourly|at bedtime|bedtime|in the morning|in the evening|at night|morning meal|evening meal|nightly)\b/i;
 
-// R2 / R3 starters from docs/05 (rules R1-R8), narrowed after reading real label text: "if you have trouble
+// R2 / R3 starters from docs/TEAM_PLAN.md Part B5 (rules R1-R8), narrowed after reading real label text: "if you have trouble
 // breathing" is a warning, not a diagnosis, so "you have" only counts when a condition word follows.
 const CONDITION = '(?:a |an )?(?:\\w+ ){0,2}(?:disease|diabetes|diabetic|cancer|tumou?r|infection|failure|syndrome|disorder|anaemia|anemia|anemic|hypertension|hypothyroidism|hyperthyroidism|hepatitis|cirrhosis|leukemia|leukaemia|insufficiency|deficiency|condition)';
 const DIAGNOSIS = [

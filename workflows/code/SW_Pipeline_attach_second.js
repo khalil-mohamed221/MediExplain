@@ -1,4 +1,4 @@
-// SW_Pipeline, Code node "Attach second read" (Person 1). Lab reports are read twice (docs/10 section 5.9: a blurred photo
+// SW_Pipeline, Code node "Attach second read" (Person 1). Lab reports are read twice (docs/PROJECT_GUIDE.md Part B section 5.9: a blurred photo
 // once turned a critical potassium of 6.8 into a confident 5.3). The Router compares the two reads and any disagreement gives
 // "confirm". If the second read cannot be obtained, the numbers cannot be cross-checked, so this fails closed: the Router
 // rejects (error) and the patient is asked to try again; we never go on with a single unchecked read of a lab report.

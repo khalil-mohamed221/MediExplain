@@ -5,7 +5,7 @@ Their branch holds 20 synthetic documents as Markdown (10 prescriptions, 10 lab 
 It cannot be merged as it is (older base, other file names, ground truth that is not contract A), so this script reads the files
 straight from the branch with `git show` and:
 
-  1. keeps their Markdown, BOM removed, in test_set/documents/p6_source/  (their words, byte for byte apart from the BOM)
+  1. keeps their Markdown, BOM removed, all 20 in test_set/documents/p6_source.md  (their words; headings pushed two levels down)
   2. renders each one as a PNG image with the same plain look as P2's documents -> test_set/documents/<ID>.png
      (the Reader needs a picture, and Playwright, which P2 used, is not needed)
   3. converts the ground truth to the shape of data/README.md section 4 (contract A + expected_route + expected_status)
@@ -206,7 +206,8 @@ def render(md, out_path, ref):
 
 def main():
     keys = test_keys()
-    (TS / "documents" / "p6_source").mkdir(parents=True, exist_ok=True)
+    sources = ["# lotussiem's 20 source documents (verbatim)\n\nWritten by lotussiem on branch `p6-evaluation` as Markdown (byte-order mark removed, nothing else changed). "
+               "`scripts/p6/import_testset.py` renders each one as `RX-003…012.png` / `LAB-002…011.png`. Ids: `rx_N → RX-(N+2)`, `lab_N → LAB-(N+1)`.\n"]
     split_csv = TS / "split.csv"
     existing = list(csv.DictReader(open(split_csv, encoding="utf-8-sig", newline="")))
     rows = [r for r in existing if not re.fullmatch(r"(RX-(00[3-9]|01[0-2])|LAB-(00[2-9]|01[01]))", r["doc_id"])]
@@ -218,13 +219,15 @@ def main():
             md = show(f"test_set/documents/{old}.md")
             gt = json.loads(show(f"test_set/ground_truth/{old}.json"))
             ident, out, unknown = convert(old, gt, keys)
-            (TS / "documents" / "p6_source" / f"{old}.md").write_text(md, encoding="utf-8", newline="\n")
+            body = "\n".join(("##" + ln if re.match(r"#{1,4} ", ln) else ln) for ln in md.strip("\n").split("\n"))
+            sources.append(f"## {old}  →  {ident}\n\n{body}")
             render(md, TS / "documents" / f"{ident}.png", ident)
             (TS / "ground_truth" / f"{ident}.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
             rows.append({"doc_id": ident, "type": "prescription" if kind == "rx" else "lab_report", "split": branch_split[old]})
             if unknown:
                 gaps[ident] = unknown
             print(f"{old} -> {ident}  ({branch_split[old]})")
+    (TS / "documents" / "p6_source.md").write_text("\n\n".join(sources).rstrip("\n") + "\n", encoding="utf-8", newline="\n")
     with open(split_csv, "w", encoding="utf-8", newline="\n") as f:
         w = csv.DictWriter(f, fieldnames=["doc_id", "type", "split"], lineterminator="\n")
         w.writeheader()
