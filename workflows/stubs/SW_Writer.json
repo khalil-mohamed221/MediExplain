@@ -2,46 +2,124 @@
   "name": "SW_Writer",
   "nodes": [
     {
-      "parameters": {
-        "inputSource": "passthrough"
-      },
-      "id": "SW_Writer-trigger",
-      "name": "When Executed by Another Workflow",
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1.1,
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
       "position": [
-        0,
-        0
-      ]
+        -448,
+        -128
+      ],
+      "id": "c395bc25-e9d9-4802-ab60-a5bd7d90e68b",
+      "name": "When clicking ‘Execute workflow’"
     },
     {
       "parameters": {
-        "jsCode": "// STUB SW_Writer -> contract W. Owner: asma (Person 5).\nreturn [{ json: {\n  \"text\": \"<b>This result may need urgent attention.</b> Potassium 6.8 mmol/L is above the critical limit. Please contact your doctor today.\\n\\nCompared with 12 Aug: 4.6 → 6.8 mmol/L (higher).\\n\\nThis explanation is for information only and does not replace your doctor or pharmacist.\",\n  \"voice_script\": \"This result may need urgent attention. Your potassium is high. Please contact your doctor today. This explanation is for information only and does not replace your doctor or pharmacist.\"\n} }];"
+        "promptType": "define",
+        "text": "=You are a pharmacist explaining a prescription or lab report to a patient.\n\nAudience:\nA patient with no medical background.\n\nWrite in clear English suitable for a 12-year-old.\n\nRules:\n\n- Use only the supplied facts.\n- Never diagnose.\n- Never recommend changing, stopping, starting, increasing, or decreasing a medication.\n- Never add information that is not present in the input.\n- Keep urgent alerts first.\n- Maximum length: approximately 180 words.\n- Use short sentences.\n- If information is missing, do not guess.\n\nFor every abnormal or critical result:\n\n- Explicitly tell the patient to contact their doctor or pharmacist.\n\nWhen describing a medication:\n\n- Repeat only the prescribed dose exactly as given in the input.\n- Do not generate additional dosing instructions.\n- Do not include dosage recommendations from FDA labels or warning text.\n- Summarize warnings in at most 1–2 short sentences.\n- Use only warnings that are supported by the provided facts.\n\nIf found_in_db is false:\n\n- Explicitly state:\n  \"This drug is not in our database.\"\n- Do not provide purpose, side effects, warnings, or usage information.\n- Refer the patient to a pharmacist or doctor.\n\nIf interactions are provided:\n\n- Mention them clearly.\n- Do not invent extra interactions.\n\nRequired disclaimer (use this exact text):\n\n\"This explanation is for information only and does not replace your doctor or pharmacist.\"\n\nProduce:\n\n1. text\n- HTML format for Telegram\n- concise and readable\n\n2. voice_script\n- no HTML\n- no bullet points\n- no tables\n- suitable for speech\n\nInput:\n\n{{$json.input}}\n\nReturn JSON only:\n\n{\n  \"text\": \"...\",\n  \"voice_script\": \"...\"\n}",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
       },
-      "id": "SW_Writer-stub",
-      "name": "Stub output",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
       "position": [
-        260,
-        0
-      ]
+        80,
+        -128
+      ],
+      "id": "eed6d0ba-b7fa-408f-9371-1bfbbb1b9162",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "994bbb02-9bc8-4552-abba-618d46964174",
+              "name": "input",
+              "value": "{\n  \"route\": \"prescription\",\n  \"urgent\": false,\n  \"facts\": {\n    \"drugs\": [\n      {\n        \"name_on_doc\": \"Gliclazide\",\n        \"generic\": \"gliclazide\",\n        \"found_in_db\": false\n      }\n    ],\n    \"interactions\": []\n  }\n}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -208,
+        -128
+      ],
+      "id": "aaf1bcc0-1edc-4a1e-86f6-00eabd91953a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        112
+      ],
+      "id": "ed9c153b-5089-4202-a5c9-1380061ffd67",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5ukhZzESU9Vssr0l",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
     }
   ],
+  "pinData": {},
   "connections": {
-    "When Executed by Another Workflow": {
+    "When clicking ‘Execute workflow’": {
       "main": [
         [
           {
-            "node": "Stub output",
+            "node": "Edit Fields",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     }
   },
+  "active": false,
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "daa2b50c-b8b7-4cfb-9ea4-285405cfbd3f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cbdafb5630197c0fba00c949b83b66d61e76bcf40daf6576ac2fbab5727d327"
+  },
+  "nodeGroups": [],
+  "id": "WY7ZzT1U0jYskMp7",
+  "tags": []
 }
