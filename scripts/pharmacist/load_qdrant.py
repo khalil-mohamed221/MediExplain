@@ -12,6 +12,7 @@ Env:    GEMINI_API_KEY (or in .env), QDRANT_URL (default http://localhost:6333)
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -21,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CHUNKS = ROOT / "data" / "chunks"
 MODEL = "gemini-embedding-001"
-BATCH = 100
+BATCH = 50          # ~17k tokens per request: stays under the free tier's tokens-per-minute limit
 
 
 def env(name, default=None):
@@ -38,7 +39,7 @@ def env(name, default=None):
 QDRANT = env("QDRANT_URL", "http://localhost:6333").rstrip("/")
 
 
-def call(method, url, body=None, headers=None, tries=6):
+def call(method, url, body=None, headers=None, tries=10):
     data = json.dumps(body).encode() if body is not None else None
     for attempt in range(tries):
         req = urllib.request.Request(url, data=data, method=method,
@@ -49,12 +50,15 @@ def call(method, url, body=None, headers=None, tries=6):
         except urllib.error.HTTPError as e:
             if e.code == 404 and method == "GET":
                 return None
+            text = e.read().decode(errors="replace")
             if e.code in (429, 500, 503) and attempt < tries - 1:
-                wait = 20 * (attempt + 1)
-                print(f"   HTTP {e.code}, waiting {wait}s")
+                # Free tier = per-minute limits: wait what Google asks (retryDelay), at least 30 s.
+                m = re.search(r'"retryDelay":\s*"(\d+)', text)
+                wait = max(30, int(m.group(1)) + 5 if m else 60)
+                print(f"   HTTP {e.code}, waiting {wait}s", flush=True)
                 time.sleep(wait)
                 continue
-            raise RuntimeError(f"{method} {url.split('?')[0]} -> {e.code}: {e.read()[:300]!r}") from None
+            raise RuntimeError(f"{method} {url.split('?')[0]} -> {e.code}: {text[:300]}") from None
 
 
 def embed(texts, key):
@@ -94,7 +98,7 @@ def load(name, key):
         points = [{"id": r["id"], "vector": v, "payload": {"content": r["text"], "metadata": r["metadata"]}}
                   for r, v in zip(part, vectors)]
         call("PUT", f"{QDRANT}/collections/{name}/points?wait=true", {"points": points})
-        print(f"   {min(i + BATCH, len(todo))}/{len(todo)}")
+        print(f"   {min(i + BATCH, len(todo))}/{len(todo)}", flush=True)
     count = call("POST", f"{QDRANT}/collections/{name}/points/count", {"exact": True})["result"]["count"]
     print(f"{name}: {count} points in Qdrant")
 
