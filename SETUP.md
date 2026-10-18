@@ -251,5 +251,6 @@ its own — set `executionTimeout`; free-tier model limits are very different pe
 
 ## 13. Not built yet
 
-`EVAL — Retrieval` (P6). The live Telegram round trip is built but not yet tested by a person. The seven stubs in
-`workflows/stubs/` are no longer used by `MAIN`; they remain for a fast demo without any model.
+Nothing is missing from the build. Still to do: the retrieval and Reader measurements (they need the daily Gemini quota), the live
+Telegram round trip by a person, the report and the slides — who does what: [docs/12_What_Each_Person_Does_Now.md](docs/12_What_Each_Person_Does_Now.md).
+The seven stubs in `workflows/stubs/` are no longer used by `MAIN`; they remain for a fast demo without any model.

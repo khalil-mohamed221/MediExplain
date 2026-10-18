@@ -1,5 +1,7 @@
 # Person 5 — Prompt Library, Safety and Writer
 
+> **Background file.** This is the original week-by-week plan (written before the build). The build is finished; what to do now is in [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md). The "Questions the jury may ask you" section below is still the best Q&A preparation.
+
 **Owner: asma** 
 
 

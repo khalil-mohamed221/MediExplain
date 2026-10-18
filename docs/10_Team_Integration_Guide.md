@@ -1,8 +1,8 @@
 # Team integration guide — read this before you add your piece
 
 Owner: medo (Person 1). Status as of **2026-10-18**. Install and run: [../SETUP.md](../SETUP.md). The plan behind it:
-[07_MASTER_PLAN_All_Members.md](07_MASTER_PLAN_All_Members.md) (it wins any conflict). Your own task file is
-`docs/01…06`.
+[07_MASTER_PLAN_All_Members.md](07_MASTER_PLAN_All_Members.md) (it wins any conflict). What you do now:
+[12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md); your original task file is `docs/01…06`.
 
 ## 1. The project in one minute
 
@@ -57,7 +57,7 @@ Field-by-field shapes: `contracts/README.md` and `contracts/examples/<piece>/`. 
 | `MAIN — Poller` | P1 | (schedule) | hands each new Telegram message to MAIN | ✅ long polling every 20 s; **inactive until you switch it on** (SETUP.md §8b) |
 | `ERR — Error handler` | P1 | any crash | a line in `error_log` (no patient data); MAIN also apologises to the patient | ✅ |
 | `ING — Lab guides` | P4 | manual click | Qdrant `lab_guides` | ✅ `lab_guides` loaded (171 points, `python scripts/lab/load_lab_guides.py`); the n8n workflow (reworked from lotussiem's draft on `p6-evaluation`) reaches Google, its last steps are retested after the embedding quota resets |
-| `EVAL — Retrieval` | P6 | manual click | metrics file | ⬜ |
+| `EVAL — Retrieval` | P6 | manual click | the top 5 chunks of every query under 4 conditions (`python eval/retrieval/run_retrieval.py`, then `score_retrieval.py`) | ✅ built, tested offline; the run waits for the daily embedding quota |
 
 Qdrant today: `drugs_sections` 1,508 points (strategy B, complete), `drugs_fixed` 1,377 (strategy A, complete since 18 Oct, snapshot saved). Embeddings: `gemini-embedding-001`, 3,072 dimensions, cosine. Everyone who searches must use the **same**
 model for the query.
@@ -150,7 +150,8 @@ comma form; `python scripts/check_data.py` + the real names of your 10 test repo
 
 **Evaluation (P6).** Layouts you must follow: `data/README.md` §3–4 (`split.csv`: `doc_id,type,split`;
 `queries.csv`: `query,correct_drug_or_test,correct_section,type,split`; ground truth = contract A + `expected_route`
-+ `expected_status`). Document ids on `main`: `RX-001`, `RX-002`, `LAB-001` (images + 9 degraded copies, by P2).
++ `expected_status`). Document ids on `main`: `RX-001`, `RX-002`, `LAB-001` (images + 9 degraded copies, by P2) and `RX-003…012`,
+`LAB-002…011` (lotussiem's, imported); 23 documents, 40 queries.
 Retrieval evaluation needs the Qdrant collections above; use the same query embedding model.
 
 **Reader (P2).** Your outputs are consumed by the Router and by the lab rules: keep `confidence` per item and

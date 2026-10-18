@@ -5,7 +5,7 @@ Owner: medo (Person 1). Kept up to date after every merge or build step.
 where the evidence is; (2) the full process, step by step, with what was done and why; (3) short
 explanations so you can defend every part in the Q&A.
 
-Last update: 2026-10-18.
+Last update: 2026-10-19. What each person does now: [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md).
 
 ---
 
@@ -18,7 +18,7 @@ over complexity: say **why** you chose something and **what you learned from fai
 | # | Teacher's section | What we show | Evidence (files) | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Introduction and use case | Patients cannot read prescriptions/lab reports; a Telegram bot explains them safely in plain English + voice. Never diagnoses, never changes a dose. | `report/` section 1 (to write) | ⬜ to write |
-| 2 | Architecture and automation workflow | n8n: Telegram → Reader → Router → Pharmacist or Lab → Safety → Writer → Safety → Voice. One sub-workflow per piece; contracts between them. | `docs/07_MASTER_PLAN_All_Members.md` §4–5, `contracts/`, `workflows/` | 🟡 pieces exist, `MAIN` not built yet |
+| 2 | Architecture and automation workflow | n8n: Telegram → Reader → Router → Pharmacist or Lab → Safety → Writer → Safety → Voice. One sub-workflow per piece; contracts between them. | `docs/07_MASTER_PLAN_All_Members.md` §4–5, `contracts/`, `workflows/` | ✅ all pieces + `MAIN` built and run end to end (step 10) |
 | 3 | Prompt engineering | Prompt library with before/after per key prompt, techniques named, real failures. | `prompts/LIBRARY.md`, `prompts/READER.md` (v1→v2 measured), `prompts/ROUTER.md`, `PHARMACIST.md` (v1→v3), `WRITER.md` (v6→v7), `SAFETY_JUDGE.md` (v8) | 🟡 Reader, Router, Pharmacist, Writer, Judge ✅ measured; Lab to do |
 | 4 | RAG | openFDA drug labels + MedlinePlus lab pages; chunking A (fixed 1,500/200) vs B (by section); Gemini embeddings; Qdrant; retrieval evaluation with test queries. | `scripts/pharmacist/`, `data/chunks/`, `eval/retrieval/` (to do), `test_set/queries.csv` (to do) | 🟡 drug corpus rebuilt, embedding + eval pending |
 | 5 | Multi-agent architecture | Pharmacist agent and Lab agent choose their own tools; Reader, Router, Safety, Writer are fixed steps. Why: steps never change, only the knowledge lookup needs autonomy. | master plan §4, `workflows/SW_*.json` | 🟡 |
@@ -54,6 +54,7 @@ pipeline needs a piece only you own (P1, P4, P6), we stop merging and build it.
 | 9 | **Build `SW_Lab` + `SW_History` + `ING — Lab guides`** (branch `p4-lab-build`; P4's rules unchanged, lotussiem's draft reworked) | ✅ real n8n workflows, 44 code tests, `lab_guides` loaded (171), prompt v1 → v2 measured, History verified on the real database (consent, trend across units, `/delete`). The n8n ingestion workflow's last batches are retested after the embedding quota resets. Details below. |
 | 10 | **Build the bot: `SW_Pipeline`, `MAIN`, `MAIN — Poller`, `ERR — Error handler`** (branch `p1-main`) | ✅ whole chain runs for real from a file to text + voice: RX-001 96 s, RX-002 119 s, LAB-001 136 s (PNG) / 131 s (PDF); 13/13 command cases; 85 code tests; 72/72 end-to-end checks. Found and fixed a Reader prompt bug. Live Telegram test waits for you. Details below. |
 | 11 | **Import `p6-evaluation` selectively; P6 evaluation tooling** (branch `p6-import`) | 🟡 20 documents imported, converted and rendered as images; 40 checked retrieval queries; `EVAL — Retrieval` workflow + scorer + Reader-only test workflows built and tested offline; `drugs_fixed` complete. **Waiting for quotas to run them** (embeddings: ~2.5 h; `gemini-3.8-flash`: the daily reset). Details below. |
+| 12 | **Documentation cleanup** (19 Oct) | ✅ `README.md` and `OWNERS.md` rewritten to the real state; new `docs/12_What_Each_Person_Does_Now.md` (setup, tests and the tasks of each teammate, step by step); `docs/04_Person4_notes.md` removed (its design choices moved to `docs/11` §3); `docs/01`–`07` marked as background; stale lines fixed in `docs/09`, `docs/10`, `SETUP.md` §13. |
 
 ### Details and why
 
@@ -316,6 +317,12 @@ removes the problem.
 - **Agent vs workflow** — a workflow always runs the same steps; an agent decides which tool to call.
   Only the Pharmacist and Lab need that (search our database, or fall back to openFDA). Everything that
   must be reliable (routing, critical values, units) is code.
+- **Why Gemini, and not Groq or Grok?** (asked 19 Oct; not tested, so no measured numbers.) Gemini does all four jobs with one key:
+  vision, text, speech and embeddings, and the whole chain is measured on it. *Groq* (fast hosted open models, a free tier) could
+  replace the **text** steps (agents, Writer, judge) and maybe the Reader through a vision Llama model, but it offers no embeddings we
+  could confirm, so retrieval would stay on Gemini (or local Ollama) anyway, and every prompt would have to be re-measured. *Grok*
+  (xAI) has no reliable free API tier. Decision: keep Gemini; use local Ollama as the backup against quota limits; treat Groq as a
+  possible second provider for the Reader only if the daily quota stays the bottleneck, measured with `score_extraction.py`.
 - **Self-consistency** — ask the same question twice independently; if the answers differ, the answer is
   not reliable. We use it on the Reader's values.
 - **Why code for critical values / units / reject-confirm** — numbers and safety rules must give the same

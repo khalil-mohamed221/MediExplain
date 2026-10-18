@@ -1,5 +1,7 @@
 # MediExplain — Master Team Plan
 
+> **Background file.** This is the original week-by-week plan (written before the build). The build is finished; what to do now is in [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md). The rules (§3), the contracts (§5), the report plan (§12) and the demo plan (§13) below still apply.
+
 **Owner: medo** (Person 1). File-by-file ownership: see `OWNERS.md` at the repo root.
 
 > One file to rule them all: who does what, how the pieces fit, how we merge them, and what we show each week. Every member also has their own file (`01` to `06`) with details, tips and "do not" lists.

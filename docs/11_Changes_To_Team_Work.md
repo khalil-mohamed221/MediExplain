@@ -115,6 +115,19 @@ is handled by keeping their version when P5 is merged.
 | `prompts/LAB.md` | v1 (asma's) untouched; **v2 appended** with the failure, the fix and the measured result | iterative improvement (`eval/lab/README.md`) |
 | `workflows/code/SW_Lab_rules.js` | **used unchanged** as the "Lab rules" node (a test checks it byte for byte) | — |
 
+**P4's design choices (from their week-1 notes, kept here when `docs/04_Person4_notes.md` was removed — be ready to defend them):**
+
+- *Code decides the status, never the LLM.* LLMs make arithmetic and unit mistakes; a medical comparison must be exact and repeatable.
+- *The printed range always wins.* The default range is used only when the report prints none; the output then says `range_source: "default"`.
+- *Critical limits are compared in the canonical unit.* Glucose 2.5 mmol/L = 45 mg/dL, below the 50 mg/dL limit, so it is critical.
+- *Strict vs inclusive limits follow the source.* Chemistry uses "less than / greater than" (potassium 6.2 is high, 6.3 is critical); hematology uses "≤ / ≥" (Hb 6.0 is critical). `critical_values.csv` has no column for this, so the code keeps the list `INCLUSIVE_CRITICAL`.
+- *One chunk per question section, no extra splitting.* Sections are 200–3,200 characters (median 1,224), at most about 800 tokens. The page's questions ("What do the results mean?") match what patients ask.
+- *"What is …?" is merged into `used_for`* (the data dictionary allows four lab sections only; the definition is what the explanation needs most).
+- *Shared pages are stored once per test* (RBC indices for MCV/MCH/MCHC, cholesterol for total/LDL/HDL, PT/INR), so the filter `metadata.test_name = <test key>` always finds the page.
+- *Default ranges with no upper limit are left out* (`check_data.py` needs both bounds; "below 150" is stored as 0–150). HDL has no default row but is still checked when the report prints its range.
+- *Contract C is unchanged.* `SW_Lab_rules.js` adds internal fields (`value_std`, `unit_std`, `guide_url`, `notes`); `toContractC()` strips them, and a test checks the result equals `contracts/examples/lab/expected_output.json`.
+- *When the patient's sex is unknown, the widest adult range is used, with a note* (contract A has no sex field; an optional `sex` field would let the code use the right range for hemoglobin, creatinine, ferritin).
+
 ## 3b. lotussiem — Lab workflows from `p6-evaluation` (reworked, not merged)
 
 Their `SW_Lab` (16 nodes) and `ING_Lab_guides` (6 nodes) had the right idea: rules, Qdrant search, an explanation, then

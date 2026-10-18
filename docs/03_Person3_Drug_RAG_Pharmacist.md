@@ -1,5 +1,7 @@
 # Person 3 — Drug Knowledge Base (RAG) and Pharmacist Agent
 
+> **Background file.** This is the original week-by-week plan (written before the build). The build is finished; what to do now is in [12_What_Each_Person_Does_Now.md](12_What_Each_Person_Does_Now.md). The "Questions the jury may ask you" section below is still the best Q&A preparation.
+
 **Owner: ons**
 
 > **Your mission:** build the drug knowledge base from official FDA labels, compare two ways of cutting it into chunks, and build the Pharmacist agent that explains each drug using only that knowledge. RAG is 25% of the grade and you own most of it.
