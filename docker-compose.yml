@@ -1,9 +1,12 @@
-# Owner: medo (Person 1) - see OWNERS.md
-# MediExplain - shared stack: n8n + Postgres + Qdrant.   Start: docker compose up -d
+# MediExplain - Database + Vector Store
+# Your own n8n connects to these services.
+# Start: docker compose up -d
 services:
   postgres:
     image: postgres:17
     restart: unless-stopped
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_USER: ${PG_USER}
       POSTGRES_PASSWORD: ${PG_PASSWORD}
@@ -18,38 +21,15 @@ services:
       timeout: 5s
       retries: 10
 
-  n8n:
-    image: docker.n8n.io/n8nio/n8n   # TODO: pin a version tag once everything works (tested with 2.43.7)
-    restart: unless-stopped
-    ports: ["5678:5678"]
-    environment:
-      - DB_TYPE=postgresdb
-      - DB_POSTGRESDB_HOST=postgres
-      - DB_POSTGRESDB_DATABASE=n8n
-      - DB_POSTGRESDB_USER=${PG_USER}
-      - DB_POSTGRESDB_PASSWORD=${PG_PASSWORD}
-      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
-      - WEBHOOK_URL=${WEBHOOK_URL}
-      - GENERIC_TIMEZONE=Africa/Tunis
-      - TZ=Africa/Tunis
-      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
-      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/test_set
-    volumes:
-      - n8n_data:/home/node/.n8n
-      - ./workflows:/home/node/workflows   # import/export folder (see README)
-      - ./test_set:/home/node/test_set:ro  # P2: documents for testing SW_Reader
-    depends_on:
-      postgres:
-        condition: service_healthy
-
   qdrant:
     image: qdrant/qdrant
     restart: unless-stopped
-    ports: ["6333:6333"]
+    ports:
+      - "6333:6333"
+      - "6334:6334"
     volumes:
       - qdrant_data:/qdrant/storage
 
 volumes:
   pg_data: {}
-  n8n_data: {}
   qdrant_data: {}

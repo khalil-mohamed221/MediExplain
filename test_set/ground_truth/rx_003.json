@@ -1,0 +1,13 @@
+﻿{
+  "document_id": "rx_003",
+  "type": "prescription",
+  "date": "2026-10-12",
+  "patient": { "name": "Elena Martinez", "age": "45" },
+  "physician": { "name": "Dr. Michael Park", "license": "MD-11223", "clinic": "Springfield Family Clinic" },
+  "drugs": [
+    { "name": "Gliclazide", "dosage": "80mg", "frequency": "OD", "route": "oral", "instructions": "Take before breakfast" },
+    { "name": "Simvastatin", "dosage": "20mg", "frequency": "OD", "route": "oral", "instructions": "Take at bedtime" }
+  ],
+  "interactions": [],
+  "flags": ["OUT_OF_CORPUS: Gliclazide not in drug database"]
+}

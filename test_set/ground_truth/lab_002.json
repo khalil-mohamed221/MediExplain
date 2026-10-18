@@ -1,0 +1,13 @@
+﻿{
+  "document_id": "lab_002",
+  "type": "lab_report",
+  "date": "2026-10-16",
+  "patient": { "name": "Mary Johnson", "dob": "1978-07-14", "collection_date": "2026-10-16" },
+  "tests": [
+    { "name": "Potassium", "value": "6.8", "unit": "mmol/L", "reference_range": "3.5-5.0", "flag": "CRITICAL" },
+    { "name": "Sodium", "value": "138", "unit": "mmol/L", "reference_range": "136-145", "flag": "Normal" },
+    { "name": "Chloride", "value": "102", "unit": "mmol/L", "reference_range": "98-106", "flag": "Normal" }
+  ],
+  "critical_values": ["Potassium 6.8 mmol/L — CRITICAL HIGH"],
+  "flags": ["CRITICAL_VALUE: Hyperkalemia — physician notified"]
+}

@@ -1,0 +1,13 @@
+﻿{
+  "document_id": "rx_007",
+  "type": "prescription",
+  "date": "2026-10-16",
+  "patient": { "name": "Patricia Brown", "age": "58" },
+  "physician": { "name": "Dr. Jennifer Walsh", "license": "MD-33445", "clinic": "Springfield Internal Medicine" },
+  "drugs": [
+    { "name": "Losartan", "dosage": "50mg", "frequency": "OD", "route": "oral", "instructions": "Take at same time daily" },
+    { "name": "Amlodipine", "dosage": "5mg", "frequency": "OD", "route": "oral", "instructions": "May cause dizziness" }
+  ],
+  "interactions": [],
+  "flags": []
+}

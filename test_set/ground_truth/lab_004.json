@@ -1,0 +1,13 @@
+﻿{
+  "document_id": "lab_004",
+  "type": "lab_report",
+  "date": "2026-10-18",
+  "patient": { "name": "Linda Garcia", "dob": "1990-04-08", "collection_date": "2026-10-18" },
+  "tests": [
+    { "name": "TSH", "value": "0.2", "unit": "mIU/L", "reference_range": null, "flag": "LOW" },
+    { "name": "T4", "value": "12.5", "unit": "pmol/L", "reference_range": null, "flag": "Normal" },
+    { "name": "T3", "value": "4.8", "unit": "pmol/L", "reference_range": null, "flag": "Normal" }
+  ],
+  "critical_values": [],
+  "flags": ["MISSING_REFERENCE_RANGES: No reference ranges provided for thyroid panel"]
+}

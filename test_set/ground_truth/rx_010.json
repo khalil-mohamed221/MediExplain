@@ -1,0 +1,16 @@
+﻿{
+  "document_id": "rx_010",
+  "type": "prescription",
+  "date": "2026-10-19",
+  "patient": { "name": "Charles Johnson", "age": "72" },
+  "physician": { "name": "Dr. Lisa Chang", "license": "MD-77889", "clinic": "Springfield Orthopedics" },
+  "drugs": [
+    { "name": "Tramadol", "dosage": "50mg", "frequency": "QID", "route": "oral", "instructions": "Take with food. May cause drowsiness." },
+    { "name": "Cyclobenzaprine", "dosage": "10mg", "frequency": "TID", "route": "oral", "instructions": "Take at bedtime" },
+    { "name": "Acetaminophen", "dosage": "650mg", "frequency": "QID", "route": "oral", "instructions": "Do not exceed 4000mg/day" }
+  ],
+  "interactions": [
+    { "drugs": ["Tramadol", "Cyclobenzaprine"], "severity": "MODERATE", "description": "Both cause CNS depression — increased sedation risk" }
+  ],
+  "flags": ["CONTROLLED_SUBSTANCE: Tramadol", "2-page document"]
+}

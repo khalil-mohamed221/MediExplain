@@ -1,0 +1,48 @@
+test,from_unit,to_unit,multiply_by,add,note
+potassium,mEq/L,mmol/L,1,0,same number for monovalent ions
+sodium,mEq/L,mmol/L,1,0,same number for monovalent ions
+chloride,mEq/L,mmol/L,1,0,same number for monovalent ions
+bicarbonate,mEq/L,mmol/L,1,0,same number for monovalent ions
+glucose,mmol/L,mg/dL,18.0,0,
+total_cholesterol,mmol/L,mg/dL,38.67,0,
+hdl_cholesterol,mmol/L,mg/dL,38.67,0,
+ldl_cholesterol,mmol/L,mg/dL,38.67,0,
+triglycerides,mmol/L,mg/dL,88.57,0,
+creatinine,umol/L,mg/dL,0.011312,0,divide by 88.4
+calcium,mmol/L,mg/dL,4.008,0,
+magnesium,mmol/L,mg/dL,2.431,0,
+magnesium,mEq/L,mg/dL,1.2155,0,
+phosphate,mmol/L,mg/dL,3.097,0,
+bilirubin_total,umol/L,mg/dL,0.05848,0,divide by 17.1
+bilirubin_direct,umol/L,mg/dL,0.05848,0,divide by 17.1
+albumin,g/L,g/dL,0.1,0,
+hemoglobin,g/L,g/dL,0.1,0,
+mchc,g/L,g/dL,0.1,0,
+hematocrit,L/L,%,100,0,
+uric_acid,umol/L,mg/dL,0.016812,0,divide by 59.48
+uric_acid,mg/L,mg/dL,0.1,0,
+bun,mmol/L,mg/dL,2.801,0,urea nitrogen in mmol/L
+iron,umol/L,ug/dL,5.585,0,
+ferritin,ug/L,ng/mL,1,0,
+vitamin_d,nmol/L,ng/mL,0.4006,0,divide by 2.496
+vitamin_b12,pmol/L,pg/mL,1.355,0,
+folate,nmol/L,ng/mL,0.4413,0,divide by 2.266
+free_t4,pmol/L,ng/dL,0.0777,0,divide by 12.87
+free_t3,pmol/L,pg/mL,0.651,0,divide by 1.536
+crp,mg/dL,mg/L,10,0,
+tsh,uIU/mL,mIU/L,1,0,
+tsh,uU/mL,mIU/L,1,0,
+wbc,10^9/L,10^3/uL,1,0,
+wbc,cells/uL,10^3/uL,0.001,0,
+platelets,10^9/L,10^3/uL,1,0,
+platelets,cells/uL,10^3/uL,0.001,0,
+rbc,10^12/L,10^6/uL,1,0,
+hba1c,mmol/mol,%,0.09148,2.152,IFCC to NGSP
+alt,IU/L,U/L,1,0,
+ast,IU/L,U/L,1,0,
+alp,IU/L,U/L,1,0,
+ggt,IU/L,U/L,1,0,
+alt,ukat/L,U/L,60,0,
+ast,ukat/L,U/L,60,0,
+alp,ukat/L,U/L,60,0,
+ggt,ukat/L,U/L,60,0,

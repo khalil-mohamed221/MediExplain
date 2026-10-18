@@ -1,0 +1,13 @@
+﻿{
+  "document_id": "lab_007",
+  "type": "lab_report",
+  "date": "2026-10-21",
+  "patient": { "name": "Barbara Wilson", "dob": "1965-06-22", "collection_date": "2026-10-21" },
+  "tests": [
+    { "name": "Glucose, Random", "value": "210", "unit": "mg/dL", "reference_range": null, "flag": "HIGH" },
+    { "name": "Ketones", "value": "Moderate", "unit": null, "reference_range": null, "flag": "HIGH" },
+    { "name": "pH", "value": "7.28", "unit": null, "reference_range": null, "flag": "LOW" }
+  ],
+  "critical_values": ["Possible Diabetic Ketoacidosis (DKA) — physician notified"],
+  "flags": ["MISSING_REFERENCE_RANGES: No reference ranges provided", "CRITICAL: DKA workup required"]
+}

@@ -1,0 +1,13 @@
+﻿{
+  "document_id": "rx_009",
+  "type": "prescription",
+  "date": "2026-10-18",
+  "patient": { "name": "Susan Miller", "age": "34" },
+  "physician": { "name": "Dr. David Kim", "license": "MD-55667", "clinic": "Springfield Allergy and Asthma Center" },
+  "drugs": [
+    { "name": "Prednisone", "dosage": "20mg", "frequency": "OD", "route": "oral", "instructions": "Take with breakfast" },
+    { "name": "Albuterol Inhaler", "dosage": "90mcg", "frequency": "PRN", "route": "inhalation", "instructions": "2 puffs every 4 hours as needed" }
+  ],
+  "interactions": [],
+  "flags": []
+}

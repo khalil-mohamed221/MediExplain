@@ -1,0 +1,15 @@
+﻿{
+  "document_id": "lab_005",
+  "type": "lab_report",
+  "date": "2026-10-19",
+  "patient": { "name": "James Wilson", "dob": "1955-09-25", "collection_date": "2026-10-19" },
+  "tests": [
+    { "name": "Hemoglobin", "value": "9.8", "unit": "g/dL", "reference_range": "14-18 (M)", "flag": "LOW" },
+    { "name": "Hematocrit", "value": "29.4", "unit": "%", "reference_range": "42-52 (M)", "flag": "LOW" },
+    { "name": "WBC", "value": "6.5", "unit": "x10^9/L", "reference_range": "4.5-11.0", "flag": "Normal" },
+    { "name": "Platelets", "value": "245", "unit": "x10^9/L", "reference_range": "150-400", "flag": "Normal" },
+    { "name": "MCV", "value": "78", "unit": "fL", "reference_range": "80-100", "flag": "Normal" }
+  ],
+  "critical_values": [],
+  "flags": ["Anemia: Low hemoglobin and hematocrit"]
+}

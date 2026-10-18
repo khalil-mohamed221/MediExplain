@@ -1,0 +1,16 @@
+﻿{
+  "document_id": "rx_008",
+  "type": "prescription",
+  "date": "2026-10-17",
+  "patient": { "name": "William Davis", "age": "49" },
+  "physician": { "name": "Dr. James Rodriguez", "license": "MD-67890", "clinic": "City Medical Center" },
+  "drugs": [
+    { "name": "Warfarin", "dosage": "5mg", "frequency": "OD", "route": "oral", "instructions": "Take at 6pm. Avoid vitamin K foods." },
+    { "name": "Atorvastatin", "dosage": "40mg", "frequency": "OD", "route": "oral", "instructions": "Take in evening" },
+    { "name": "Metronidazole", "dosage": "500mg", "frequency": "TID", "route": "oral", "instructions": "Complete entire course" }
+  ],
+  "interactions": [
+    { "drugs": ["Warfarin", "Metronidazole"], "severity": "MODERATE", "description": "Metronidazole may increase anticoagulant effect" }
+  ],
+  "flags": []
+}

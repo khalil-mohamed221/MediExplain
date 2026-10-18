@@ -1,0 +1,12 @@
+﻿{
+  "document_id": "rx_001",
+  "type": "prescription",
+  "date": "2026-10-10",
+  "patient": { "name": "Margaret Thompson", "age": "67" },
+  "physician": { "name": "Dr. Sarah Chen", "license": "MD-12345", "clinic": "City Medical Center" },
+  "drugs": [
+    { "name": "Lisinopril", "dosage": "10mg", "frequency": "OD", "route": "oral", "instructions": "Take in the morning" }
+  ],
+  "interactions": [],
+  "flags": []
+}

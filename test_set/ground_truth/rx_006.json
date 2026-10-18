@@ -1,0 +1,16 @@
+﻿{
+  "document_id": "rx_006",
+  "type": "prescription",
+  "date": "2026-10-15",
+  "patient": { "name": "Thomas Anderson", "age": "61" },
+  "physician": { "name": "Dr. Amanda Foster", "license": "MD-44556", "clinic": "Riverside Medical Group" },
+  "drugs": [
+    { "name": "Lisinopril", "dosage": "10mg", "frequency": "OD", "route": "oral", "instructions": "Take in morning" },
+    { "name": "Ibuprofen", "dosage": "400mg", "frequency": "TID", "route": "oral", "instructions": "Take with food" },
+    { "name": "Omeprazole", "dosage": "20mg", "frequency": "OD", "route": "oral", "instructions": "Take before breakfast" }
+  ],
+  "interactions": [
+    { "drugs": ["Lisinopril", "Ibuprofen"], "severity": "HIGH", "description": "NSAIDs may reduce antihypertensive effect and increase risk of renal impairment" }
+  ],
+  "flags": ["INTERACTION: Lisinopril + Ibuprofen — HIGH severity"]
+}

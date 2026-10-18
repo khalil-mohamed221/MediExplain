@@ -1,73 +1,145 @@
-# MediExplain
+# MediExplain — P6 Lab Workflows
 
-Owner: medo (Person 1). Who owns every file, and which files are still to be created: [OWNERS.md](OWNERS.md).
+## What this is
 
-Telegram bot that explains a prescription or lab report in plain English (text + voice), built on n8n.
-Pipeline: Reader -> Router -> Pharmacist | Lab -> Safety -> Writer -> Safety -> Voice.
-Plans and per-person tasks are in [`docs/`](docs/) - start with `docs/07_MASTER_PLAN_All_Members.md`.
+MediExplain is a Telegram bot that explains prescription/lab photos in plain English. P6 built the Lab RAG sub-workflows in n8n.
 
-## Quick start (about 10 minutes)
+---
 
-Prerequisite: Docker Desktop running.
+## Project structure
 
-```bash
-cp .env.example .env          # then edit .env: set PG_PASSWORD and N8N_ENCRYPTION_KEY
-docker compose up -d          # n8n + Postgres + Qdrant
+```
+mediexplain/
+├── docker-compose.yml           Postgres 17 + Qdrant (your own n8n connects here)
+├── .env                       Credentials (never commit)
+│
+├── workflows/
+│   ├── ING_Lab_guides.json    ING: load 171 MedlinePlus chunks into Qdrant (run once)
+│   ├── SW_Lab.json            SW_Lab: lab result → Contract C (the main workflow)
+│   └── code/
+│       └── SW_Lab_rules.js    Rules engine (name norm, unit convert, critical, range)
+│
+├── contracts/examples/lab/
+│   ├── input.json             Test input (Contract A)
+│   └── expected_output.json   Expected output (Contract C)
+│
+├── data/
+│   ├── corpus/lab_guides.jsonl   MedlinePlus content (171 chunks, 46 tests)
+│   ├── lab_tests.csv          46 lab tests with aliases + units
+│   ├── default_ranges.csv     Adult reference ranges per test + sex
+│   ├── critical_values.csv    Critical thresholds (University of Iowa)
+│   └── unit_conversions.csv  49 conversion rules
+│
+├── sql/init/
+│   └── 01_mediexplain.sql    DB schema (users, documents, lab_results, prescriptions)
+│
+└── test_set/                  27 synthetic test documents + ground truth
 ```
 
-- n8n: http://localhost:5678 (create the owner account on first visit)
-- Qdrant dashboard: http://localhost:6333/dashboard
-- Postgres creates database `mediexplain` with the 4 tables on the **first** start only
-  (`sql/init/01_mediexplain.sql`). To re-run it: `docker compose down -v` (this deletes all data).
+---
 
-### Load the 7 stub sub-workflows
+## How to run
+
+### 1. Start infrastructure
 
 ```bash
-docker compose exec n8n n8n import:workflow --separate --input=/home/node/workflows/stubs
+docker compose up -d
 ```
-Windows Git Bash rewrites `/home/...` paths. Prefix the command with `MSYS_NO_PATHCONV=1`, or use PowerShell.
 
-Or in the UI: Workflows -> Import from file -> pick each `workflows/stubs/*.json`.
+| Service | Port | Credentials |
+|---|---|---|
+| Postgres | localhost:5432 | user: `mediexplain` / pass: `MediExplain123` / DB: `mediexplain` |
+| Qdrant | localhost:6333 | no auth |
+| n8n | localhost:5678 | your own (already running) |
 
-Export your own workflow (every Friday): open it -> `...` -> Download -> save in `workflows/`.
+### 2. Serve the corpus file
 
-## Who starts what - nobody waits
+```bash
+cd data/corpus
+python -m http.server 8765
+```
+Keep this terminal open.
 
-The stubs mean the whole system "works" with fake data from day one. Each owner builds the real piece
-**alone, with pinned data**, then asks Person 1 to swap it in.
+### 3. Import workflows into n8n
 
-| Person | Start now with | Test against | Blocked by |
-| --- | --- | --- | --- |
-| P1 (medo) | Telegram bot, `MAIN`, tunnel/public URL | stubs | nothing |
-| P2 (yassine) | Gemini key; Reader on 3 sample docs | `contracts/examples/reader/` | nothing |
-| P3 (ons) | `data/drug_list.csv`; try openFDA queries | `contracts/examples/pharmacist/` | nothing |
-| P4 | `data/lab_tests.csv`, default ranges | `contracts/examples/lab/` | nothing |
-| P5 (asma, also P4) | `prompts/LIBRARY.md` cards; safety rules R1-R8 | `contracts/examples/safety/`, `writer/` | nothing |
-| P6 | 20 synthetic documents + ground truth | - | needs P3/P4 lists (mid week 1) |
+1. Open **http://localhost:5678**
+2. **Workflows** → **Import from JSON**
+3. Import `workflows/ING_Lab_guides.json`
+4. Import `workflows/SW_Lab.json`
 
-## Repo map
+### 4. Set your API keys in SW_Lab.json
 
-| Path | What |
-| --- | --- |
-| `contracts/` | Frozen JSON contracts + example input/output per piece. **Read `contracts/README.md`.** |
-| `workflows/` | Exported n8n workflows. `workflows/stubs/` = the 7 fake sub-workflows. |
-| `scripts/make_stubs.py` | Regenerates the stubs from the contract examples. |
-| `prompts/` | One `.md` per prompt + `LIBRARY.md` index. |
-| `data/` | CSV tables (drug list, lab tests, ranges, critical values). Headers only for now. **Read `data/README.md` first** (names and units every file must share), and run `python scripts/check_data.py` before pushing. |
-| `test_set/` | Synthetic documents, ground truth, dev/test split, queries, red-team set. |
-| `eval/` | Retrieval, extraction, safety and baseline results. |
-| `sql/init/` | Database setup, run automatically on first start. |
-| `report/` | Final report and demo script. |
+Open `workflows/SW_Lab.json` and replace:
+- `YOUR_GEMINI_EMBEDDING_KEY` — Google AI Studio key for Qdrant search
+- `YOUR_GEMINI_LLM_KEY` — Google AI Studio key for explanation
 
-## Rules (full list: master plan section 3)
+In n8n, open each HTTP Request node and update the `key=` parameter in the URL.
 
-1. Edit only your own sub-workflow. Only Person 1 edits `MAIN`.
-2. No real patient data, ever. No secrets in Git (`.env` is ignored; keys go in n8n credentials).
-3. Contracts change only with the whole team.
-4. One Git branch per person (`p2-reader`, `p3-pharmacist`, ...). Person 1 merges on Fridays.
+### 5. Run ING (one time only)
 
-## Status
+1. Open **ING_Lab_guides** workflow
+2. Click **Test workflow**
+3. Verify: Qdrant dashboard at `http://localhost:6333/dashboard` → `lab_guides` → 171 points
 
-- [x] Repo skeleton, docker-compose (n8n 2.43.7, Postgres 17, Qdrant), DB tables, contracts, 7 stubs
-- [ ] Telegram bot + `MAIN` workflow (Person 1 - needs the bot token and a public HTTPS URL)
-- [ ] Team meeting: freeze the contracts
+### 6. Test SW_Lab
+
+1. Open **SW_Lab** workflow
+2. Pin the test input:
+   ```json
+   {"tests": [{"name": "K", "value": 6.8, "unit": "mmol/L",
+               "ref_low": 3.5, "ref_high": 5.1}],
+    "user_hash": "abc123", "doc_date": "2026-10-18"}
+   ```
+3. Click **Test workflow**
+4. Expected: `"status": "critical_high"`, `"has_critical": true`
+
+---
+
+## What each workflow does
+
+### ING_Lab_guides (run once)
+```
+Manual Trigger → Fetch JSONL → Parse → Embed (Gemini batch) → Build Batch → Qdrant Upsert
+```
+
+### SW_Lab (every lab result)
+```
+Trigger → Evaluate Tests → [Postgres Insert Doc] → [Qdrant Search] → LLM Explain → Contract C
+                        ↑                                                        |
+                        └────── Postgres Get Previous ←───────────────────────┘
+```
+
+Rules engine handles all math. LLM only generates the text explanation.
+
+---
+
+## Data contracts
+
+**Contract A** (input):
+```json
+{"tests": [{"name": "K", "value": 6.8, "unit": "mmol/L",
+            "ref_low": 3.5, "ref_high": 5.1}],
+ "user_hash": "abc123", "doc_date": "2026-10-18"}
+```
+
+**Contract C** (output):
+```json
+{"tests": [{"name_on_doc": "K", "test": "potassium", "value": 6.8,
+            "unit": "mmol/L", "ref_low": 3.5, "ref_high": 5.1,
+            "status": "critical_high", "explanation": "...",
+            "previous": {"value": 4.6, "unit": "mmol/L", "date": "2026-08-12"}}],
+ "has_critical": true}
+```
+
+Status: `low`, `normal`, `high`, `critical_low`, `critical_high`, `unknown`
+
+---
+
+## Rules engine key rules
+
+- **Numbers are never handled by the LLM** — Code node only
+- **Printed range wins** over default range
+- **Critical values** from `critical_values.csv` (University of Iowa), never guessed by LLM
+- **Unit conversion** handled by `unit_conversions.csv` rules before comparison
+- **No real patient data** — only synthetic documents in `test_set/`
+- **No Telegram IDs stored** — only SHA256 hash of user ID in `users` table

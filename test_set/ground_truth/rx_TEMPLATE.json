@@ -1,0 +1,28 @@
+﻿{
+  "document_id": "rx_001",
+  "type": "prescription",
+  "date": "2026-10-15",
+  "patient": {
+    "name": "Jane Doe",
+    "age": "62",
+    "allergies": []
+  },
+  "physician": {
+    "name": "Dr. Sarah Chen",
+    "license": "MD-12345",
+    "clinic": "City Medical Center"
+  },
+  "drugs": [
+    {
+      "name": "lisinopril",
+      "brand_name": "Zestril",
+      "dosage": "10mg",
+      "frequency": "OD",
+      "route": "oral",
+      "instructions": "Take once daily in the morning"
+    }
+  ],
+  "interactions": [],
+  "flags": [],
+  "refill": "2"
+}

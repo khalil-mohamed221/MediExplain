@@ -1,1 +1,47 @@
 test,aliases,canonical_unit,other_units,medlineplus_url
+hemoglobin,Hb|Hgb|HGB|Haemoglobin|Hemoglobin,g/dL,g/L,https://medlineplus.gov/lab-tests/hemoglobin-test/
+hematocrit,Hct|HCT|PCV|Packed cell volume|Haematocrit|Hematocrit,%,L/L,https://medlineplus.gov/lab-tests/hematocrit-test/
+wbc,WBC|WBC count|White blood cells|White blood count|White cell count|Leukocytes|Leukocyte count|TLC,10^3/uL,10^9/L|cells/uL,https://medlineplus.gov/lab-tests/white-blood-count-wbc/
+rbc,RBC|RBC count|Red blood cells|Red cell count|Erythrocytes|Erythrocyte count,10^6/uL,10^12/L,https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/
+platelets,PLT|Platelets|Platelet count|Thrombocytes|Thrombocyte count,10^3/uL,10^9/L|cells/uL,https://medlineplus.gov/lab-tests/platelet-tests/
+mcv,Mean cell volume (MCV)|MCV|Mean corpuscular volume|Mean cell volume,fL,,https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/
+mch,Mean cell hemoglobin (MCH)|MCH|Mean corpuscular hemoglobin,pg,,https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/
+mchc,Mean cell hemoglobin concentration (MCHC)|MCHC|Mean corpuscular hemoglobin concentration,g/dL,g/L,https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/
+glucose,Glucose|GLU|Blood glucose|Blood sugar|FBG|FBS|FPG|Fasting glucose|Fasting blood sugar|Fasting plasma glucose,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/blood-glucose-test/
+hba1c,Hemoglobin A1c|HbA1c|A1C|Hb A1c|Glycated hemoglobin|Glycosylated hemoglobin|Glycohemoglobin,%,mmol/mol,https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/
+creatinine,Creatinine|Creat|CREA|Cr|Serum creatinine,mg/dL,umol/L,https://medlineplus.gov/lab-tests/creatinine-test/
+bun,Blood urea nitrogen (BUN)|BUN|Urea nitrogen|Blood urea nitrogen,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/bun-blood-urea-nitrogen/
+egfr,eGFR|GFR|Estimated GFR,mL/min/1.73m2,,https://medlineplus.gov/lab-tests/estimated-glomerular-filtration-rate-egfr-and-gfr-tests/
+uric_acid,Uric acid|UA|Urate|Serum urate,mg/dL,umol/L|mg/L,https://medlineplus.gov/lab-tests/uric-acid-test/
+uacr,Urine albumin/creatinine ratio|UACR|ACR|Albumin/creatinine ratio|Microalbumin,mg/g,,https://medlineplus.gov/lab-tests/microalbumin-creatinine-ratio/
+potassium,K|K+|Potassium|Serum potassium,mmol/L,mEq/L,https://medlineplus.gov/lab-tests/potassium-blood-test/
+sodium,Na|Na+|Sodium|Serum sodium,mmol/L,mEq/L,https://medlineplus.gov/lab-tests/sodium-blood-test/
+chloride,Cl|Cl-|Chloride|Serum chloride,mmol/L,mEq/L,https://medlineplus.gov/lab-tests/chloride-blood-test/
+bicarbonate,Bicarbonate (CO2)|CO2|HCO3|Bicarbonate|Total CO2|TCO2,mmol/L,mEq/L,https://medlineplus.gov/lab-tests/electrolyte-panel/
+calcium,Calcium (total)|Ca|Calcium|Total calcium|Serum calcium,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/calcium-blood-test/
+magnesium,Mg|Mag|Magnesium,mg/dL,mmol/L|mEq/L,https://medlineplus.gov/lab-tests/magnesium-blood-test/
+phosphate,Phosphate|Phosphorus|Phos|PO4|P|Inorganic phosphorus,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/phosphate-in-blood/
+alt,ALT|SGPT|GPT|ALAT|Alanine aminotransferase|Alanine transaminase,U/L,IU/L|ukat/L,https://medlineplus.gov/lab-tests/alt-blood-test/
+ast,AST|SGOT|GOT|ASAT|Aspartate aminotransferase|Aspartate transaminase,U/L,IU/L|ukat/L,https://medlineplus.gov/lab-tests/ast-test/
+alp,ALP|Alk phos|ALK PHOS|Alkaline phosphatase,U/L,IU/L|ukat/L,https://medlineplus.gov/lab-tests/alkaline-phosphatase/
+bilirubin_total,Bilirubin (total)|Total bilirubin|T. Bil|T.Bil|TBIL|Bilirubin|Bilirubin total,mg/dL,umol/L,https://medlineplus.gov/lab-tests/bilirubin-blood-test/
+bilirubin_direct,Bilirubin (direct)|Direct bilirubin|D. Bil|D.Bil|DBIL|Conjugated bilirubin|Bilirubin direct,mg/dL,umol/L,https://medlineplus.gov/lab-tests/bilirubin-blood-test/
+albumin,ALB|Albumin|Serum albumin,g/dL,g/L,https://medlineplus.gov/lab-tests/albumin-blood-test/
+ggt,GGT|Gamma GT|Gamma-GT|GGTP|Gamma-glutamyl transferase,U/L,IU/L|ukat/L,https://medlineplus.gov/lab-tests/gamma-glutamyl-transferase-ggt-test/
+total_cholesterol,Total cholesterol|Cholesterol|CHOL|TC|Cholesterol total,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/cholesterol-levels/
+hdl_cholesterol,HDL|HDL-C|HDL cholesterol,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/cholesterol-levels/
+ldl_cholesterol,LDL|LDL-C|LDL cholesterol,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/cholesterol-levels/
+triglycerides,Triglycerides|TG|Trig|TRIG,mg/dL,mmol/L,https://medlineplus.gov/lab-tests/triglycerides-test/
+tsh,TSH|Thyrotropin|Thyroid stimulating hormone,mIU/L,uIU/mL|uU/mL,https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/
+free_t4,FT4|Free T4|Free thyroxine,ng/dL,pmol/L,https://medlineplus.gov/lab-tests/thyroxine-t4-test/
+free_t3,FT3|Free T3|Free triiodothyronine,pg/mL,pmol/L,https://medlineplus.gov/lab-tests/triiodothyronine-t3-tests/
+ferritin,Ferritin|Serum ferritin,ng/mL,ug/L,https://medlineplus.gov/lab-tests/ferritin-blood-test/
+iron,Iron|Serum iron|Fe|Serum Fe,ug/dL,umol/L,https://medlineplus.gov/lab-tests/iron-tests/
+vitamin_d,Vitamin D (25-OH)|Vitamin D|Vit D|25-OH vitamin D|25(OH)D|25-hydroxyvitamin D,ng/mL,nmol/L,https://medlineplus.gov/lab-tests/vitamin-d-test/
+vitamin_b12,Vitamin B12|B12|Vit B12|Cobalamin,pg/mL,pmol/L,https://medlineplus.gov/lab-tests/vitamin-b-test/
+folate,Folate|Folic acid,ng/mL,nmol/L,https://medlineplus.gov/lab-tests/vitamin-b-test/
+crp,CRP|C-reactive protein|C reactive protein,mg/L,mg/dL,https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/
+esr,ESR|Sed rate|Sedimentation rate|Erythrocyte sedimentation rate,mm/h,,https://medlineplus.gov/lab-tests/erythrocyte-sedimentation-rate-esr/
+pt,PT|Prothrombin time|Pro time,s,,https://medlineplus.gov/lab-tests/prothrombin-time-test-and-inr-ptinr/
+inr,INR|PT/INR|International normalized ratio,ratio,,https://medlineplus.gov/lab-tests/prothrombin-time-test-and-inr-ptinr/
+psa,PSA|Total PSA|Prostate-specific antigen,ng/mL,,https://medlineplus.gov/lab-tests/prostate-specific-antigen-psa-test/

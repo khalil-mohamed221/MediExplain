@@ -1,0 +1,12 @@
+﻿{
+  "document_id": "lab_008",
+  "type": "lab_report",
+  "date": "2026-10-22",
+  "patient": { "name": "Joseph Martinez", "dob": "1958-08-10", "collection_date": "2026-10-22" },
+  "tests": [
+    { "name": "Glucose, Fasting", "value": "98", "unit": "mmol/L", "reference_range": "3.9-5.5", "flag": "Normal" },
+    { "name": "HbA1c", "value": "42", "unit": "mmol/mol", "reference_range": "<42", "flag": "Normal" }
+  ],
+  "critical_values": [],
+  "flags": ["Units in mmol/L and mmol/mol — not mg/dL"]
+}

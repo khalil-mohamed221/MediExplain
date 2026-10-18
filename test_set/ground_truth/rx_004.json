@@ -1,0 +1,14 @@
+﻿{
+  "document_id": "rx_004",
+  "type": "prescription",
+  "date": "2026-10-13",
+  "patient": { "name": "James O''Connor", "age": "72" },
+  "physician": { "name": "Dr. Sarah Chen", "license": "MD-12345", "clinic": "City Medical Center" },
+  "drugs": [
+    { "name": "Metoprolol", "dosage": "50mg", "frequency": "BID", "route": "oral", "instructions": "Do not stop abruptly" },
+    { "name": "Furosemide", "dosage": "40mg", "frequency": "OD", "route": "oral", "instructions": "Take in morning" },
+    { "name": "Potassium Chloride", "dosage": "20mEq", "frequency": "OD", "route": "oral", "instructions": "Take with food" }
+  ],
+  "interactions": [],
+  "flags": []
+}

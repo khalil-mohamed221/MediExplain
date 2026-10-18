@@ -1,0 +1,21 @@
+﻿{
+  "document_id": "lab_001",
+  "type": "lab_report",
+  "date": "2026-10-15",
+  "patient": {
+    "name": "John Smith",
+    "dob": "1985-03-22",
+    "collection_date": "2026-10-15"
+  },
+  "tests": [
+    {
+      "name": "Potassium",
+      "value": "5.8",
+      "unit": "mmol/L",
+      "reference_range": "3.5-5.0",
+      "flag": "HIGH"
+    }
+  ],
+  "critical_values": ["Potassium 5.8 mmol/L"],
+  "flags": ["Critical: Potassium elevated"]
+}

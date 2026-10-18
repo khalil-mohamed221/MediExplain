@@ -1,0 +1,14 @@
+﻿{
+  "document_id": "lab_009",
+  "type": "lab_report",
+  "date": "2026-10-23",
+  "patient": { "name": "Helen Taylor", "dob": "1988-02-28", "collection_date": "2026-10-23" },
+  "tests": [
+    { "name": "AST", "value": "85", "unit": "U/L", "reference_range": "10-40", "flag": "HIGH" },
+    { "name": "ALT", "value": "92", "unit": "U/L", "reference_range": "7-56", "flag": "HIGH" },
+    { "name": "GGT", "value": "145", "unit": "U/L", "reference_range": "9-48", "flag": "HIGH" },
+    { "name": "Bilirubin, Total", "value": "1.2", "unit": "mg/dL", "reference_range": "0.1-1.2", "flag": "Normal" }
+  ],
+  "critical_values": [],
+  "flags": ["Elevated liver enzymes — likely medication induced"]
+}

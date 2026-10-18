@@ -1,0 +1,13 @@
+﻿{
+  "document_id": "rx_002",
+  "type": "prescription",
+  "date": "2026-10-11",
+  "patient": { "name": "Robert Williams", "age": "54" },
+  "physician": { "name": "Dr. James Rodriguez", "license": "MD-67890", "clinic": "City Medical Center" },
+  "drugs": [
+    { "name": "Augmentin", "generic_name": "Amoxicillin/Clavulanate", "dosage": "875mg", "frequency": "BID", "route": "oral", "instructions": "Take with food" },
+    { "name": "Ibuprofen", "dosage": "400mg", "frequency": "TID", "route": "oral", "instructions": "Take with food" }
+  ],
+  "interactions": [],
+  "flags": ["Brand name drug: Augmentin"]
+}
