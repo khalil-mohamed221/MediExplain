@@ -141,6 +141,16 @@ loaded when we get there (`python scripts/pharmacist/load_qdrant.py drugs_fixed`
 
 ---
 
+**Your own hands-on check:** `docs/09_Manual_Test_Guide.md` — what to click and what you must see (Router,
+Pharmacist, break-it experiments, Qdrant, prompt numbers). `python scripts/dev/n8n_local_setup.py` rebuilds the
+local n8n with the current workflows and one credential per Gemini key.
+
+**Gemini free tier — measured limits (18 Oct), important for the demo:** `gemini-3.8-flash` 20 requests/day,
+`gemini-3.5-flash` 5/minute, `gemini-3.5-flash-lite` 15/minute, embeddings 1,000/day per key; limits are per Google
+project, so 3 keys = 3 quotas. Mitigations in the repo: loader rotates keys and resumes; each piece gets its own
+key (Reader/Voice key 1, Pharmacist chat key 2, embeddings key 3, Lab key 3). For the demo day, billing on one key
+removes the problem.
+
 ## 3. Explanations (for the Q&A)
 
 - **Contract** — the exact JSON shape one piece hands to the next (A = Reader output, R = Router,

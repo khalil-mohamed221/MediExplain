@@ -20,7 +20,14 @@ CODE = ROOT / "workflows" / "code"
 # burst of 12 calls without a refusal.
 MODEL = "models/gemini-3.5-flash-lite"
 QDRANT_URL = "http://qdrant:6333"          # docker-compose service name, seen from the n8n container
-GEMINI = {"googlePalmApi": {"id": "geminiCredential", "name": "Gemini - medo"}}
+# One n8n credential per Gemini key (= per Google project = per quota): "Gemini - key 1" ... "Gemini - key 3",
+# created from GEMINI_API_KEY, GEMINI_API_KEY2, GEMINI_API_KEY3 of .env. Spreading the pieces over the keys keeps
+# one busy piece (Reader, Pharmacist, Lab) from using up the free-tier quota of the others.
+# Pharmacist (chat + embeddings) = key 2; Reader/Voice = key 1; Lab = key 3.
+GEMINI = {"googlePalmApi": {"id": "geminiKey2", "name": "Gemini - key 2"}}          # chat (generateContent)
+GEMINI_EMB = {"googlePalmApi": {"id": "geminiKey3", "name": "Gemini - key 3"}}      # query embeddings
+# Chat and embeddings have separate daily quotas. On 18 Oct keys 1 and 2 had used up their 1,000 embeddings/day
+# loading the corpus, so the embeddings for the live searches (2 per drug) come from key 3.
 QDRANT = {"qdrantApi": {"id": "qdrantCredential", "name": "Qdrant - local"}}
 
 SCHEMA = {
@@ -102,7 +109,7 @@ nodes = [
         "options": {"searchFilterJson": "={{ JSON.stringify({ must: [{ key: 'metadata.drug_generic', match: { value: $json.generic } }] }) }}"}},
         credentials=QDRANT),
     node("Gemini embeddings", "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini", 1, [700, 500],
-         {"modelName": "models/gemini-embedding-001"}, credentials=GEMINI),
+         {"modelName": "models/gemini-embedding-001"}, credentials=GEMINI_EMB),
     # HTTP Request node used as a tool. (The older toolHttpRequest node fails in n8n 2.x:
     # "has a supplyData method but no execute method".) openFDA answers 404 when nothing matches.
     node("openfda_label", "n8n-nodes-base.httpRequestTool", 4.2, [900, 300], {

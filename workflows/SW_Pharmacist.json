@@ -143,8 +143,8 @@
       ],
       "credentials": {
         "googlePalmApi": {
-          "id": "geminiCredential",
-          "name": "Gemini - medo"
+          "id": "geminiKey2",
+          "name": "Gemini - key 2"
         }
       }
     },
@@ -191,8 +191,8 @@
       ],
       "credentials": {
         "googlePalmApi": {
-          "id": "geminiCredential",
-          "name": "Gemini - medo"
+          "id": "geminiKey3",
+          "name": "Gemini - key 3"
         }
       }
     },
