@@ -1,9 +1,12 @@
 test,unit,critical_low,critical_high,source
-Potassium,mEq/L,2.8,6.2,University of Iowa Health Care
-Sodium,mEq/L,120,160,University of Iowa Health Care
-Glucose,mg/dL,50,450,University of Iowa Health Care
-Calcium (total),mg/dL,6.0,13.0,University of Iowa Health Care
-Hemoglobin,g/dL,6,22,University of Iowa Health Care
-White blood cells,k/mm3,1.0,50.0,University of Iowa Health Care
-Platelets,k/mm3,10,1000,University of Iowa Health Care
-INR,, ,4.0,University of Iowa Health Care
+potassium,mmol/L,2.8,6.2,"University of Iowa Health Care critical values, adults >16 years (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+sodium,mmol/L,120,160,"University of Iowa Health Care critical values, all (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+glucose,mg/dL,50,450,"University of Iowa Health Care critical values, >1 month through adults (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+calcium,mg/dL,6.0,13.0,"University of Iowa Health Care critical values, all (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+magnesium,mg/dL,1.0,4.7,"University of Iowa Health Care critical values, all (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+bicarbonate,mmol/L,10,50,"University of Iowa Health Care critical values, all (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+hemoglobin,g/dL,6.0,22.0,"University of Iowa Health Care critical values, adults (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+hematocrit,%,18,55,"University of Iowa Health Care critical values, adults (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+platelets,10^3/uL,10,1000,"University of Iowa Health Care critical values, all (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+wbc,10^3/uL,1.0,50.0,"University of Iowa Health Care critical values, all (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
+inr,ratio,,4.0,"University of Iowa Health Care critical values, venous (checked 2026-10-17) https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html"
