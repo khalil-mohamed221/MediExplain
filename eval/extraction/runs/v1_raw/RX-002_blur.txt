@@ -1,0 +1,22 @@
+[
+  {
+    "medicine": "Augmentin",
+    "dosage": "625 mg",
+    "instructions": "1 tab BID x 5 days"
+  },
+  {
+    "medicine": "Gliclazide",
+    "dosage": "80 mg",
+    "instructions": "1 tab QD before breakfast"
+  },
+  {
+    "medicine": "Metformin",
+    "dosage": "850 mg",
+    "instructions": "1 tab BID with meals"
+  },
+  {
+    "medicine": "Atorvastatin",
+    "dosage": "20 mg",
+    "instructions": "1 tab QHS"
+  }
+]

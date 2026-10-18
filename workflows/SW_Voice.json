@@ -1,0 +1,130 @@
+{
+  "name": "SW_Voice",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "SW_Voice-trigger",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6cfc61a9-13ec-4691-bf99-de836daf700a",
+              "name": "voice_script",
+              "value": "This result may need urgent attention. Your potassium is high. Please contact your doctor today.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "145c5177-e6da-4e39-8965-ac0560f90625",
+      "name": "Edit Fields",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/interactions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: \"gemini-3.8-flash-tts\",\n  input: [{ type: \"user_input\", content: [{ type: \"text\", text: $json.voice_script }] }],\n  response_format: { type: \"audio\" },\n  generation_config: { speech_config: [{ voice: \"Kore\" }] }\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7ce24b0c-a072-49c8-992e-822e4db4755d",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "o8oMLSdEAa7wOQpD",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_Voice: extract the audio from the TTS response and return it as binary \"audio\".\nconst steps = $json.steps || [];\nlet b64 = null;\n\nfor (const s of steps) {\n  if (s.type === 'model_output') {\n    for (const c of (s.content || [])) {\n      if (c.type === 'audio' && c.data) b64 = c.data;   // keep the last one\n    }\n  }\n}\n\nif (!b64) {\n  return [{ json: { error: 'no_audio', raw: JSON.stringify($json).slice(0, 500) } }];\n}\n\nreturn [{\n  json: {},\n  binary: {\n    audio: { data: b64, mimeType: 'audio/wav', fileName: 'reply.wav' }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "d451f2b7-f66e-4456-b1f5-106ae1ad81d6",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ebc9ac2c-256a-4a4c-9e0f-d89923e2145e",
+  "meta": {
+    "instanceId": "a4ac9e6898c33334b8f9fb3b55703596889f32aee8f330074ac17aad43cdfdec"
+  },
+  "nodeGroups": [],
+  "id": "M99lWQjIwej9SlER",
+  "tags": []
+}

@@ -1,0 +1,4 @@
+doc,name_tp,name_fp,name_fn,fields_ok,fields_total,field_acc,invented
+LAB-001,11,0,0,38,44,0.8636,0
+RX-001,3,0,0,12,12,1.0000,0
+RX-002,4,0,0,16,16,1.0000,0

@@ -1,0 +1,9 @@
+This document is a laboratory test report (from Laboratoire Ibn Sina), not a
+medical prescription. It contains blood test results (Biochemistry and
+Haematology sections) rather than medication orders.
+
+Consequently, there are no medicines or dosages prescribed in this document.
+
+{
+  "prescription": []
+}

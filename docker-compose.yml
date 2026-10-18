@@ -33,9 +33,11 @@ services:
       - GENERIC_TIMEZONE=Africa/Tunis
       - TZ=Africa/Tunis
       - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
+      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/test_set
     volumes:
       - n8n_data:/home/node/.n8n
       - ./workflows:/home/node/workflows   # import/export folder (see README)
+      - ./test_set:/home/node/test_set:ro  # P2: documents for testing SW_Reader
     depends_on:
       postgres:
         condition: service_healthy
