@@ -8,7 +8,7 @@ from history; each branch was merged with `git merge --no-ff`.
 
 | Teammate / branch | Changed? | Size |
 | --- | --- | --- |
-| Person 2 — `p2-reader` (yassine) | **Yes, 3 small fixes** + 2 findings turned into rules | 4 files, 15 lines added / 7 removed |
+| Person 2 — `p2-reader` (yassine) | **Yes, 3 small fixes** + 2 findings turned into rules; **then, building MAIN: 4 fixes in `SW_Reader` and `SW_Voice`** (§1b) | 4 files, 15 lines added / 7 removed; then `SW_Reader.json`, `SW_Voice.json`, `prompts/READER.md` |
 | Person 3 — `ons-feature` (ons) | **Yes, replaced by a rebuild** (the idea kept, the content not) | 51 files: 21 rewritten in place, 30 removed |
 | Person 4 — `p4-lab-rag` (mohamedaziz) | Merged exactly as delivered, then **one alias added** (a real failure) and `SW_Lab` / `SW_History` / `ING` built on their rules, which run **unchanged** | 1 line of `data/lab_tests.csv` (+ the 2 files generated from it) |
 | lotussiem — `p6-evaluation` | Their draft `SW_Lab` and `ING_Lab_guides` **reworked** (kept byte-identical in `workflows/drafts/p6/`); the rest of the branch is still untouched | see §3b |
@@ -32,13 +32,22 @@ section 5) was merged first and **kept intact**. We changed:
 
 | Their finding | What we did |
 | ------------- | ----------- |
-| Critical potassium 6.8 read as 5.3 on a blurred photo, confidence 0.75, nothing flags it | Router accepts a `second_read` (second independent Reader run); **any disagreement ⇒ `confirm`**. Tested: blurred read vs clean read ⇒ `confirm` on potassium, hemoglobin, platelets. *MAIN must still call the Reader twice for lab reports (not built).* |
-| The Reader invents a document when given no image (legibility 0.98) | recorded in `prompts/ROUTER.md`; **MAIN must check in code that a file is attached**; legibility is not used as a safety signal |
+| Critical potassium 6.8 read as 5.3 on a blurred photo, confidence 0.75, nothing flags it | Router accepts a `second_read` (second independent Reader run); **any disagreement ⇒ `confirm`**. Tested: blurred read vs clean read ⇒ `confirm` on potassium, hemoglobin, platelets. MAIN calls the Reader twice for every lab report (`SW_Pipeline`); if the second read fails the bot refuses (fail closed). |
+| The Reader invents a document when given no image (legibility 0.98) | recorded in `prompts/ROUTER.md`; MAIN checks in code that a file is attached (`SW_Pipeline` "Request" node, tested); legibility is not used as a safety signal |
 | Unit spelling varies (`k/mm³` vs `10^3/mm3`) | the Router compares units in a canonical form; P4's lab rules already normalise them |
 | 4 contract questions (dose verbatim, PRN, instructions field, units) | listed with a recommendation in `docs/10_Team_Integration_Guide.md` §8 — **need the team's decision** |
 
 **Not changed, but you should know:** the Reader uses `gemini-3.8-flash`, which allows **20 requests per day** on the
-free tier (measured). That is about 20 documents a day per key.
+free tier (measured). That is about 20 documents a day per key (a lab report uses 2 requests, 3 if a read is repeated).
+
+### 1b. Reader and Voice, found by running them inside the bot (18 Oct evening)
+
+| # | File | What was wrong | Evidence | What we did |
+| - | ---- | -------------- | -------- | ----------- |
+| 4 | `workflows/SW_Reader.json` | the workflow **read a fixed file from disk** (`/home/node/test_set/documents/RX-001.png`) whatever MAIN sent: a test harness left in. With a missing file it would have explained a sample prescription as the patient's | read in the workflow | the Reader uses the binary MAIN attaches (property `data`). The disk file is read only when the input has an explicit `test_file` (how the extraction was run); with neither, the Reader answers `error: no_file` and the Router rejects. Credential: `Gemini - key 4` (the old one was P2's own account) |
+| 5 | `SW_Reader.json` (prompt + Code node) and `prompts/READER.md` (**v3**) | the prompt says "matching the schema" but the Google node cannot enforce one and the prompt never lists the keys; the model chose its own (`result` for `value`, `flag` for `printed_flag`, numbers as text) and its thinking tokens used up the 4,096-token output cap. Through the bot the first lab report was "please check all 11 values" | 5 direct calls with the old prompt (`eval/main/runs/reader_prompt/old_*.txt`): value usable 2/5, printed flag under the right key 0/5 | prompt v3 (keys named + a lab example, v2's text otherwise kept), `maxOutputTokens` 16,384, and the Code node accepts a number written as text and the usual alternative key names. New prompt: 4/4 and 4/4. **Their 97.2 % extraction measurement is not repeated yet** (daily limit); the v2 rules and glossary are untouched |
+| 6 | `workflows/SW_Voice.json` | the `Edit Fields` node set `voice_script` to **one fixed sentence** ("This result may need urgent attention. Your potassium is high ..."): every patient would have heard the potassium sentence | read in the workflow | `={{ $json.voice_script }}`; the credential is a header-auth credential `Gemini TTS - key 1` created by the setup script (the old one was P2's own account); 3 tries |
+| 7 | `scripts/dev/n8n_local_setup.py` | neither workflow was imported by the setup (it also deleted them) | the full import listed 20 workflows without them | both added with fixed ids `swReader`, `swVoice` |
 
 ---
 

@@ -1,0 +1,18 @@
+{
+  "workflow": "testPipeRX001",
+  "seconds_total": 96.4,
+  "cases": [
+    {
+      "id": "RX-001",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": true,
+      "audio_size": "yes",
+      "reply_html": "<b>Your prescription</b>\n• <b>Amoxicillin</b>: 1 capsule 3 times a day for 7 days. Treats infections caused by bacteria. It may cause diarrhea, rash, vomiting, or nausea. Call your doctor right away if you have a serious allergic reaction, develop drug-induced enterocolitis syndrome, or have watery and bloody stools.\n• <b>Ibuprofen</b>: 1 tab twice a day as needed. Treats arthritis, pain, and menstrual periods. Take it with meals or milk if you have stomach complaints. It may cause stomach discomfort or nausea. Call your doctor right away if you develop a rash, fever, liver problems, difficulty breathing, or face and throat swelling.\n• <b>Lisinopril</b>: 1 tab once a day. Lowers blood pressure, helps heart failure, and lowers the risk of death after a heart attack. It may cause headache, dizziness, cough, or low blood pressure. Call your doctor right away if pregnancy is detected, your face, lips or tongue swell, you have trouble breathing, or you faint.\n\n⚠️ <b>Ibuprofen and Lisinopril together:</b> Taking ibuprofen and lisinopril together can cause kidney problems and make the blood pressure medicine work less well. Ask your doctor or pharmacist about taking these together.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes amoxicillin, ibuprofen, and lisinopril. These medicines treat bacterial infections, pain, and blood pressure conditions. Be sure to watch for possible side effects and check the details for important warnings. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    }
+  ]
+}

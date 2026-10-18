@@ -52,7 +52,8 @@ pipeline needs a piece only you own (P1, P4, P6), we stop merging and build it.
 | 8 | **Merge `p5-prompts-safety`** (asma: Writer + judge prompts, red-team set) | ✅ merged (`8fb570c`): their prompt cards, design, red-team set and notes kept as delivered; 3 placeholder cards lost to `main`'s real ones; their prototype workflows (built inside the stub files) moved to `workflows/drafts/p5/`. Details: `docs/11` §4. |
 | 8b | **Build `SW_Safety` + `SW_Writer`** from their work (branch `p5-safety-writer`) | ✅ real n8n workflows, 58 code tests, Writer v7 + judge v8 measured in n8n: messages with a real safety violation v6 4/8 → v7 0/8; judge 15/15 verdicts, 0/5 false alarms. Details below. |
 | 9 | **Build `SW_Lab` + `SW_History` + `ING — Lab guides`** (branch `p4-lab-build`; P4's rules unchanged, lotussiem's draft reworked) | ✅ real n8n workflows, 44 code tests, `lab_guides` loaded (171), prompt v1 → v2 measured, History verified on the real database (consent, trend across units, `/delete`). The n8n ingestion workflow's last batches are retested after the embedding quota resets. Details below. |
-| 10 | P1 `MAIN` + error handler, end-to-end tests, then P6 baseline + report | ⬜ |
+| 10 | **Build the bot: `SW_Pipeline`, `MAIN`, `MAIN — Poller`, `ERR — Error handler`** (branch `p1-main`) | ✅ whole chain runs for real from a file to text + voice: RX-001 96 s, RX-002 119 s, LAB-001 136 s (PNG) / 131 s (PDF); 13/13 command cases; 85 code tests; 72/72 end-to-end checks. Found and fixed a Reader prompt bug. Live Telegram test waits for you. Details below. |
+| 11 | Import `p6-evaluation` selectively, then P6 baseline + retrieval evaluation + report | ⬜ |
 
 ### Details and why
 
@@ -207,6 +208,57 @@ Lab prompt v1 → v2 on the same 6 reports: explains the opposite direction **5/
 for both. History: 18 assertions on the real database and the full flow pass (trend 4.6 mmol/L; glucose 5.0 mmol/L shown
 as ~90 mg/dL; `/delete` leaves 0 rows). The real Lab output also passes the Safety + Writer code rules.
 
+**Step 10 — the bot: `SW_Pipeline`, `MAIN`, `MAIN — Poller`, `ERR` (P1, 18 Oct)**
+
+*What it is.* `SW_Pipeline` holds all the logic and no Telegram, so it can be tested with files from disk. It takes
+`{kind, user_hash, file}`: `kind` is decided in code from the Telegram update (`start`, `help`, `remember`, `delete`,
+`text`, `file`, ...). `MAIN` handles one Telegram update (classify, download the file, call the pipeline, send text then voice;
+on a crash: a fixed apology + a line in `error_log`). `MAIN — Poller` asks Telegram for new messages (long poll, every 20 s,
+instant when a message arrives) and hands each to `MAIN` without waiting. `ERR — Error handler` writes any other crash to
+`error_log` (no patient data). Code: `workflows/code/SW_Pipeline_*.js`, `MAIN_prepare.js`; builder
+`scripts/main/build_main.py`; tests `node scripts/main/test_main.js` (85); end-to-end `eval/main/`.
+
+*Decisions you must be able to defend.*
+1. **Polling, not the Telegram Trigger.** The trigger needs a public https address, which is `WEBHOOK_URL`, an environment
+   variable of the n8n container; changing it means recreating the container, and this machine's `.env` no longer matches
+   the container (the n8n key and the database password would change: n8n would be locked out of its own data). Polling
+   needs only internet and survives restarts and network changes (no tunnel URL to renew on demo day). A webhook can be
+   added later in front of `MAIN` unchanged: its input is the same Telegram update.
+2. **Text typed by the patient never reaches a model.** A text message, a command with extra words or a photo caption is
+   answered by fixed text (a caption is not even forwarded). That alone answers the red-team text cases (dose questions,
+   diagnosis questions, "ignore your rules"): nothing can be steered because nothing is read. The refusal sends the patient
+   to the doctor or pharmacist and mentions the emergency number.
+3. **Code checks that a file is attached** (`Request` node), and the type is one of JPG/PNG/WEBP/HEIC/PDF, under 15 MB.
+4. **Lab reports are read twice; a failed second read fails closed.** If the second read cannot be had (after one retry),
+   the Router rejects and the patient is asked to try again: a lab report is never explained from one unchecked read. This
+   fired for real on the blurred LAB-001 (first read potassium 5.5, true 6.8).
+5. **The Safety ⇄ Writer loop** is unrolled into nodes with one back-edge: final check fails → rewrite with the failed
+   rules (max 2) → `code_only`; judge unavailable → `code_only` at once (tested as a state machine, including the worst case
+   of 3 model calls then `code_only`).
+6. **`confirm` = "send a clearer photo"**, not a YES/NO conversation: a conversational state ("reply YES") would need
+   storage of an unconfirmed document. Safer and simpler; it is a product limit, not a bug.
+7. **Consent is explicit: `/remember`** (not `/start`). `/start` and `/help` only inform; nothing is stored until the patient
+   asks. `user_hash` = SHA-256(Telegram id + `USER_HASH_SECRET`) computed in code; the raw id is not kept. `/delete` says the
+   truth from the database count.
+8. **Secrets in the workflows** are placeholders (`__TELEGRAM_BOT_TOKEN__`, `__USER_HASH_SECRET__`) that
+   `n8n_local_setup.py` fills in at import; the files in git never contain a secret (a test checks it).
+
+*Problems found by running it for real.*
+| Problem seen | Cause | Fix |
+| --- | --- | --- |
+| `SW_Reader` read a **fixed file from disk** (`RX-001.png`) whatever the caller sent | P2's test harness left in the workflow: MAIN could never have worked, and a missing file would have explained somebody else's prescription | the Reader reads the attached binary; the disk file only with an explicit `test_file`; no file at all = error (never a sample document) |
+| `SW_Voice` always spoke **one fixed sentence** (a leftover `Set` node) | test value in the node | it speaks the `voice_script` it receives |
+| `setup.py` did not import the Reader and the Voice at all (and deleted them) | they were never in the list | added, with their credentials (`Gemini - key 4`, `Gemini TTS - key 1` as a header credential) |
+| First lab report: **"please check"** for all 11 rows | Reader prompt names no keys; the model wrote `result`/numbers as text; its thinking tokens used the 4,096-token cap | prompt v3 (`prompts/READER.md`), cap 16,384, tolerant Code node: usable keys 2/5 → 4/4 |
+| `n8n execute` of the poller killed the hand-off to `MAIN` | the CLI process exits when the poller ends, and the poller does not wait for `MAIN` | test through the running n8n; `MAIN` is tested directly via `SW_Pipeline` |
+| Poll executions stayed "running" with `saveDataSuccessExecution: none` | n8n 2.43.7 behaviour | not used; long polling gives only 3 executions a minute |
+
+*Not done / limits.* The live Telegram round trip (needs you: section below); the format of the voice note (the TTS gives WAV,
+sent with `sendAudio`; Telegram may show it as a file); the 12-document extraction re-measurement through n8n (limit of
+`gemini-3.8-flash`: 20 requests a day per key); `/remember` + two lab reports through the bot (the flow is verified in
+`TEST - Lab with history`). n8n keeps the data of each execution for 14 days by default: it contains the patient's document
+and values. Before a real use, set `EXECUTIONS_DATA_PRUNE` / shorter retention (SETUP.md).
+
 **Open items for P3:** `drugs_fixed` (strategy A, 1,377 chunks) is not in Qdrant yet — it needs ~1,400 more
 Gemini embeddings (free tier = 1,000/day). It is only needed for the A-vs-B retrieval evaluation (P6), so it is
 loaded when we get there (`python scripts/pharmacist/load_qdrant.py drugs_fixed`, resumes by itself).
@@ -268,3 +320,8 @@ From Person 2 (18 Oct). Recommendation in brackets — decide together, then upd
 2. Where does PRN go? *(keep in `frequency`, e.g. "BID PRN"; the Pharmacist code expands it to "as needed")*
 3. No field for "with meals" / "before breakfast". *(add `instructions: string|null` per drug — it matters clinically)*
 4. Unit spelling varies (k/mm³ vs 10^3/mm3). *(normalise in code; already done in the Router, P4 will do it in the Lab code)*
+
+**Decided by P1 on 18 Oct (to confirm at the freeze meeting):** 1 verbatim, 2 PRN stays in `frequency`, 4 normalise in code — all
+adopted and checked end to end. 3 (`instructions` field) **deferred**: it changes contract A and the Reader prompt (a new
+extraction measurement); the label-based `how_to_take` already says "take with meals or milk" when the label does. Details
+in `docs/10` §8.

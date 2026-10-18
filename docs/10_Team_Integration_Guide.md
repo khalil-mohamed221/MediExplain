@@ -52,8 +52,10 @@ Field-by-field shapes: `contracts/README.md` and `contracts/examples/<piece>/`. 
 | `SW_Safety` | P5 | `{mode:"pre", route, facts}` or `{mode:"final", text, voice_script, facts: S1}` | **S1** `{urgent, urgent_lines, route, facts}` / **S2** `{pass, failed_rules[], judge}` | ✅ built from asma's design: code rules + judge v8; 15/15 verdicts, 0/5 false alarms |
 | `SW_Writer` | P5 | S1 + `feedback[]` (+ `code_only`) | **W** `{text (HTML ~180 words), voice_script (≤ ~60 s), writer}` | ✅ v7: model writes words, code writes doses/values/disclaimer; real violations v6 4/8 → v7 0/8 |
 | `SW_Voice` | P2 | `{voice_script}` | binary `audio` (WAV) | ✅ merged (Gemini TTS) |
-| `MAIN` | P1 | Telegram update | Telegram messages | ⬜ |
-| `ERR — Error handler` | P1 | any failure | message to patient + log | ⬜ |
+| `SW_Pipeline` | P1 | `{kind, user_hash?, file (binary)?}` | `{reply_html, voice_script?, outcome, route, writer, rewrites, urgent, has_audio}` + binary `audio` | ✅ all the logic of the bot without Telegram; 85 code tests; RX-001, RX-002, LAB-001 (PNG, PDF) run end to end |
+| `MAIN — MediExplain` | P1 | one Telegram update | Telegram messages (text, then voice) | ✅ built; the live Telegram round trip is the one thing not yet tested |
+| `MAIN — Poller` | P1 | (schedule) | hands each new Telegram message to MAIN | ✅ long polling every 20 s; **inactive until you switch it on** (SETUP.md §8b) |
+| `ERR — Error handler` | P1 | any crash | a line in `error_log` (no patient data); MAIN also apologises to the patient | ✅ |
 | `ING — Lab guides` | P4 | manual click | Qdrant `lab_guides` | ✅ `lab_guides` loaded (171 points, `python scripts/lab/load_lab_guides.py`); the n8n workflow (reworked from lotussiem's draft on `p6-evaluation`) reaches Google, its last steps are retested after the embedding quota resets |
 | `EVAL — Retrieval` | P6 | manual click | metrics file | ⬜ |
 
@@ -155,15 +157,15 @@ Retrieval evaluation needs the Qdrant collections above; use the same query embe
 **Reader (P2).** Your outputs are consumed by the Router and by the lab rules: keep `confidence` per item and
 `null` for unreadable fields. Open decisions for you: §8.
 
-## 8. Open decisions (contract freeze) — need the whole team
+## 8. Open decisions (contract freeze) — decided by P1 on 18 Oct, to confirm with the whole team
 
 | # | Question | Recommendation |
 | - | -------- | -------------- |
-| 1 | dose verbatim ("1 tab") or expanded ("1 tablet")? | verbatim — the safety rule compares it with what the doctor wrote |
-| 2 | where does PRN go? | stay in `frequency` ("BID PRN"); the Pharmacist code expands it to "as needed" |
-| 3 | no field for "with meals" / "before breakfast" | add `instructions: string\|null` per drug |
-| 4 | unit spelling varies between reads | normalise in code (done in Router and lab rules) |
-| 5 | Router input now accepts `second_read`; Pharmacist drug may carry `error:"agent_failed"` | already documented in `contracts/README.md` §5, §7 |
+| 1 | dose verbatim ("1 tab") or expanded ("1 tablet")? | **DECIDED: verbatim** — the safety rule compares it with what the doctor wrote; checked end to end ("1 tab", "1 capsule" printed word for word in RX-001/RX-002) |
+| 2 | where does PRN go? | **DECIDED: stays in `frequency`** ("BID PRN"); the Pharmacist code expands it: the ibuprofen line reads "1 tab twice a day as needed" |
+| 3 | no field for "with meals" / "before breakfast" | **DEFERRED, not added**: it would change contract A and the Reader prompt, which must then be re-measured; the label-based `how_to_take` already carries "take with meals or milk" when the label says so. Revisit if time remains after the evaluation |
+| 4 | unit spelling varies between reads | **DECIDED: normalise in code** (done in the Router and the lab rules) |
+| 5 | Router input now accepts `second_read`; Pharmacist drug may carry `error:"agent_failed"` | already documented in `contracts/README.md` §5, §7; MAIN now produces `second_read` for every lab report |
 
 ## 9. Who to ask
 

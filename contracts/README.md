@@ -68,6 +68,17 @@ which are also the single source of truth for the stubs (`python scripts/make_st
      `scripts/dev/n8n_local_setup.py`; also in `sql/init/`).
    - n8n credential `Postgres - mediexplain` (id `postgresMediexplain`); sub-workflow ids `swLab`, `swHistory`.
 
+10. **MAIN / `SW_Pipeline` (new, 18 Oct; MAIN is not in the master plan's contract list).** Contracts A, R, B, C, S1, S2, W and
+    the History messages are unchanged. `SW_Pipeline` input: `{kind, user_hash?, mime_type?}` + the file as binary property `data`;
+    `kind` is one of `file`, `start`, `help`, `remember`, `delete`, `text`, `unsupported`, `file_too_big`, `bad_file_type`. Output:
+    `{reply_html, outcome, ...}`; for a document also `voice_script, route, writer, rewrites, urgent, has_audio` and the binary `audio`.
+    - `SW_Reader` takes the attached binary `data` (an optional `test_file` path reads a file from `test_set/` for tests). No file
+      at all gives `{error: "no_file"}`.
+    - `MAIN` calls the Reader once, once more on a failure, and a **second time for every lab report** (`second_read`); if the second
+      read cannot be had the Router is given an error and rejects (fail closed).
+    - `user_hash` is passed to `SW_Lab` for every lab report; History stores only for a user who sent `/remember`.
+    - The text typed by the patient and the photo caption are never passed to a model.
+
 ## Handoff checklist (copy from master plan section 7)
 
 Before asking Person 1 to merge your real sub-workflow:

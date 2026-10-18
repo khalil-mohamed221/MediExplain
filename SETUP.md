@@ -39,10 +39,10 @@ Open `.env` in an editor and fill in. **`.env` is git-ignored: never commit it, 
 | `N8N_ENCRYPTION_KEY` | a long random string (`python -c "import secrets;print(secrets.token_hex(24))"`). **Keep the same one forever** — n8n encrypts credentials with it |
 | `WEBHOOK_URL` | `http://localhost:5678/` for local work (the public address only matters for Telegram) |
 | `N8N_PORT`, `QDRANT_PORT` | the ports on **your** machine. Defaults 5678 / 6333. If another program uses them (error "port is already allocated") choose others, e.g. 5679 / 6334 |
-| `GEMINI_API_KEY`, `GEMINI_API_KEY2`, `GEMINI_API_KEY3` | your Gemini key(s). Only the first is required |
+| `GEMINI_API_KEY`, `GEMINI_API_KEY2` ... `GEMINI_API_KEY4` | your Gemini key(s). Only the first is required; the setup creates one credential per key. Reader = key 4, Voice and Writer/Safety = key 1, Pharmacist chat = key 2, Lab and embeddings = key 3 (a workflow that names a key you do not have uses an existing one) |
 | `OPENFDA_API_KEY` | optional |
-| `TELEGRAM_BOT_TOKEN` | only Person 1 (not needed for any step below) |
-| `USER_HASH_SECRET` | any secret word (used to hash the Telegram id) |
+| `TELEGRAM_BOT_TOKEN` | only for the live bot (section 8b); the tests need none. If the token ever leaks: BotFather → `/revoke`, paste the new one here, run the setup again |
+| `USER_HASH_SECRET` | any secret word (used to hash the Telegram id). Needed by `MAIN`; change it and every stored history is orphaned |
 
 The check that the file is readable: `docker compose config --quiet` prints nothing when it is fine; an error
 mentioning a line number means that line is not `NAME=value`.
@@ -73,10 +73,16 @@ python scripts/dev/n8n_local_setup.py
 ```
 
 It **deletes all workflows and credentials of your local n8n** (a dev database — never run it on a shared server),
-then creates the credentials `Gemini - key 1…3` (from `.env`) and `Qdrant - local`, imports `SW_Router`,
-`SW_Pharmacist`, `SW_Safety`, `SW_Writer`, `SW_History`, `SW_Lab` and the baselines `EVAL_Writer_v6`, `EVAL_Lab_v1`, and
-**publishes** them; it also imports `ING_Lab_guides` (a manual workflow, not published), applies the database migrations
-in `sql/migrations/`, and adds the `TEST -` / `EVAL -` workflows. You should see 20 workflows in the screen.
+then creates the credentials `Gemini - key 1…N` (from `.env`), `Qdrant - local`, `Postgres - mediexplain`, `Telegram - MediExplain`
+and `Gemini TTS - key 1` (header auth for the voice), imports `SW_Reader`, `SW_Router`, `SW_Pharmacist`, `SW_Safety`,
+`SW_Writer`, `SW_History`, `SW_Lab`, `SW_Voice`, `SW_Pipeline`, `MAIN - MediExplain`, `ERR - Error handler` and the baselines
+`EVAL_Writer_v6`, `EVAL_Lab_v1`, and **publishes** them; it also imports `ING_Lab_guides` (manual) and `MAIN - Poller` (the live bot,
+**not active**: you switch it on, section 8b), applies the database migrations in `sql/migrations/`, and adds the `TEST -` /
+`EVAL -` workflows. You should see 32 workflows in the screen. The two secrets `MAIN` needs are written into the imported copies
+only (the files in git hold placeholders). Everything takes several minutes.
+
+To reload **one** workflow after changing it (about 15 seconds, keeps everything else):
+`python scripts/dev/n8n_local_setup.py --only SW_Reader` (names without `.json`; several allowed).
 
 Manual alternative (UI): Workflows → ⋯ → Import from file → pick the JSON; then open each Gemini/Qdrant node and
 choose your credential. A sub-workflow must be **published** (top right) before another workflow can call it.
@@ -130,6 +136,8 @@ says "Daily quota used up", run it again later.
 | `node scripts/lab/test_lab_rules.js` | `pass 18`, `fail 0` |
 | `node scripts/safety/test_safety_writer.js` | 61 × `PASS`, then `all passed` |
 | `node scripts/lab/test_sw_lab.js` | 44 × `PASS`, then `all passed` (SW_Lab, SW_History, ING code) |
+| `node scripts/main/test_main.js` | 85 × `PASS`, then `all passed` (MAIN, poller, SW_Pipeline, ERR, Reader/Voice fixes) |
+| `python eval/main/score_pipeline.py` | `72/72 checks passed` (the saved end-to-end runs, see `eval/main/README.md`) |
 | `python eval/lab/check_history.py` | 18 × `PASS` (the saved History / Lab+History runs) |
 | `python eval/lab/score_lab.py v1 v2` | the Lab prompt v1 vs v2 table |
 | `python scripts/safety/run_eval.py score` | the Safety/Writer tables from the saved runs (v6 vs v7, final check 15/15) |
@@ -157,6 +165,30 @@ Safety + Writer: open `TEST - Safety + Writer (LAB-001, RX-002)` → Execute wor
 minutes and 10–16 Gemini calls each): `python scripts/safety/run_eval.py pipeline_v7` (also `pipeline_v6`,
 `final_check`).
 
+### 8b. The Telegram bot
+
+The bot is the workflow `MAIN - Poller`: every 20 seconds it asks Telegram for new messages (Telegram answers at once when one
+arrives) and hands each to `MAIN - MediExplain`. It needs **internet only** — no tunnel, no public address, no `WEBHOOK_URL`.
+
+1. `TELEGRAM_BOT_TOKEN` and `USER_HASH_SECRET` in `.env`, then `python scripts/dev/n8n_local_setup.py`.
+2. Check the token without printing it: `python -c "import re,urllib.request;t=re.search(r'TELEGRAM_BOT_TOKEN=(.*)',open('.env').read()).group(1).strip();print(urllib.request.urlopen(f'https://api.telegram.org/bot{t}/getMe').read()[:80])"` should print `{"ok":true,...`.
+3. **Switch the bot on:** open `MAIN - Poller` in n8n → toggle **Active** (top right). Or from the terminal:
+   `docker compose exec -e N8N_RUNNERS_BROKER_PORT=5699 n8n n8n publish:workflow --id=mainPoller`, then `docker compose restart n8n`.
+   It stays on after restarts. **Switch it off** with the same toggle (or `n8n unpublish:workflow --id=mainPoller`, then restart).
+4. In Telegram: open your bot, send `/start`; then a photo or a PDF of `test_set/documents/RX-001.png`.
+   You should get "Got it. I am reading your document now ...", then the explanation (about 1.5–2.5 minutes for a prescription),
+   then a voice note. Commands: `/start` `/help` (what it does), `/remember` (keep my lab values for trends), `/delete` (erase).
+5. Look at what happened: n8n → Executions (`MAIN - MediExplain`, `SW_Pipeline`). Crashes: `error_log` table
+   (`docker compose exec postgres psql -U <PG_USER> -d mediexplain -c "select * from error_log order by id desc limit 5"`).
+
+Without Telegram, the same logic runs from the `TEST - Pipeline: ...` workflows (files from `test_set/documents/`):
+`python eval/main/run_pipeline.py commands` (no model) or `RX001`, `RX002`, `LAB001`, `LAB001pdf`, `bad` (each uses the models).
+
+**Privacy to know:** the bot's own database stores nothing unless the patient sends `/remember` (then only lab values, never
+the photo). But **n8n keeps the data of every execution** (the document, the values, the messages) for 14 days by default.
+For anything beyond a demo set `EXECUTIONS_DATA_MAX_AGE` (hours) in `docker-compose.yml`, or switch execution saving off for
+`MAIN` and `SW_Pipeline` (workflow settings).
+
 ## 9. Everyday commands
 
 | I want to… | Command |
@@ -165,6 +197,7 @@ minutes and 10–16 Gemini calls each): `python scripts/safety/run_eval.py pipel
 | rebuild `SW_Lab.json` / `SW_History.json` / `ING_Lab_guides.json` after changing `prompts/LAB.md`, a Code file or the corpus | `python scripts/lab/build_sw_lab.py`, then `python scripts/dev/n8n_local_setup.py` |
 | load the `lab_guides` collection | `python scripts/lab/load_lab_guides.py` |
 | rebuild `SW_Safety.json` / `SW_Writer.json` after changing a prompt card or Code file | `python scripts/safety/build_sw_safety_writer.py`, `node scripts/safety/make_eval_cases.js`, then `python scripts/dev/n8n_local_setup.py` |
+| rebuild `SW_Pipeline.json` / `MAIN_*.json` / `ERR_*.json` after changing a Code file | `python scripts/main/build_main.py`, `node scripts/main/test_main.js`, then `python scripts/dev/n8n_local_setup.py --only SW_Pipeline MAIN_MediExplain` |
 | re-generate the 7 stub workflows | `python scripts/make_stubs.py` |
 | rebuild the lab rules code from the CSV tables | `python scripts/lab/build_lab_code.py` |
 | back up a collection | `python scripts/dev/qdrant_snapshot.py save <collection>` |
@@ -197,6 +230,8 @@ minutes and 10–16 Gemini calls each): `python scripts/safety/run_eval.py pipel
 | a run hangs for many minutes | a Google call that never answers | workflows carry `executionTimeout` (10 min); stop with `docker compose restart n8n` |
 | Qdrant collection missing / empty | not loaded yet | section 6 |
 | `Access to the file is not allowed` (Read/Write Files node) | n8n may only read `/home/node/test_set` | already configured in `docker-compose.yml` |
+| the bot does not answer | the poller is not **Active**, the token is wrong/revoked, or n8n is stopped | section 8b step 2 and 3; `getUpdates` answers 409 if somebody registered a webhook for this bot: `https://api.telegram.org/bot<token>/deleteWebhook` |
+| the bot says "I could not read your document right now" for a clear photo | the Reader's key hit its limit (`gemini-3.8-flash`: 20 requests a day per key), or the model returned broken JSON twice | wait, or point the Reader at another key (credential in `SW_Reader`); a lab report uses 2 requests |
 | 429 when loading the embeddings | free-tier embeddings 1,000/day/key (a batch of 40 texts counts as 40) | run the script again later, or add keys; do not re-run `ING_Lab_guides` repeatedly |
 | `password authentication failed for user "mediexplain"` (n8n Postgres node), but n8n itself works | you edited `PG_PASSWORD` / `N8N_ENCRYPTION_KEY` in `.env` **after** the containers were created: they keep the old values. `n8n_local_setup.py` uses the running container's password, so it works; **do not** `docker compose up --force-recreate` / change docker-compose and recreate: n8n would start with the new password and be locked out of its own database | put the old values back in `.env`, or (only if you accept losing the local data) `docker compose down -v` and start again |
 | the n8n CLI printed nothing readable for a workflow with embeddings | `--rawOutput` prints every vector (10 MB) | read the result in the screen, or check the Qdrant count |
@@ -210,5 +245,5 @@ its own — set `executionTimeout`; free-tier model limits are very different pe
 
 ## 13. Not built yet
 
-`MAIN` (Telegram), `EVAL — Retrieval`, `ERR — Error handler`. The seven stubs in `workflows/stubs/` fill the
-gaps so the whole chain can already be exercised.
+`EVAL — Retrieval` (P6). The live Telegram round trip is built but not yet tested by a person. The seven stubs in
+`workflows/stubs/` are no longer used by `MAIN`; they remain for a fast demo without any model.

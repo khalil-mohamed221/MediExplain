@@ -8,7 +8,7 @@ before/after comparison needs the "before".
 
 | Prompt | File | Versions | Before/after card with real data? |
 | --- | --- | --- | --- |
-| Reader | `READER.md` | v1–v2 | yes — v1 → v2 measured (extraction scorer, `eval/extraction/`) |
+| Reader | `READER.md` | v1–v3 | yes — v1 → v2 measured (extraction scorer, `eval/extraction/`); v3 (keys named in the prompt): usable key names 2/5 → 4/4, printed flag 0/5 → 4/4 (`eval/main/`) |
 | Router | `ROUTER.md` | v1 | rules in code (no LLM); real failure cases recorded, 25 tests |
 | Pharmacist | `PHARMACIST.md` | v1–v3 | yes — jargon 54 % → 10 %, label schedule leak 3/6 → 0/6 (`eval/pharmacist/`) |
 | Lab | `LAB.md` | v1–v2 | yes — v1 → v2: explains the opposite direction 5/17 → 0/18, names cancers 4/17 → 0/18 (`eval/lab/`) |

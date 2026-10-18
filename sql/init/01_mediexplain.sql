@@ -43,3 +43,15 @@ CREATE TABLE prescription_items (
   frequency   TEXT,
   duration    TEXT
 );
+
+-- Added by medo (Person 1): failures of MAIN / the workflows, one short line each, no patient data
+-- (same table as sql/migrations/003_error_log.sql).
+CREATE TABLE error_log (
+  id           SERIAL PRIMARY KEY,
+  occurred_at  TIMESTAMPTZ DEFAULT now(),
+  workflow     TEXT,
+  node         TEXT,
+  message      TEXT,
+  execution_id TEXT
+);
+CREATE INDEX idx_error_log_time ON error_log (occurred_at DESC);

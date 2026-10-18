@@ -12,9 +12,15 @@ What it does (docker container names from docker-compose, project "mediexplain")
         TEST - Safety + Writer (LAB-001, RX-002) / EVAL - Safety + Writer v7, v6 / EVAL - Final check /
         TEST - History / TEST - Lab with history / EVAL - Lab explanations (v1, current)
      and ING_Lab_guides (manual: embeds the lab guides into Qdrant).
+     The bot itself: SW_Reader, SW_Voice, SW_Pipeline, MAIN - MediExplain, ERR - Error handler (published) and
+     MAIN - Poller (imported INACTIVE: it answers real Telegram messages as soon as it is active, so you switch it on
+     yourself). Two secrets are written into the imported copies only (never into git): the bot token and the hash secret.
+     Credentials also made from .env: "Telegram - MediExplain" and "Gemini TTS - key 1" (header auth for SW_Voice).
   4. restarts n8n.
 
-Usage:   python scripts/dev/n8n_local_setup.py
+Usage:   python scripts/dev/n8n_local_setup.py                      everything (about 10 minutes)
+         python scripts/dev/n8n_local_setup.py --only SW_Reader SW_Voice     only these workflow files (name without .json):
+                                                       replaces and republishes them, nothing else is touched (about 1 minute)
 Needs:   docker compose stack running (docker compose up -d), .env filled in.
 """
 import json
@@ -46,10 +52,16 @@ SUBS = {  # file -> fixed id
     "workflows/SW_History.json": "swHistory",
     "workflows/SW_Lab.json": "swLab",
     "workflows/eval/EVAL_Lab_v1.json": "evalLabV1",           # asma's Lab prompt v1, the "before"
+    "workflows/SW_Reader.json": "swReader",                   # P2: file -> contract A (takes the file MAIN attached)
+    "workflows/SW_Voice.json": "swVoice",                     # P2: voice_script -> audio
+    "workflows/SW_Pipeline.json": "swPipeline",               # everything the patient can do, without Telegram
+    "workflows/MAIN_MediExplain.json": "mainMediExplain",     # one Telegram update
+    "workflows/ERR_Error_handler.json": "errHandler",
 }
 # Run by hand with the "Execute workflow" button (manual trigger): imported, not published.
 MANUAL = {
     "workflows/ING_Lab_guides.json": "ingLabGuides",          # embeds the 171 MedlinePlus records into Qdrant lab_guides
+    "workflows/MAIN_Poller.json": "mainPoller",               # the live bot: switch it on in the n8n screen (Active)
 }
 
 
@@ -194,7 +206,94 @@ def lab_history_test():
     return chain("testLabHistory", "TEST - Lab with history (consent, 3 reports, /delete)", inputs, steps)
 
 
+PIPE_COLLECT = ("const ins = $('Inputs').all();\nreturn $input.all().map((r, i) => ({ json: { id: ins[i].json.id, "
+                "outcome: r.json.outcome, route: r.json.route, writer: r.json.writer, rewrites: r.json.rewrites, urgent: r.json.urgent, "
+                "has_audio: r.json.has_audio, audio_size: r.binary && r.binary.audio ? (r.binary.audio.fileSize || 'yes') : null, "
+                "reply_html: r.json.reply_html, voice_script: r.json.voice_script } }));")
+
+
+def pipeline_commands():
+    """SW_Pipeline without a document and without a model: commands, wrong inputs, /remember and /delete on the real database."""
+    a, b = "testhashCMD001", "testhashCMD002"
+    items = [{"id": "C01-start", "kind": "start"}, {"id": "C02-help", "kind": "help"}, {"id": "C03-text", "kind": "text"},
+             {"id": "C04-sticker", "kind": "unsupported"}, {"id": "C05-too-big", "kind": "file_too_big"},
+             {"id": "C06-wrong-type", "kind": "bad_file_type"},
+             {"id": "C07-file-not-attached", "kind": "file", "user_hash": a, "mime_type": "image/jpeg"},
+             {"id": "C08-remember", "kind": "remember", "user_hash": a}, {"id": "C09-remember-no-user", "kind": "remember"},
+             {"id": "C10-delete", "kind": "delete", "user_hash": a}, {"id": "C11-delete-again", "kind": "delete", "user_hash": a},
+             {"id": "C12-delete-nobody", "kind": "delete", "user_hash": b}, {"id": "C13-unknown-kind", "kind": "hack"}]
+    return chain("testPipelineCommands", "TEST - Pipeline: commands and wrong inputs (no model)", items,
+                 [("call", "Pipeline", "swPipeline"), ("code", "Collect", PIPE_COLLECT)])
+
+
+def pipeline_documents(wf_id, name, docs):
+    """SW_Pipeline on real files from test_set/documents (read inside the container). docs: [(id, file, user_hash|None)]."""
+    inputs = [{"id": i, "file": f, "user_hash": u} for i, f, u in docs]
+    nodes = [{"parameters": {}, "id": "00000000-0000-4000-8000-000000000001", "name": "Click Execute workflow",
+              "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0]},
+             {"parameters": {"jsCode": "return " + json.dumps([{"json": i} for i in inputs]) + ";"},
+              "id": "00000000-0000-4000-8000-000000000002", "name": "Inputs", "type": "n8n-nodes-base.code", "typeVersion": 2,
+              "position": [220, 0]},
+             {"parameters": {"fileSelector": "={{ '/home/node/test_set/documents/' + $json.file }}", "options": {}},
+              "id": "00000000-0000-4000-8000-000000000003", "name": "Read file", "type": "n8n-nodes-base.readWriteFile",
+              "typeVersion": 1.1, "position": [440, 0]},
+             {"parameters": {"jsCode": "const ins = $('Inputs').all();\nreturn $input.all().map((it, i) => ({ json: { kind: 'file', "
+                                       "user_hash: ins[i].json.user_hash || null }, binary: it.binary }));"},
+              "id": "00000000-0000-4000-8000-000000000004", "name": "As a Telegram file", "type": "n8n-nodes-base.code",
+              "typeVersion": 2, "position": [660, 0]},
+             {"parameters": {"source": "database", "workflowId": {"__rl": True, "value": "swPipeline", "mode": "id"},
+                             "mode": "each", "options": {}},
+              "id": "00000000-0000-4000-8000-000000000005", "name": "Pipeline", "type": "n8n-nodes-base.executeWorkflow",
+              "typeVersion": 1.2, "position": [880, 0]},
+             {"parameters": {"jsCode": PIPE_COLLECT}, "id": "00000000-0000-4000-8000-000000000006", "name": "Collect",
+              "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1100, 0]}]
+    names = [n["name"] for n in nodes]
+    conns = {a: {"main": [[{"node": b, "type": "main", "index": 0}]]} for a, b in zip(names, names[1:])}
+    return {"id": wf_id, "name": name, "active": False, "settings": {"executionOrder": "v1", "executionTimeout": 1800},
+            "nodes": nodes, "connections": conns}
+
+
+
+def reimport(names):
+    """--only: re-import and republish a few workflows (file names without .json), keeping credentials and all else."""
+    env = env_values()
+    wanted = {rel: wf_id for rel, wf_id in {**SUBS, **MANUAL}.items() if Path(rel).stem in names}
+    missing = set(names) - {Path(r).stem for r in wanted}
+    if missing:
+        sys.exit(f"not a workflow of this project: {sorted(missing)}")
+    secrets = {"__TELEGRAM_BOT_TOKEN__": env.get("TELEGRAM_BOT_TOKEN"), "__USER_HASH_SECRET__": env.get("USER_HASH_SECRET")}
+    keys = [env[n] for n in ["GEMINI_API_KEY"] + [f"GEMINI_API_KEY{i}" for i in range(2, 10)] if env.get(n)]
+    tmp = Path(tempfile.mkdtemp(prefix="n8n_setup_"))
+    try:
+        run("docker", "exec", "-u", "root", N8N, "rm", "-rf", "/tmp/wf")
+        run("docker", "exec", N8N, "mkdir", "-p", "/tmp/wf")
+        for rel, wf_id in wanted.items():
+            w = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+            w["id"] = wf_id
+            text = json.dumps(w, ensure_ascii=False)
+            for n in range(len(keys) + 1, 10):
+                text = text.replace(f'"id": "geminiKey{n}"', f'"id": "geminiKey{(n - 1) % len(keys) + 1}"')
+            for k, v in secrets.items():
+                if v and k in text:
+                    text = text.replace(k, json.dumps(v)[1:-1])
+            (tmp / f"{wf_id}.json").write_text(text, encoding="utf-8")
+            docker_cp(tmp / f"{wf_id}.json", f"/tmp/wf/{wf_id}.json")
+        print("replaced:", n8n("import:workflow", "--separate", "--input=/tmp/wf").strip().splitlines()[-1])
+        for rel, wf_id in wanted.items():
+            if wf_id in SUBS.values():
+                n8n("publish:workflow", f"--id={wf_id}", broker_port=5699)
+        run("docker", "exec", "-u", "root", N8N, "rm", "-rf", "/tmp/wf")
+    finally:
+        for f in tmp.glob("*"):
+            f.unlink()
+        tmp.rmdir()
+    run("docker", "restart", N8N)
+    print("n8n restarted.")
+
+
 def main():
+    if "--only" in sys.argv:
+        return reimport(sys.argv[sys.argv.index("--only") + 1:])
     env = env_values()
     pg_user = env["PG_USER"]
     keys = [env[n] for n in ["GEMINI_API_KEY"] + [f"GEMINI_API_KEY{i}" for i in range(2, 10)] if env.get(n)]
@@ -220,6 +319,14 @@ def main():
                  for i, k in enumerate(keys, 1)]
         creds.append({"id": "qdrantCredential", "name": "Qdrant - local", "type": "qdrantApi",
                       "data": {"qdrantUrl": "http://qdrant:6333", "apiKey": ""}})
+        # SW_Voice calls the Gemini interactions endpoint with a header, not the Gemini node: key 1.
+        creds.append({"id": "geminiTtsKey1", "name": "Gemini TTS - key 1", "type": "httpHeaderAuth",
+                      "data": {"name": "x-goog-api-key", "value": keys[0]}})
+        if env.get("TELEGRAM_BOT_TOKEN"):
+            creds.append({"id": "telegramCredential", "name": "Telegram - MediExplain", "type": "telegramApi",
+                          "data": {"accessToken": env["TELEGRAM_BOT_TOKEN"], "baseUrl": "https://api.telegram.org"}})
+        else:
+            print("   note: TELEGRAM_BOT_TOKEN is not in .env: the bot cannot send or receive until you add it and re-run this script.")
         # The application database (patient history): same Postgres container, database "mediexplain".
         # User and password are read from the RUNNING n8n container, because that is what the database accepts: a
         # container keeps the environment it was created with, so after editing PG_PASSWORD in .env (without
@@ -240,10 +347,22 @@ def main():
         (tmp / "creds.json").unlink()
 
         # workflows
+        secrets = {"__TELEGRAM_BOT_TOKEN__": env.get("TELEGRAM_BOT_TOKEN"), "__USER_HASH_SECRET__": env.get("USER_HASH_SECRET")}
+        for k, v in secrets.items():
+            if not v:
+                print(f"   note: {k.strip('_')} is not in .env: the workflows that need it will refuse to run.")
         for rel, wf_id in {**SUBS, **MANUAL}.items():
-            w = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            w = json.loads(text)
             w["id"] = wf_id
-            (tmp / f"{wf_id}.json").write_text(json.dumps(w, ensure_ascii=False), encoding="utf-8")
+            text = json.dumps(w, ensure_ascii=False)
+            # A workflow may name "Gemini - key 4" while .env holds fewer keys: use an existing one rather than fail.
+            for n in range(len(keys) + 1, 10):
+                text = text.replace(f'"id": "geminiKey{n}"', f'"id": "geminiKey{(n - 1) % len(keys) + 1}"')
+            for k, v in secrets.items():
+                if v and k in text:
+                    text = text.replace(k, json.dumps(v)[1:-1])
+            (tmp / f"{wf_id}.json").write_text(text, encoding="utf-8")
         ex = ROOT / "contracts" / "examples"
         reader_lab = json.loads((ex / "reader" / "expected_output_lab.json").read_text(encoding="utf-8"))
         router_in = json.loads((ex / "router" / "input.json").read_text(encoding="utf-8"))
@@ -266,7 +385,13 @@ def main():
                         [("call", "Safety final", "swSafety"),
                          ("code", "Collect", "const ins = $('Inputs').all();\nreturn $input.all().map((f, i) => "
                                              "({ json: { id: ins[i].json.id, final: f.json } }));")])]
-        tests += [history_tests(), lab_history_test()]
+        tests += [history_tests(), lab_history_test(), pipeline_commands(),
+                  pipeline_documents("testPipeRX001", "TEST - Pipeline: prescription RX-001 (model)", [("RX-001", "RX-001.png", None)]),
+                  pipeline_documents("testPipeRX002", "TEST - Pipeline: prescription RX-002 (model)", [("RX-002", "RX-002.png", None)]),
+                  pipeline_documents("testPipeLAB001", "TEST - Pipeline: lab report LAB-001 (model)", [("LAB-001", "LAB-001.png", "testhashPIPE001")]),
+                  pipeline_documents("testPipeLAB001pdf", "TEST - Pipeline: lab report as PDF (model)", [("LAB-001-pdf", "LAB-001.pdf", None)]),
+                  pipeline_documents("testPipeBad", "TEST - Pipeline: blurred photos (model)",
+                                     [("RX-001-blur", "bad_photos/RX-001_blur.jpg", None), ("LAB-001-blur", "bad_photos/LAB-001_blur.jpg", None)])]
         lab_cases = json.loads((ROOT / "eval" / "lab" / "cases" / "lab_cases.json").read_text(encoding="utf-8"))
         lab_collect = ("const ins = $('Inputs').all();\nreturn $input.all().map((r, i) => "
                        "({ json: { id: ins[i].json.id, contract_c: r.json } }));")
@@ -284,6 +409,7 @@ def main():
         print("3.", n8n("import:workflow", "--separate", "--input=/tmp/wf").strip().splitlines()[-1])
         for wf_id in SUBS.values():
             n8n("publish:workflow", f"--id={wf_id}", broker_port=5699)
+        run("docker", "exec", "-u", "root", N8N, "rm", "-rf", "/tmp/wf")      # the imported copies hold the two secrets
     finally:
         for f in tmp.glob("*"):
             f.unlink()

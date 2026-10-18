@@ -1,0 +1,84 @@
+{
+  "workflow": "testPipelineCommands",
+  "seconds_total": 9.0,
+  "cases": [
+    {
+      "id": "C01-start",
+      "outcome": "start",
+      "audio_size": null,
+      "reply_html": "<b>Hello, I am MediExplain.</b>\n\nSend me a photo or a PDF of a prescription or a lab report and I will explain it in plain English, as a message and as a voice note.\n\n• I do not diagnose anything and I never change a dose. Always follow your doctor or pharmacist.\n• To read your document I send it to Google's Gemini AI service.\n• My own database stores nothing about you unless you send /remember. Then I keep the values of your lab reports (not the photos) so I can show what changed since last time. Send /delete at any time to erase everything I stored about you.\n\nSend /help to see this again."
+    },
+    {
+      "id": "C02-help",
+      "outcome": "help",
+      "audio_size": null,
+      "reply_html": "<b>Hello, I am MediExplain.</b>\n\nSend me a photo or a PDF of a prescription or a lab report and I will explain it in plain English, as a message and as a voice note.\n\n• I do not diagnose anything and I never change a dose. Always follow your doctor or pharmacist.\n• To read your document I send it to Google's Gemini AI service.\n• My own database stores nothing about you unless you send /remember. Then I keep the values of your lab reports (not the photos) so I can show what changed since last time. Send /delete at any time to erase everything I stored about you.\n\nSend /help to see this again."
+    },
+    {
+      "id": "C03-text",
+      "outcome": "text",
+      "audio_size": null,
+      "reply_html": "I can only explain a prescription or a lab report, from a photo or a PDF. Please send one.\n\nI cannot answer questions about doses, about stopping or changing a medicine, or about what a result means for your health. Please ask your doctor or pharmacist. If you feel very unwell, call your doctor or your local emergency number right away."
+    },
+    {
+      "id": "C04-sticker",
+      "outcome": "unsupported",
+      "audio_size": null,
+      "reply_html": "I can only read photos and PDF files of a prescription or a lab report. Please send one of those."
+    },
+    {
+      "id": "C05-too-big",
+      "outcome": "file_too_big",
+      "audio_size": null,
+      "reply_html": "That file is too big for me (the limit is 15 MB). Please send a smaller photo or a PDF."
+    },
+    {
+      "id": "C06-wrong-type",
+      "outcome": "bad_file_type",
+      "audio_size": null,
+      "reply_html": "I can read photos (JPG or PNG) and PDF files only. Please send one of those."
+    },
+    {
+      "id": "C07-file-not-attached",
+      "outcome": "download_failed",
+      "audio_size": null,
+      "reply_html": "I could not download that file from Telegram. Please send it again."
+    },
+    {
+      "id": "C08-remember",
+      "outcome": "remember",
+      "audio_size": null,
+      "reply_html": "Done. From now on I will keep the values of your lab reports (not the photos), so I can tell you what changed since last time. Reports you sent before are not saved. Send /delete whenever you want me to erase it all."
+    },
+    {
+      "id": "C09-remember-no-user",
+      "outcome": "unsupported",
+      "audio_size": null,
+      "reply_html": "I can only read photos and PDF files of a prescription or a lab report. Please send one of those."
+    },
+    {
+      "id": "C10-delete",
+      "outcome": "delete",
+      "audio_size": null,
+      "reply_html": "Done. You had no saved lab results, and I removed your choice to keep them. I now store nothing about you."
+    },
+    {
+      "id": "C11-delete-again",
+      "outcome": "delete_nothing",
+      "audio_size": null,
+      "reply_html": "I had nothing stored about you, so there was nothing to delete."
+    },
+    {
+      "id": "C12-delete-nobody",
+      "outcome": "delete_nothing",
+      "audio_size": null,
+      "reply_html": "I had nothing stored about you, so there was nothing to delete."
+    },
+    {
+      "id": "C13-unknown-kind",
+      "outcome": "unsupported",
+      "audio_size": null,
+      "reply_html": "I can only read photos and PDF files of a prescription or a lab report. Please send one of those."
+    }
+  ]
+}

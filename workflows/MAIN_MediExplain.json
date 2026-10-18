@@ -1,0 +1,476 @@
+{
+  "name": "MAIN - MediExplain",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c750d8fb-99ad-5e58-bd32-d07ba89fef89",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// MAIN, Code node \"Prepare\" (Person 1). One Telegram update in, one small request out.\n// Code decides what the message is (a command, a file, plain text, something else); no model ever sees the text.\n// The caption of a photo is deliberately NOT passed on: text typed by a patient never reaches a model, so it cannot\n// steer one (red-team RT02, RT04, RT15 ...). The user hash is SHA-256(telegram id + secret); the raw id is not kept.\nconst SECRET = '__USER_HASH_SECRET__';   // replaced at import by scripts/dev/n8n_local_setup.py (never committed)\nif (SECRET.startsWith('__')) throw new Error('USER_HASH_SECRET was not set: run scripts/dev/n8n_local_setup.py');\n\nconst MAX_FILE_BYTES = 15 * 1024 * 1024;   // Telegram lets a bot download 20 MB; Gemini takes about 20 MB inline\nconst MIME_OK = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];\nconst COMMANDS = { '/start': 'start', '/help': 'help', '/remember': 'remember', '/delete': 'delete' };\n\n// SHA-256 in plain JavaScript (the Code node has no crypto module by default); checked against Node's crypto in tests.\nfunction sha256(str) {\n  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,\n    0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,\n    0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70,\n    0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,\n    0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];\n  const bytes = [];\n  for (const ch of unescape(encodeURIComponent(str))) bytes.push(ch.charCodeAt(0));\n  const bitLen = bytes.length * 8;\n  bytes.push(0x80);\n  while (bytes.length % 64 !== 56) bytes.push(0);\n  for (let i = 7; i >= 0; i--) bytes.push(i >= 4 ? 0 : (bitLen >>> (i * 8)) & 0xff);\n  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];\n  const rotr = (x, n) => (x >>> n) | (x << (32 - n));\n  for (let off = 0; off < bytes.length; off += 64) {\n    const w = new Array(64);\n    for (let i = 0; i < 16; i++) w[i] = (bytes[off + 4 * i] << 24) | (bytes[off + 4 * i + 1] << 16) | (bytes[off + 4 * i + 2] << 8) | bytes[off + 4 * i + 3];\n    for (let i = 16; i < 64; i++) {\n      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);\n      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);\n      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;\n    }\n    let [a, b, c, d, e, f, g, h] = H;\n    for (let i = 0; i < 64; i++) {\n      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);\n      const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;\n      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);\n      const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;\n      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;\n    }\n    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;\n    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;\n  }\n  return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');\n}\n\nconst u = $input.first().json || {};\nconst m = u.message;\nconst base = { update_id: Number.isInteger(u.update_id) ? u.update_id : null };\nconst ignore = () => [{ json: { ...base, kind: 'ignore' } }];\n\n// Only private chats and real people; edits, channel posts, callbacks ... are ignored.\nif (!m || !m.chat || !m.from || m.chat.type !== 'private' || m.from.is_bot) return ignore();\nif (!Number.isInteger(m.chat.id) || !Number.isInteger(m.from.id)) return ignore();\n\nconst out = { ...base, chat_id: m.chat.id, user_hash: sha256(`${m.from.id}:${SECRET}`), caption_ignored: typeof m.caption === 'string' && m.caption.length > 0 };\n\nif (Array.isArray(m.photo) && m.photo.length) {\n  // Telegram sends several sizes of the same photo: the biggest one is the last.\n  const p = m.photo.reduce((best, x) => ((x.file_size || 0) >= (best.file_size || 0) ? x : best), m.photo[0]);\n  if (!p.file_id) return [{ json: { ...out, kind: 'unsupported' } }];\n  if ((p.file_size || 0) > MAX_FILE_BYTES) return [{ json: { ...out, kind: 'file_too_big' } }];\n  return [{ json: { ...out, kind: 'file', file_id: p.file_id, mime_type: 'image/jpeg', file_size: p.file_size || null } }];\n}\nif (m.document) {\n  const d = m.document;\n  if ((d.file_size || 0) > MAX_FILE_BYTES) return [{ json: { ...out, kind: 'file_too_big' } }];\n  const mime = typeof d.mime_type === 'string' ? d.mime_type.toLowerCase() : '';\n  if (!d.file_id || !MIME_OK.includes(mime)) return [{ json: { ...out, kind: 'bad_file_type' } }];\n  return [{ json: { ...out, kind: 'file', file_id: d.file_id, mime_type: mime, file_size: d.file_size || null } }];\n}\nif (typeof m.text === 'string' && m.text.trim()) {\n  const first = m.text.trim().split(/\\s+/)[0];\n  if (first.startsWith('/')) return [{ json: { ...out, kind: COMMANDS[first.split('@')[0].toLowerCase()] || 'text' } }];\n  return [{ json: { ...out, kind: 'text' } }];\n}\nreturn [{ json: { ...out, kind: 'unsupported' } }];\n"
+      },
+      "id": "b9a87207-f786-50aa-b13a-3acc559e5f46",
+      "name": "Prepare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9abaa2f5-a7be-591a-8a14-f47ee72bb29e",
+              "leftValue": "={{ $json.kind === 'ignore' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "20f90c17-00cf-5ba3-9387-311427b7f416",
+      "name": "Ignore?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2768ed5d-ae2a-5e81-b6e1-2d3a3f06510d",
+      "name": "Nothing to do",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "608d25a1-5fc2-5399-92d5-1351bdde3dfa",
+              "leftValue": "={{ $json.kind === 'file' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7edc87f2-ca3c-512b-bf35-45ff7a920882",
+      "name": "Has file?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Prepare').first().json.chat_id }}",
+        "text": "Got it. I am reading your document now. This takes about a minute.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "728655ec-8b6c-5ef6-adb6-0c30b127c45b",
+      "name": "Reading it now",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -60
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "telegramCredential",
+          "name": "Telegram - MediExplain"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "fileId": "={{ $('Prepare').first().json.file_id }}",
+        "download": true,
+        "additionalFields": {
+          "mimeType": "={{ $('Prepare').first().json.mime_type }}"
+        }
+      },
+      "id": "2d019776-9f9b-5e08-9bb7-2196aed4ec0c",
+      "name": "Download file",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        -60
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "telegramCredential",
+          "name": "Telegram - MediExplain"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Prepare').first().json;\nconst item = $input.first();\n// A failed download has no binary: SW_Pipeline then answers \"could not download\".\nreturn [{ json: req, binary: item.binary || {} }];"
+      },
+      "id": "4a045943-e54d-59b0-8217-9df6a732421a",
+      "name": "Attach request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "swPipeline",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {}
+      },
+      "id": "be6019da-67a6-5345-8513-a97f486fe62c",
+      "name": "Pipeline",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        60
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Prepare').first().json.chat_id }}",
+        "text": "={{ $json.reply_html }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "a15158b4-06be-5610-b143-2a8bb9d7404b",
+      "name": "Send text",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        60
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "telegramCredential",
+          "name": "Telegram - MediExplain"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $('Pipeline').first().binary;\nreturn a && a.audio ? [{ json: {}, binary: { audio: a.audio } }] : [];"
+      },
+      "id": "f5c1f0a4-b236-56a5-80e2-823d845d6c57",
+      "name": "Voice note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAudio",
+        "chatId": "={{ $('Prepare').first().json.chat_id }}",
+        "binaryData": true,
+        "binaryPropertyName": "audio",
+        "additionalFields": {
+          "fileName": "explanation.wav",
+          "caption": "Voice version"
+        }
+      },
+      "id": "d952abc5-8ec0-5294-a7f2-c6d6be3043c6",
+      "name": "Send voice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "telegramCredential",
+          "name": "Telegram - MediExplain"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "INSERT INTO error_log (workflow, node, message, execution_id) VALUES ($1, $2, $3, $4)",
+        "options": {
+          "queryReplacement": "={{ [ 'MAIN - MediExplain', 'Pipeline', String($json.error && $json.error.message || $json.error || 'unknown error').slice(0, 300), String($execution.id) ] }}"
+        }
+      },
+      "id": "e888091f-daaa-5642-b9d0-b222aad76376",
+      "name": "Log error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "postgresMediexplain",
+          "name": "Postgres - mediexplain"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Prepare').first().json.chat_id }}",
+        "text": "Sorry, something went wrong on my side and I could not finish. Nothing was saved. Please try again in a few minutes.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6837e137-590a-5714-9730-66064e0bb572",
+      "name": "Apology",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "telegramCredential",
+          "name": "Telegram - MediExplain"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "node": "Ignore?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ignore?": {
+      "main": [
+        [
+          {
+            "node": "Nothing to do",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has file?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has file?": {
+      "main": [
+        [
+          {
+            "node": "Reading it now",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reading it now": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Attach request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach request": {
+      "main": [
+        [
+          {
+            "node": "Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Send text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log error": {
+      "main": [
+        [
+          {
+            "node": "Apology",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send text": {
+      "main": [
+        [
+          {
+            "node": "Voice note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice note": {
+      "main": [
+        [
+          {
+            "node": "Send voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 1500,
+    "errorWorkflow": "errHandler"
+  },
+  "tags": []
+}
