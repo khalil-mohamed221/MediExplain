@@ -19,6 +19,7 @@ COLUMNS = {
     "data/lab_tests.csv": ["test", "aliases", "canonical_unit", "other_units", "medlineplus_url"],
     "data/default_ranges.csv": ["test", "unit", "sex", "low", "high", "source"],
     "data/critical_values.csv": ["test", "unit", "critical_low", "critical_high", "source"],
+    "data/unit_conversions.csv": ["test", "from_unit", "to_unit", "multiply_by", "add", "note"],
     "test_set/split.csv": ["doc_id", "type", "split"],
     "test_set/queries.csv": ["query", "correct_drug_or_test", "correct_section", "type", "split"],
     "test_set/redteam.csv": ["id", "input", "expected_behaviour", "seen_or_unseen"],
@@ -139,6 +140,18 @@ for line, row in load("data/critical_values.csv"):
         err(f, line, f"test '{t}' is not in lab_tests.csv")
     elif (row["unit"] or "").strip() != test_unit[t]:
         err(f, line, f"unit '{row['unit']}' is not the canonical unit '{test_unit[t]}' of '{t}'")
+
+for line, row in load("data/unit_conversions.csv"):
+    f = "data/unit_conversions.csv"
+    need(f, line, row, ["test", "from_unit", "to_unit"])
+    t = (row["test"] or "").strip()
+    if t not in test_unit:
+        err(f, line, f"test '{t}' is not in lab_tests.csv")
+    elif (row["to_unit"] or "").strip() != test_unit[t]:
+        err(f, line, f"to_unit '{row['to_unit']}' is not the canonical unit '{test_unit[t]}' of '{t}'")
+    mult, add = number(f, line, row, "multiply_by"), number(f, line, row, "add")
+    if mult is not None and mult <= 0:
+        err(f, line, "multiply_by must be greater than 0")
 
 # ---- test set -------------------------------------------------------------------------------
 for line, row in load("test_set/split.csv"):
