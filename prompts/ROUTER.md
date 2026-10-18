@@ -14,6 +14,11 @@ Receives **contract A** (Reader output), returns **contract R**. Tests: `node sc
   would see less than the Reader did and adds one call per run, so v1 has none. The Router only
   cross-checks that guess against the extracted items.
 - **Settings:** none (Code node). Thresholds: legibility < 0.5 → reject; item confidence < 0.7 → confirm.
+- **Legibility is NOT a safety signal** (Person 2, 18 Oct): 0.65 on a degraded photo read perfectly
+  (RX-002), 0.98 on a call with **no image at all** (the Reader invented a urinalysis). The < 0.5 reject
+  stays only as a cheap extra guard (a false reject just asks for a resend). What the Router cannot
+  catch: a fabricated document. MAIN therefore checks **in code** that a photo or PDF is attached
+  before calling the Reader.
 - **Rules, in order:**
   1. Reader returned `error`, `doc_type_guess = other`, legibility < 0.5, or no drug and no test → `reject`.
   2. The guess does not match the content (e.g. "prescription" with only lab rows) → `confirm`.
