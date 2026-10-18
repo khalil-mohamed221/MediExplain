@@ -1,6 +1,6 @@
 // SW_Pipeline, Code node "Request" (Person 1). The one entry point for everything the patient can do.
 // Input: {kind, user_hash?, mime_type?} from MAIN, plus the downloaded file as binary property "data" when kind is "file".
-// Code checks that a file really is attached (the Reader's `legibility` is not a safety signal, docs/10 section 5.8).
+// Code checks that a file really is attached (the Reader's `legibility` is not a safety signal, docs/PROJECT_GUIDE.md Part B section 5.8).
 const j = $input.first().json || {};
 const binary = $input.first().binary || {};
 const KINDS = ['file', 'start', 'help', 'remember', 'delete', 'text', 'unsupported', 'file_too_big', 'bad_file_type'];

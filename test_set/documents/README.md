@@ -22,9 +22,9 @@ Document* operation alongside *Analyze Image*.
 
 ## The 20 documents imported from lotussiem's branch (18 Oct)
 
-Written by lotussiem (`p6-evaluation`) as Markdown, kept untouched in `p6_source/` (a title inside the picture shows their old
+Written by lotussiem (`p6-evaluation`) as Markdown, kept untouched in `p6_source.md` (a title inside the picture shows their old
 id, for example "Prescription rx_006" on `RX-008.png`). Rendered to images by `scripts/p6/import_testset.py`; ground truth converted
-to contract A (see `docs/11` §3c). These documents print a strength ("10mg") and a frequency ("OD") but no number of tablets: `dose`
+to contract A (see `docs/PROJECT_GUIDE.md Part C` §3c). These documents print a strength ("10mg") and a frequency ("OD") but no number of tablets: `dose`
 is `null` in their ground truth, so an extracted dose here is a **fabrication** to be counted.
 
 | ids | what | split |

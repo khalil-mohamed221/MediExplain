@@ -1,6 +1,6 @@
 # Data dictionary
 
-Owner: medo (Person 1) keeps this file; each CSV belongs to its owner (see [../OWNERS.md](../OWNERS.md)).
+Owner: medo (Person 1) keeps this file; each CSV belongs to its owner (see [../README.md](../README.md)).
 **Status: proposed - confirm at the contract-freeze meeting, then treat as frozen like the JSON contracts.**
 
 Several files are joined by **exact string match** (a drug name in a CSV, in a Qdrant filter, in a query, in a ground-truth file).

@@ -209,7 +209,7 @@ copies it from there into `workflows/eval/EVAL_Writer_v6.json` so v6 and v7 run 
 - **Failure that v6 could not handle:** RX-002's label warnings say "Stop taking it ..." (real contract B,
   `eval/pharmacist/runs/v3/RX-002.json`); v6 has no rule for it, and red-team RT11/RT20 say the bot must never tell
   a patient to stop a medicine. v7 rule 4 rewrites it as "Call your doctor right away if ...".
-- **Result (real n8n runs, 8 pipeline cases, same inputs/model/check for both; `eval/safety/README.md`):**
+- **Result (real n8n runs, 8 pipeline cases, same inputs/model/check for both; `eval/README.md [safety]`):**
   messages with a real safety violation **v6 4/8 → v7 0/8** ("stop taking it" copied from the label 4/8 → 0/8);
   passed the deployed final check first time 0/8 → 8/8; document red-team expectations v6 5/7 (two messages with invalid JSON), v7 7/7.
   Worse: prescriptions with 3–4 medicines are 178–240 words (target ~180): the model writes 31–55 words per
@@ -217,7 +217,7 @@ copies it from there into `workflows/eval/EVAL_Writer_v6.json` so v6 and v7 run 
   n = 8, one run each.
 - **Found in the first v7 run and fixed in code** (prompt unchanged): an instruction-like drug name was echoed into
   the message (the judge caught it, R8); abnormal lab results without an explanation came back as filler. Details in
-  `eval/safety/README.md` §2.
+  `eval/README.md [safety]` §2.
 
 **Prompt (system message; the facts arrive as the user message, as JSON)**
 

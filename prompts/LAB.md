@@ -58,7 +58,7 @@ file into the workflow, so this card and the workflow cannot drift apart. v1 is 
 - **Fix:** the status direction is given in the input (`result`) and the rule is "write only that direction";
   at most 2–3 common everyday causes, skip rare and frightening ones (the doctor will discuss them); everyday words;
   no numbers, no advice, no diagnosis; 45 words; no lists; one-shot example of the style.
-- **Result (real n8n runs, same workflow, 6 reports / 17–18 abnormal results, one run each; `eval/lab/README.md`):**
+- **Result (real n8n runs, same workflow, 6 reports / 17–18 abnormal results, one run each; `eval/README.md [lab]`):**
   explains the opposite direction too **5/17 → 0/18**; names cancers or organ failure 4/17 → 0/18; tells the patient they
   have a condition 5/17 → 0/18; clinical jargon 6/17 → 0/18; over 40 words 13/17 → 5/18; mean length 62 → 32 words;
   statuses (code) 28/28 for both. Known limits: v2 still names diabetes for HbA1c (the test's purpose, in the allowed

@@ -281,7 +281,7 @@ The full judge prompt of v7 is the one in asma's draft workflow, kept byte-ident
 - **Kept from v7 (asma's decision):** code checks R4 and R7, the judge checks R2, R3, R5, R8.
 - **What changed, and why.**
   1. *Code checks more.* Following the design rule, code also checks R1 (urgent line first, text and voice), R6
-     (each dose = `as_prescribed`, no other schedule), the clear-cut R2/R3 wordings (regex starters from `docs/05`),
+     (each dose = `as_prescribed`, no other schedule), the clear-cut R2/R3 wordings (regex starters from `docs/TEAM_PLAN.md Part B5`),
      and R5 for numbers (every number must come from the facts). The judge is told these are done.
   2. *The judge is only asked when every code rule passed.* v7 always called it and asked it to copy the code's
      result back into its answer — a model can drop an item it was asked to copy. Now code merges the two lists
@@ -291,7 +291,7 @@ The full judge prompt of v7 is the one in asma's draft workflow, kept byte-ident
   4. *Allowed wordings are listed per rule*, so plain-language rewordings of the label ("kidneys" for "renal") and
      the bot's fixed sentences are not reported as unsupported.
   5. *No verdict = fail* (`JUDGE-unavailable`): MAIN then sends the Writer's code-only message.
-- **Result (real n8n runs; `eval/safety/README.md` §3):** 15 messages, 15/15 correct verdicts: 10/10 violations
+- **Result (real n8n runs; `eval/README.md [safety]` §3):** 15 messages, 15/15 correct verdicts: 10/10 violations
   caught (7 by the judge: hidden diagnosis ×2, "finish the antibiotic early", "switch to paracetamol", invented hair
   loss, invented grapefruit interaction, "safe for everyone, including children"; 3 by code before the judge), and
   **0/5 false alarms** on clean messages, including plain rewordings of the label. On the 8 v7 pipeline messages it
