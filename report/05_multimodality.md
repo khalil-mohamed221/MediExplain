@@ -39,9 +39,31 @@ information**: on a prescription, position binds a dose to the drug above it; on
 a lab report, a value belongs to the unit and reference range in the same row.
 A flat character stream loses the binding that makes the data meaningful.
 
-**OCR baseline [PENDING]:** run Tesseract text → LLM over the same documents and
-report the same metrics. This is the measurement that turns the argument above
-into evidence.
+**OCR baseline.** We ran Tesseract 5.3.4 over the same documents to test the
+OCR-then-LLM alternative. It fails before a language model is reached.
+
+| Document | Tesseract | Vision model (v2) |
+| --- | --- | --- |
+| Prescription, clean | Structure preserved; drug name truncated to "Amoxi" | 3/3 drugs, 12/12 fields |
+| Lab report, clean | Table split into four disjoint blocks; **2 of 11 values absent**, including potassium 6.8 | 11/11 rows, 44/44 fields |
+| Lab report, degraded | No readable characters at all | 11/11 rows, 38/44 fields |
+
+On the clean lab report the OCR output lists every test name, then separately
+every value, then every unit, then every range. The row binding is gone, so a
+downstream model must guess which value belongs to which test; aligning the two
+lists in order attaches 102 mmol/L to potassium and 1.4 mg/dL to chloride.
+
+Worse, potassium 6.8 and white blood cells 8.4 do not appear in the OCR text at
+all. The critical value that triggers the urgent banner is not merely misaligned
+— it is absent, and no language model can recover a number that is not in its
+input.
+
+On the degraded image Tesseract returned no usable characters, while the vision
+model still read 38 of 44 fields correctly.
+
+This is the layout argument made concrete: OCR returns characters, and on a lab
+report the relationship between characters is the information. Raw outputs in
+`eval/extraction/ocr_baseline/`.
 
 ## 5.4 Extraction accuracy
 
