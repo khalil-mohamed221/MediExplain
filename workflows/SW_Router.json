@@ -1,0 +1,50 @@
+{
+  "name": "SW_Router",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "SW_Router-trigger",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SW_Router v1 -> contract R. Owner: medo (Person 1).\n// Input: contract A (SW_Reader output, may carry `error` if the Reader failed), plus optional\n// `second_read`: a second, independent SW_Reader output of the same file (self-consistency, see\n// eval/extraction/v2_observations.md). Any value the two reads disagree on -> confirm.\n// Rules in CODE, never in the LLM (master plan). The prescription/lab classification is the\n// Reader's vision-LLM guess (doc_type_guess); here it is only cross-checked against what was extracted.\nconst LEGIBILITY_MIN = 0.5;  // below -> reject\nconst CONFIDENCE_MIN = 0.7;  // any item below -> confirm\n\nconst a = $json;\nconst out = (route, reason, ask_user = []) => [{ json: { route, reason, ask_user } }];\n\nif (a.error) return out('reject', `Reader failed (${a.error}).`);\nif (a.doc_type_guess === 'other') return out('reject', 'Not a prescription or a lab report.');\n\nconst legibility = typeof a.legibility === 'number' ? a.legibility : 0;\nif (legibility < LEGIBILITY_MIN) return out('reject', `Legibility ${legibility} is below ${LEGIBILITY_MIN}.`);\n\nconst drugs = Array.isArray(a.drugs) ? a.drugs : [];\nconst tests = Array.isArray(a.tests) ? a.tests : [];\nif (!drugs.length && !tests.length) return out('reject', 'No drug and no test was found.');\n\n// Classification: the Reader's guess must agree with the content.\nlet route = null;\nif (a.doc_type_guess === 'prescription' && drugs.length) route = 'prescription';\nif (a.doc_type_guess === 'lab_report' && tests.length) route = 'lab_report';\nif (!route) {\n  return out('confirm', `Reader said \"${a.doc_type_guess}\" but found ${drugs.length} drug(s) and ${tests.length} test(s).`,\n             ['Is this a prescription or a lab report?']);\n}\n\n// Confidence rule, only on the items of the chosen route.\nconst items = route === 'prescription' ? drugs : tests;\nconst ask = [];\nitems.forEach((it, i) => {\n  const name = it && it.name ? it.name : `item ${i + 1}`;\n  const conf = typeof it?.confidence === 'number' ? it.confidence : 0;\n  if (conf < CONFIDENCE_MIN) ask.push(`${name}?`);\n  else if (route === 'lab_report' && typeof it.value !== 'number') ask.push(`${name} value?`);\n});\n// Self-consistency: compare with the second read, item by item (matched by name).\nconst b = a.second_read;\nif (b && !b.error) {\n  const norm = (v) => (v === null || v === undefined ? null : String(v).toLowerCase().replace(/\\s+/g, ' ').trim());\n  // Unit notation varies between reads of the same page (k/mm³ vs 10^3/mm3): compare a canonical form.\n  const unit = (u) => (u === null || u === undefined ? null\n    : String(u).toLowerCase().replace(/³/g, '3').replace(/[x×]?\\s*10\\s*\\^?\\s*3/g, 'k').replace(/µ/g, 'u').replace(/\\s+/g, ''));\n  const same = (f, x, y) => (f === 'unit' ? unit(x) === unit(y) : norm(x) === norm(y));\n  const fields = route === 'prescription' ? ['strength', 'dose', 'frequency'] : ['value', 'unit'];\n  const other = (route === 'prescription' ? b.drugs : b.tests) || [];\n  items.forEach((it, i) => {\n    const name = it && it.name ? it.name : `item ${i + 1}`;\n    const twin = other.find((o) => norm(o && o.name) === norm(name));\n    if (!twin) ask.push(`${name}?`);\n    else for (const f of fields) if (!same(f, it[f], twin[f])) ask.push(`${name} ${f}?`);\n  });\n  if (other.length > items.length) ask.push('Some lines were read only once?');\n}\nfor (const f of Array.isArray(a.unreadable_fields) ? a.unreadable_fields : []) {\n  if (!ask.includes(`${f}?`)) ask.push(`${f}?`);\n}\nconst uniq = [...new Set(ask)];\nif (uniq.length) {\n  return out('confirm', `${uniq.length} field(s) unsure (low confidence, unreadable, or the two reads disagree).`, uniq);\n}\n\nconst what = route === 'prescription' ? `${drugs.length} drug(s)` : `${tests.length} test(s)`;\nreturn out(route, `${what}, all confident, legibility ${legibility}.`);\n"
+      },
+      "id": "SW_Router-rules",
+      "name": "Routing rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Routing rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
