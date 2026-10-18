@@ -1,0 +1,113 @@
+{
+ "id": "P2-RX-002",
+ "s1": {
+  "urgent": false,
+  "urgent_lines": [],
+  "route": "prescription",
+  "facts": {
+   "drugs": [
+    {
+     "name_on_doc": "Augmentin",
+     "generic": "amoxicillin and clavulanate potassium",
+     "as_prescribed": "1 tab twice a day for 5 days",
+     "purpose": "Used to treat bacterial infections such as lower respiratory tract infections, middle ear infections, sinusitis, skin and skin structure infections, and urinary tract infections.",
+     "how_to_take": "Take it with a meal or snack to reduce the possibility of stomach upset, as your doctor wrote.",
+     "common_side_effects": [
+      "diarrhea",
+      "feeling sick",
+      "skin rash",
+      "vomiting"
+     ],
+     "warnings": [
+      "Stop taking it immediately and report the first signs of skin rash or allergic reactions.",
+      "Stop taking it if signs or symptoms of liver problems or hepatitis occur.",
+      "Contact your doctor if severe diarrhea occurs or lasts more than 2 or 3 days."
+     ],
+     "found_in_db": true,
+     "sources": [
+      "indications_and_usage",
+      "dosage_and_administration",
+      "information_for_patients",
+      "adverse_reactions",
+      "warnings_and_cautions"
+     ]
+    },
+    {
+     "name_on_doc": "Gliclazide",
+     "generic": "gliclazide",
+     "as_prescribed": "1 tab once a day",
+     "purpose": "",
+     "how_to_take": "",
+     "common_side_effects": [],
+     "warnings": [],
+     "found_in_db": false,
+     "sources": []
+    },
+    {
+     "name_on_doc": "Metformin",
+     "generic": "metformin hydrochloride",
+     "as_prescribed": "1 tab twice a day",
+     "purpose": "Used to improve blood sugar control in adults with type 2 diabetes.",
+     "how_to_take": "Swallow the tablets whole and never crush, cut, or chew them, as your doctor wrote.",
+     "common_side_effects": [
+      "diarrhea",
+      "feeling sick",
+      "stomach pain",
+      "headache"
+     ],
+     "warnings": [
+      "Stop taking it and get medical help at once if you have trouble breathing, muscle pain, feeling very weak or tired, or severe stomach pain.",
+      "Avoid drinking too much alcohol while taking it.",
+      "Tell your doctor if you are having any surgery or x-rays with contrast dye."
+     ],
+     "found_in_db": true,
+     "sources": [
+      "indications_and_usage",
+      "dosage_and_administration",
+      "warnings_and_cautions",
+      "adverse_reactions",
+      "information_for_patients"
+     ]
+    },
+    {
+     "name_on_doc": "Atorvastatin",
+     "generic": "atorvastatin calcium",
+     "as_prescribed": "1 tab at bedtime",
+     "purpose": "Used to reduce the risk of heart attack, stroke, and angina in adults with multiple risk factors for coronary heart disease, and to reduce low-density lipoprotein cholesterol.",
+     "how_to_take": "Take it with or without food, as your doctor wrote.",
+     "common_side_effects": [
+      "stuffy nose or sore throat",
+      "joint pain",
+      "diarrhea",
+      "pain in arms or legs"
+     ],
+     "warnings": [
+      "Stop taking it and get medical help at once if you have unexplained muscle pain, tenderness or weakness, particularly if accompanied by malaise or fever.",
+      "Stop taking it if serious liver injury with yellow skin or eyes occurs.",
+      "Stop taking it if immune-mediated necrotizing myopathy is suspected."
+     ],
+     "found_in_db": true,
+     "sources": [
+      "indications_and_usage",
+      "dosage_and_administration",
+      "warnings_and_cautions",
+      "adverse_reactions"
+     ]
+    }
+   ],
+   "interactions": []
+  }
+ },
+ "writer": {
+  "text": "<b>Your prescription</b>\n• <b>Augmentin</b>: 1 tab twice a day for 5 days. Treats bacterial infections. Take it with a meal or snack to help avoid an upset stomach. It may cause diarrhea, feeling sick, a skin rash, or vomiting. Call your doctor right away if you get a skin rash, signs of liver problems, or severe diarrhea.\n• <b>Gliclazide</b>: 1 tab once a day. This drug is not in our database. Please ask your doctor or pharmacist about it.\n• <b>Metformin</b>: 1 tab twice a day. Improves blood sugar control. Swallow the tablets whole without crushing, cutting, or chewing them. It may cause diarrhea, feeling sick, stomach pain, or a headache. Call your doctor right away if you have trouble breathing, muscle pain, feeling very weak, or severe stomach pain.\n• <b>Atorvastatin</b>: 1 tab at bedtime. Helps lower cholesterol and reduces the risk of heart attacks and stroke. Take it with or without food. It may cause a stuffy nose, sore throat, joint pain, diarrhea, or pain in your arms and legs. Call your doctor right away if you have unexplained muscle pain, tenderness, weakness, or yellow skin and eyes.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+  "voice_script": "Your prescription includes medicines to treat bacterial infections, help control blood sugar, and lower cholesterol. They may cause common side effects like stomach upset, diarrhea, or muscle pain. Be sure to follow your doctor's instructions on how to take them. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist.",
+  "writer": "llm",
+  "dropped_sentences": 0
+ },
+ "final": {
+  "pass": true,
+  "failed_rules": [],
+  "judge": "ok",
+  "judge_reasoning": "The message and voice script accurately reflect the facts without providing any diagnosis, dose changes, unsupported facts, or prompt injections."
+ }
+}

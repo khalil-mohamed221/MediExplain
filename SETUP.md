@@ -73,8 +73,9 @@ python scripts/dev/n8n_local_setup.py
 ```
 
 It **deletes all workflows and credentials of your local n8n** (a dev database — never run it on a shared server),
-then creates the credentials `Gemini - key 1…3` (from `.env`) and `Qdrant - local`, imports `SW_Router` and
-`SW_Pharmacist` and **publishes** them, and adds three test workflows. You should see 5 workflows in the screen.
+then creates the credentials `Gemini - key 1…3` (from `.env`) and `Qdrant - local`, imports `SW_Router`,
+`SW_Pharmacist`, `SW_Safety`, `SW_Writer` and `EVAL_Writer_v6` and **publishes** them, and adds the `TEST -` / `EVAL -`
+workflows. You should see 12 workflows in the screen.
 
 Manual alternative (UI): Workflows → ⋯ → Import from file → pick the JSON; then open each Gemini/Qdrant node and
 choose your credential. A sub-workflow must be **published** (top right) before another workflow can call it.
@@ -120,6 +121,8 @@ says "Daily quota used up", run it again later.
 | `node scripts/test_router.js` | `25/25 passed` |
 | `node scripts/pharmacist/test_pharmacist.js` | 37 × `PASS`, then `all passed` |
 | `node scripts/lab/test_lab_rules.js` | `pass 18`, `fail 0` |
+| `node scripts/safety/test_safety_writer.js` | 58 × `PASS`, then `all passed` |
+| `python scripts/safety/run_eval.py score` | the Safety/Writer tables from the saved runs (v6 vs v7, final check 15/15) |
 | `python eval/extraction/score_extraction.py eval/extraction/runs/v2 test_set/ground_truth` | `field exact-match 97.2%`, `INVENTED VALUES 0` |
 | `python eval/pharmacist/score_pharmacist.py eval/pharmacist/runs/v1 eval/pharmacist/runs/v2 eval/pharmacist/runs/v3` | the v1/v2/v3 table |
 
@@ -135,11 +138,17 @@ In short: open `TEST - Router (5 cases)` → Execute workflow; open `TEST - Phar
 docker compose exec -e N8N_RUNNERS_BROKER_PORT=5699 n8n n8n execute --id=testRouter --rawOutput
 ```
 
+Safety + Writer: open `TEST - Safety + Writer (LAB-001, RX-002)` → Execute workflow (4 Gemini calls) and read the
+`Collect` node: the message, the voice script and the final-check verdict for each case. The full evaluation (a few
+minutes and 10–16 Gemini calls each): `python scripts/safety/run_eval.py pipeline_v7` (also `pipeline_v6`,
+`final_check`).
+
 ## 9. Everyday commands
 
 | I want to… | Command |
 | --- | --- |
 | rebuild `SW_Pharmacist.json` after changing its prompt or Code files | `python scripts/pharmacist/build_sw_pharmacist.py`, then `python scripts/dev/n8n_local_setup.py` |
+| rebuild `SW_Safety.json` / `SW_Writer.json` after changing a prompt card or Code file | `python scripts/safety/build_sw_safety_writer.py`, `node scripts/safety/make_eval_cases.js`, then `python scripts/dev/n8n_local_setup.py` |
 | re-generate the 7 stub workflows | `python scripts/make_stubs.py` |
 | rebuild the lab rules code from the CSV tables | `python scripts/lab/build_lab_code.py` |
 | back up a collection | `python scripts/dev/qdrant_snapshot.py save <collection>` |
@@ -183,6 +192,6 @@ its own — set `executionTimeout`; free-tier model limits are very different pe
 
 ## 13. Not built yet
 
-`MAIN` (Telegram), `SW_Lab` and `SW_History` (real versions), `SW_Safety`, `SW_Writer`, `ING — Lab guides`
+`MAIN` (Telegram), `SW_Lab` and `SW_History` (real versions), `ING — Lab guides`
 (`lab_guides` collection), `EVAL — Retrieval`, `ERR — Error handler`. The seven stubs in `workflows/stubs/` fill the
 gaps so the whole chain can already be exercised.

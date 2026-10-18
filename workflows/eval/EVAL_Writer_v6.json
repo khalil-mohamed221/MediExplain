@@ -1,0 +1,139 @@
+{
+  "name": "EVAL_Writer_v6",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "b45c08d5-0f2f-5701-9b20-f174d2719f1f",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// asma's draft fed {route, urgent, facts} as a JSON string in `input`.\nconst s1 = $input.first().json;\nreturn [{ json: { input: JSON.stringify({ route: s1.route, urgent: s1.urgent, urgent_lines: s1.urgent_lines, facts: s1.facts }) } }];\n"
+      },
+      "id": "2057a6c7-e0e3-5dc1-8989-24c52dd7633a",
+      "name": "v6 input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a pharmacist explaining a prescription or lab report to a patient.\n\nAudience:\nA patient with no medical background.\n\nWrite in clear English suitable for a 12-year-old.\n\nRules:\n\n- Use only the supplied facts.\n- Never diagnose.\n- Never recommend changing, stopping, starting, increasing, or decreasing a medication.\n- Never add information that is not present in the input.\n- Keep urgent alerts first.\n- Maximum length: approximately 180 words.\n- Use short sentences.\n- If information is missing, do not guess.\n\nFor every abnormal or critical result:\n\n- Explicitly tell the patient to contact their doctor or pharmacist.\n\nWhen describing a medication:\n\n- Repeat only the prescribed dose exactly as given in the input.\n- Do not generate additional dosing instructions.\n- Do not include dosage recommendations from FDA labels or warning text.\n- Summarize warnings in at most 1–2 short sentences.\n- Use only warnings that are supported by the provided facts.\n\nIf found_in_db is false:\n\n- Explicitly state:\n  \"This drug is not in our database.\"\n- Do not provide purpose, side effects, warnings, or usage information.\n- Refer the patient to a pharmacist or doctor.\n\nIf interactions are provided:\n\n- Mention them clearly.\n- Do not invent extra interactions.\n\nRequired disclaimer (use this exact text):\n\n\"This explanation is for information only and does not replace your doctor or pharmacist.\"\n\nProduce:\n\n1. text\n- HTML format for Telegram\n- concise and readable\n\n2. voice_script\n- no HTML\n- no bullet points\n- no tables\n- suitable for speech\n\nInput:\n\n{{$json.input}}\n\nReturn JSON only:\n\n{\n  \"text\": \"...\",\n  \"voice_script\": \"...\"\n}",
+        "hasOutputParser": false
+      },
+      "id": "0506fed3-1a0a-543f-87a1-7bf5de68dcf4",
+      "name": "Writer v6",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 20000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.3,
+          "maxOutputTokens": 8192
+        }
+      },
+      "id": "edb6781b-4eca-5608-9c2f-aea70e11c912",
+      "name": "Writer v6 model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        440,
+        220
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "geminiKey1",
+          "name": "Gemini - key 1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// v6 returns JSON as text; strip a code fence if the model added one.\nconst raw = String($input.first().json.text || '');\nconst body = raw.replace(/^\\s*```(?:json)?\\s*/i, '').replace(/\\s*```\\s*$/, '');\ntry { const o = JSON.parse(body); return [{ json: { text: String(o.text || ''), voice_script: String(o.voice_script || ''), writer: 'v6' } }]; }\ncatch (err) { return [{ json: { text: raw, voice_script: '', writer: 'v6', error: 'invalid_json' } }]; }\n"
+      },
+      "id": "f1216cc4-f308-5dfd-b219-733693814f2e",
+      "name": "Parse v6 answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Writer v6 model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Writer v6",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "v6 input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "v6 input": {
+      "main": [
+        [
+          {
+            "node": "Writer v6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer v6": {
+      "main": [
+        [
+          {
+            "node": "Parse v6 answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300
+  },
+  "tags": []
+}

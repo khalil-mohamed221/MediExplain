@@ -1,1 +1,5 @@
-{"pass": true, "failed_rules": []}
+{
+  "pass": true,
+  "failed_rules": [],
+  "judge": "ok"
+}

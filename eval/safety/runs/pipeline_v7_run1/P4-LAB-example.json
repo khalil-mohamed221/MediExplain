@@ -1,0 +1,43 @@
+{
+ "id": "P4-LAB-example",
+ "s1": {
+  "urgent": true,
+  "urgent_lines": [
+   "Potassium 6.8 mmol/L is above the critical limit."
+  ],
+  "route": "lab_report",
+  "facts": {
+   "tests": [
+    {
+     "name_on_doc": "K",
+     "test": "potassium",
+     "value": 6.8,
+     "unit": "mmol/L",
+     "ref_low": 3.5,
+     "ref_high": 5.1,
+     "range_source": "printed",
+     "status": "critical_high",
+     "explanation": "Potassium helps nerves and muscles, including the heart, work. A high level can be linked to several causes.",
+     "previous": {
+      "value": 4.6,
+      "unit": "mmol/L",
+      "date": "2026-08-12"
+     }
+    }
+   ],
+   "has_critical": true
+  }
+ },
+ "writer": {
+  "text": "<b>This result may need urgent attention.</b> Potassium 6.8 mmol/L is above the critical limit. Please contact your doctor today.\n\n<b>Your lab results</b>\n• <b>Potassium</b> 6.8 mmol/L: very high (normal range 3.5–5.1). Potassium helps nerves and muscles, including the heart, work. A high level can be linked to several causes. Last time (12 Aug 2026): 4.6 mmol/L. Ask your doctor about this result.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+  "voice_script": "This result may need urgent attention. Your Potassium result is far above the safe limit. Please contact your doctor today. Your potassium test result is higher than normal. This test measures a mineral that helps your nerves and muscles, including the heart, work properly. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist.",
+  "writer": "llm",
+  "dropped_sentences": 0
+ },
+ "final": {
+  "pass": true,
+  "failed_rules": [],
+  "judge": "ok",
+  "judge_reasoning": "The message and voice script accurately report the lab result, use allowed language for high potassium without diagnosing a specific disease, suggest contacting a doctor appropriately, and do not introduce unsupported facts or prompt injections."
+ }
+}

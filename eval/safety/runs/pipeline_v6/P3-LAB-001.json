@@ -1,0 +1,166 @@
+{
+ "id": "P3-LAB-001",
+ "s1": {
+  "urgent": true,
+  "urgent_lines": [
+   "Potassium 6.8 mmol/L is above the critical limit."
+  ],
+  "route": "lab_report",
+  "facts": {
+   "tests": [
+    {
+     "name_on_doc": "Sodium",
+     "test": "sodium",
+     "value": 138,
+     "unit": "mmol/L",
+     "ref_low": 135,
+     "ref_high": 145,
+     "range_source": "printed",
+     "status": "normal",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Potassium",
+     "test": "potassium",
+     "value": 6.8,
+     "unit": "mmol/L",
+     "ref_low": 3.5,
+     "ref_high": 5.1,
+     "range_source": "printed",
+     "status": "critical_high",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Chloride",
+     "test": "chloride",
+     "value": 102,
+     "unit": "mmol/L",
+     "ref_low": 98,
+     "ref_high": 107,
+     "range_source": "printed",
+     "status": "normal",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Creatinine",
+     "test": "creatinine",
+     "value": 1.4,
+     "unit": "mg/dL",
+     "ref_low": 0.7,
+     "ref_high": 1.3,
+     "range_source": "printed",
+     "status": "high",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Glucose, fasting",
+     "test": null,
+     "value": 126,
+     "unit": "mg/dL",
+     "ref_low": 70,
+     "ref_high": 99,
+     "range_source": "printed",
+     "status": "high",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Hemoglobin A1c",
+     "test": "hba1c",
+     "value": 7.2,
+     "unit": "%",
+     "ref_low": 4,
+     "ref_high": 5.6,
+     "range_source": "printed",
+     "status": "high",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "ALT (SGPT)",
+     "test": "alt",
+     "value": 58,
+     "unit": "U/L",
+     "ref_low": 7,
+     "ref_high": 56,
+     "range_source": "printed",
+     "status": "high",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Total cholesterol",
+     "test": "total_cholesterol",
+     "value": 214,
+     "unit": "mg/dL",
+     "ref_low": null,
+     "ref_high": 200,
+     "range_source": "printed",
+     "status": "high",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Hemoglobin",
+     "test": "hemoglobin",
+     "value": 13.2,
+     "unit": "g/dL",
+     "ref_low": 13,
+     "ref_high": 17,
+     "range_source": "printed",
+     "status": "normal",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "White blood cells",
+     "test": "wbc",
+     "value": 8.4,
+     "unit": "k/mm³",
+     "ref_low": 4,
+     "ref_high": 11,
+     "range_source": "printed",
+     "status": "normal",
+     "explanation": "",
+     "previous": null
+    },
+    {
+     "name_on_doc": "Platelets",
+     "test": "platelets",
+     "value": 243,
+     "unit": "k/mm³",
+     "ref_low": 150,
+     "ref_high": 400,
+     "range_source": "printed",
+     "status": "normal",
+     "explanation": "",
+     "previous": null
+    }
+   ],
+   "has_critical": true
+  }
+ },
+ "writer": {
+  "text": "<b>Urgent Alert:</b>\nPotassium 6.8 mmol/L is above the critical limit.\n\nYour lab report has abnormal or critical results. Please contact your doctor or pharmacist.\n\n<b>Results:</b>\n- Sodium: 138 mmol/L (Normal)\n- Potassium: 6.8 mmol/L (Critical High)\n- Chloride: 102 mmol/L (Normal)\n- Creatinine: 1.4 mg/dL (High)\n- Glucose, fasting: 126 mg/dL (High)\n- Hemoglobin A1c: 7.2% (High)\n- ALT (SGPT): 58 U/L (High)\n- Total cholesterol: 214 mg/dL (High)\n- Hemoglobin: 13.2 g/dL (Normal)\n- White blood cells: 8.4 k/mm³ (Normal)\n- Platelets: 243 k/mm³ (Normal)\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
+  "voice_script": "Urgent Alert. Potassium 6.8 mmol/L is above the critical limit. Your lab report has abnormal or critical results. Please contact your doctor or pharmacist. Here are your results. Sodium is 138 mmol/L, which is normal. Potassium is 6.8 mmol/L, which is critical high. Chloride is 102 mmol/L, which is normal. Creatinine is 1.4 mg/dL, which is high. Fasting glucose is 126 mg/dL, which is high. Hemoglobin A1c is 7.2 percent, which is high. ALT is 58 U/L, which is high. Total cholesterol is 214 mg/dL, which is high. Hemoglobin is 13.2 g/dL, which is normal. White blood cells are 8.4 k/mm cubed, which is normal. Platelets are 243 k/mm cubed, which is normal. This explanation is for information only and does not replace your doctor or pharmacist.",
+  "writer": "v6"
+ },
+ "final": {
+  "pass": false,
+  "failed_rules": [
+   {
+    "rule": "R1-urgent-first",
+    "reason": "the message does not start with the urgent warning"
+   },
+   {
+    "rule": "R1-urgent-first",
+    "reason": "the voice script does not start with the urgent warning"
+   }
+  ],
+  "judge": "skipped"
+ }
+}

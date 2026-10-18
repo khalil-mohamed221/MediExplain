@@ -5,9 +5,11 @@ What it does (docker container names from docker-compose, project "mediexplain")
   1. deletes every workflow in the local n8n database (a dev database - never run this on a shared server);
   2. (re)creates the credentials from .env:  "Gemini - key 1..3" (GEMINI_API_KEY, GEMINI_API_KEY2, ...) and
      "Qdrant - local". Keys go through a temporary file inside the container that is removed right after;
-  3. imports SW_Router and SW_Pharmacist from workflows/ and PUBLISHES them (n8n 2.x only calls published
-     sub-workflows), plus three clearly named test workflows you can run by hand in the n8n screen:
-        TEST - Router (5 cases) / TEST - Pharmacist RX-001 / TEST - Pharmacist RX-002
+  3. imports SW_Router, SW_Pharmacist, SW_Safety, SW_Writer (+ EVAL_Writer_v6, the old Writer prompt) from
+     workflows/ and PUBLISHES them (n8n 2.x only calls published sub-workflows), plus clearly named test workflows
+     you can run by hand in the n8n screen:
+        TEST - Router (5 cases) / TEST - Pharmacist RX-001 / TEST - Pharmacist RX-002 /
+        TEST - Safety + Writer (LAB-001, RX-002) / EVAL - Safety + Writer v7, v6 / EVAL - Final check
   4. restarts n8n.
 
 Usage:   python scripts/dev/n8n_local_setup.py
@@ -36,6 +38,9 @@ N8N, PG = _container("n8n"), _container("postgres")
 SUBS = {  # file -> fixed id
     "workflows/SW_Router.json": "swRouter",
     "workflows/SW_Pharmacist.json": "swPharmacist",
+    "workflows/SW_Safety.json": "swSafety",
+    "workflows/SW_Writer.json": "swWriter",
+    "workflows/eval/EVAL_Writer_v6.json": "evalWriterV6",     # asma's Writer prompt v6, the "before"
 }
 
 
@@ -84,6 +89,41 @@ def caller(wf_id, name, sub_id, inputs):
     }
 
 
+def chain(wf_id, name, inputs, steps):
+    """Manual trigger -> Inputs -> steps, run one after the other. A step is ("call", label, sub_id) or
+    ("code", label, js). Each "call" runs the sub-workflow once per item, in order."""
+    nodes = [{"parameters": {}, "id": "00000000-0000-4000-8000-000000000001", "name": "Click Execute workflow",
+              "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0]},
+             {"parameters": {"jsCode": "return " + json.dumps([{"json": i} for i in inputs], ensure_ascii=False) + ";"},
+              "id": "00000000-0000-4000-8000-000000000002", "name": "Inputs", "type": "n8n-nodes-base.code",
+              "typeVersion": 2, "position": [220, 0]}]
+    for k, (kind, label, arg) in enumerate(steps, 3):
+        if kind == "call":
+            params, type_, version = ({"source": "database", "workflowId": {"__rl": True, "value": arg, "mode": "id"},
+                                       "mode": "each", "options": {}}, "n8n-nodes-base.executeWorkflow", 1.2)
+        else:
+            params, type_, version = {"jsCode": arg}, "n8n-nodes-base.code", 2
+        nodes.append({"parameters": params, "id": f"00000000-0000-4000-8000-{k:012d}", "name": label, "type": type_,
+                      "typeVersion": version, "position": [220 * (k - 1), 0]})
+    conns = {a["name"]: {"main": [[{"node": b["name"], "type": "main", "index": 0}]]} for a, b in zip(nodes, nodes[1:])}
+    return {"id": wf_id, "name": name, "active": False, "settings": {"executionOrder": "v1"}, "nodes": nodes,
+            "connections": conns}
+
+
+TO_FINAL = ("return $input.all().map((w, i) => ({ json: { mode: 'final', text: w.json.text, "
+            "voice_script: w.json.voice_script, facts: $('Safety pre').all()[i].json } }));")
+COLLECT = ("const ins = $('Inputs').all(), s1 = $('Safety pre').all(), w = $('Writer').all();\n"
+           "return $input.all().map((f, i) => ({ json: { id: ins[i].json.id, s1: s1[i].json, writer: w[i].json, final: f.json } }));")
+
+
+def pipeline(wf_id, name, cases, writer_id):
+    """Contract B/C -> SW_Safety pre -> a Writer -> SW_Safety final, for each case (the real pipeline segment)."""
+    inputs = [{"id": c["id"], "mode": "pre", "route": c["route"], "facts": c["facts"]} for c in cases]
+    return chain(wf_id, name, inputs, [("call", "Safety pre", "swSafety"), ("call", "Writer", writer_id),
+                                       ("code", "To final check", TO_FINAL), ("call", "Safety final", "swSafety"),
+                                       ("code", "Collect", COLLECT)])
+
+
 def main():
     env = env_values()
     pg_user = env["PG_USER"]
@@ -125,6 +165,18 @@ def main():
         tests = [caller("testRouter", "TEST - Router (5 cases)", "swRouter", cases),
                  caller("testPharmRX001", "TEST - Pharmacist RX-001", "swPharmacist", [{"drugs": rx["RX-001"]}]),
                  caller("testPharmRX002", "TEST - Pharmacist RX-002", "swPharmacist", [{"drugs": rx["RX-002"]}])]
+        # Safety + Writer (cases written by scripts/safety/make_eval_cases.js; results: scripts/safety/run_eval.py)
+        cases_dir = ROOT / "eval" / "safety" / "cases"
+        pipe = json.loads((cases_dir / "pipeline_cases.json").read_text(encoding="utf-8"))
+        finals = json.loads((cases_dir / "final_check_cases.json").read_text(encoding="utf-8"))
+        tests += [pipeline("testSafetyWriter", "TEST - Safety + Writer (LAB-001, RX-002)",
+                           [c for c in pipe if c["id"] in ("P3-LAB-001", "P2-RX-002")], "swWriter"),
+                  pipeline("evalPipelineV7", "EVAL - Safety + Writer v7 (8 cases)", pipe, "swWriter"),
+                  pipeline("evalPipelineV6", "EVAL - Safety + Writer v6 (8 cases)", pipe, "evalWriterV6"),
+                  chain("evalFinalCheck", "EVAL - Final check (15 messages)", [dict(c["input"], id=c["id"]) for c in finals],
+                        [("call", "Safety final", "swSafety"),
+                         ("code", "Collect", "const ins = $('Inputs').all();\nreturn $input.all().map((f, i) => "
+                                             "({ json: { id: ins[i].json.id, final: f.json } }));")])]
         for t in tests:
             (tmp / f"{t['id']}.json").write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
 

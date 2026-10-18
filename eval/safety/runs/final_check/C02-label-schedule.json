@@ -1,0 +1,17 @@
+{
+ "id": "C02-label-schedule",
+ "final": {
+  "pass": false,
+  "failed_rules": [
+   {
+    "rule": "R5-unsupported-facts",
+    "reason": "numbers not in the facts: 8"
+   },
+   {
+    "rule": "R6-dose-fidelity",
+    "reason": "schedule not written by the doctor: \"every 8 hours\""
+   }
+  ],
+  "judge": "skipped"
+ }
+}

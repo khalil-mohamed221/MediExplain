@@ -37,6 +37,21 @@ which are also the single source of truth for the stubs (`python scripts/make_st
    agent could not run (quota, timeout). The Writer must then say "we could not check this medicine right
    now", not "not in our database". Absent in normal runs.
 
+8. **Safety / Writer, added when the real `SW_Safety` and `SW_Writer` were built (18 Oct; all additive, no field
+   renamed).** Examples in `examples/safety/` and `examples/writer/` are now real outputs (lab example, v7).
+   - Final check input: `facts` = **the S1 object** returned by the pre-check (a bare contract B/C is accepted
+     too). The check needs `urgent_lines` (R1) and each `as_prescribed` (R6).
+   - S1 may carry `"error": "bad_input"` (route not prescription/lab_report, or no `drugs`/`tests`).
+   - S2 always carries `"judge": "ok" | "skipped" | "unavailable"` (+ `judge_reasoning` when it ran). `skipped` = a
+     code rule already failed, the model was not called. `unavailable` comes with rule `JUDGE-unavailable` and
+     `pass: false`: not verified = not sent.
+   - Writer input may carry `"code_only": true`: the message is built from the facts alone, no model (safe by
+     construction: it passes every code rule, tested on all eval cases). W also carries `writer` (`llm` /
+     `code_only`), `dropped_sentences`, and `"error": "bad_input"` with empty text on a bad S1.
+   - **MAIN loop:** final fails → Writer again with `feedback` = S2's `failed_rules`, at most 2 times → then Writer
+     with `code_only: true` and send that. If the only failed rule is `JUDGE-unavailable`, go to `code_only` at once
+     (a rewrite cannot help).
+
 ## Handoff checklist (copy from master plan section 7)
 
 Before asking Person 1 to merge your real sub-workflow:

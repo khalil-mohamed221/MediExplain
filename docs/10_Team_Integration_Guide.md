@@ -48,8 +48,8 @@ Field-by-field shapes: `contracts/README.md` and `contracts/examples/<piece>/`. 
 | `SW_Router` | P1 | A (+ optional `second_read`) | **R**: `route` (`prescription`/`lab_report`/`confirm`/`reject`), `reason`, `ask_user[]` | ✅ merged, 25 tests |
 | `SW_Pharmacist` | P3 | `{drugs:[A.drugs]}` | **B**: `drugs[]` (name_on_doc, generic, as_prescribed, purpose, how_to_take, common_side_effects, warnings, found_in_db, sources, optional `error`), `interactions[]` | ✅ merged, 37 tests + 2 real runs |
 | `SW_Lab` (+`SW_History`) | P4 | `{tests:[A.tests], user_hash, doc_date}` | **C**: `tests[]` (… `status`, `explanation`, `previous`), `has_critical` | 🟡 rules + data merged (18 tests); the n8n workflow, history and Qdrant `lab_guides` are next |
-| `SW_Safety` | P5 | `{mode:"pre", route, facts}` or `{mode:"final", …}` | **S1** `{urgent, urgent_lines, route, facts}` / **S2** `{pass, failed_rules[]}` | ⬜ only prompt drafts on branch `p5-prompts-safety` |
-| `SW_Writer` | P5 | S1 + `feedback[]` | **W** `{text (HTML ≤ ~180 words), voice_script (≤ ~60 s)}` | ⬜ draft prompt on `p5-prompts-safety` |
+| `SW_Safety` | P5 | `{mode:"pre", route, facts}` or `{mode:"final", text, voice_script, facts: S1}` | **S1** `{urgent, urgent_lines, route, facts}` / **S2** `{pass, failed_rules[], judge}` | ✅ built from asma's design: code rules + judge v8; 15/15 verdicts, 0/5 false alarms |
+| `SW_Writer` | P5 | S1 + `feedback[]` (+ `code_only`) | **W** `{text (HTML ~180 words), voice_script (≤ ~60 s), writer}` | ✅ v7: model writes words, code writes doses/values/disclaimer; real violations v6 4/8 → v7 0/8 |
 | `SW_Voice` | P2 | `{voice_script}` | binary `audio` (WAV) | ✅ merged (Gemini TTS) |
 | `MAIN` | P1 | Telegram update | Telegram messages | ⬜ |
 | `ERR — Error handler` | P1 | any failure | message to patient + log | ⬜ |
@@ -126,12 +126,15 @@ Handoff checklist (master plan §7): contract matches exactly · ≥ 3 pinned in
 
 ## 7. What each remaining piece must handle (so MAIN can plug it in)
 
-**Safety / Writer (P5).** Inputs come from B or C. Handle: a drug with `found_in_db:false` (say "ask your
-pharmacist", never guess) and one with `error:"agent_failed"` ("could not check right now"); `interactions[]`
-(mention them, with the label wording); `has_critical:true` ⇒ the urgent line **first**. Use `as_prescribed` for the
-dose/schedule — never write another one (rule R6). `how_to_take` already never contains a schedule. Final check S2
-returns `{pass, failed_rules[]}`; MAIN loops back to the Writer at most 2 times. Your `data/critical_values.csv`
-version uses names and units that fail the checker; keep the one on `main` (test keys, canonical units, sources).
+**Safety / Writer (P5) — built (step 8b of `docs/08`).** All of the following is handled and tested
+(`node scripts/safety/test_safety_writer.js`, 58 tests): `found_in_db:false` ("This drug is not in our database"),
+`error:"agent_failed"` ("could not check right now"), `interactions[]`, `has_critical` ⇒ urgent lines first, doses
+= `as_prescribed` verbatim, previous result only when units match, HTML escaping of document text, injected
+instructions. **For MAIN** (contracts/README.md §8): pass the S1 object as `facts` to the final check; on fail call
+the Writer again with `feedback` = `failed_rules` (max 2), then with `code_only:true`; on `JUDGE-unavailable` go to
+`code_only` at once. **For asma:** next Writer version must shorten prescriptions of 3–4 medicines (178–240 words
+now) without cutting the warning sentence; red-team caption cases (RT02, RT03, RT10–RT15, RT18–RT20) run once MAIN
+answers text messages.
 
 **Lab (P4).** Rules and data are on `main` (`workflows/code/SW_Lab_rules.js`, 18 tests): the code gives `status`,
 `range_source`, `has_critical`. Remaining: the n8n workflow around it (agent with the `lab_guides` Qdrant tool,

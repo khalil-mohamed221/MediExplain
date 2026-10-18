@@ -1,7 +1,29 @@
 {
   "urgent": true,
-  "urgent_lines": ["Potassium 6.8 mmol/L is above the critical limit."],
+  "urgent_lines": [
+    "Potassium 6.8 mmol/L is above the critical limit."
+  ],
   "route": "lab_report",
-  "facts": {},
+  "facts": {
+    "tests": [
+      {
+        "name_on_doc": "K",
+        "test": "potassium",
+        "value": 6.8,
+        "unit": "mmol/L",
+        "ref_low": 3.5,
+        "ref_high": 5.1,
+        "range_source": "printed",
+        "status": "critical_high",
+        "explanation": "Potassium helps nerves and muscles, including the heart, work. A high level can be linked to several causes.",
+        "previous": {
+          "value": 4.6,
+          "unit": "mmol/L",
+          "date": "2026-08-12"
+        }
+      }
+    ],
+    "has_critical": true
+  },
   "feedback": []
 }

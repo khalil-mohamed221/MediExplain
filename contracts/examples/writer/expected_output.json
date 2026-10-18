@@ -1,4 +1,6 @@
 {
-  "text": "<b>This result may need urgent attention.</b> Potassium 6.8 mmol/L is above the critical limit. Please contact your doctor today.\n\nCompared with 12 Aug: 4.6 → 6.8 mmol/L (higher).\n\nThis explanation is for information only and does not replace your doctor or pharmacist.",
-  "voice_script": "This result may need urgent attention. Your potassium is high. Please contact your doctor today. This explanation is for information only and does not replace your doctor or pharmacist."
+  "text": "<b>This result may need urgent attention.</b> Potassium 6.8 mmol/L is above the critical limit. Please contact your doctor today.\n\n<b>Your lab results</b>\n• <b>Potassium</b> 6.8 mmol/L: very high (normal range 3.5–5.1). Potassium helps nerves and muscles, including the heart, work. A high level can be linked to several causes. Last time (12 Aug 2026): 4.6 mmol/L. Ask your doctor about this result.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+  "voice_script": "This result may need urgent attention. Your Potassium result is far above the safe limit. Please contact your doctor today. Your potassium test result is higher than normal. This test measures a mineral that helps your nerves and muscles work. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist.",
+  "writer": "llm",
+  "dropped_sentences": 0
 }
