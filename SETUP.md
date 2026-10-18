@@ -85,8 +85,9 @@ Qdrant data lives in a Docker volume, **not** in git. Two ways:
 
 ### A. Restore a snapshot — fastest, costs no quota (recommended)
 
-Ask Person 1 for the files `drugs_sections.snapshot` (46 MB) and `drugs_fixed.snapshot` and put them in
-`backups/qdrant/` (create the folder). Then:
+Ask Person 1 for the files `drugs_sections.snapshot` (46 MB, complete: 1,508 points) and `drugs_fixed.snapshot`
+(**only complete once Person 1 says so** — on 18 Oct it held 550 of 1,377 points) and put them in `backups/qdrant/`
+(create the folder). Then:
 
 ```powershell
 python scripts/dev/qdrant_snapshot.py restore drugs_sections
