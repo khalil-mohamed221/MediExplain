@@ -21,7 +21,18 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-N8N, PG = "mediexplain-n8n-1", "mediexplain-postgres-1"
+
+
+def _container(service):
+    """Container id of a docker-compose service (works whatever the project folder is called)."""
+    r = subprocess.run(["docker", "compose", "ps", "-q", service], cwd=ROOT, capture_output=True, text=True)
+    cid = r.stdout.strip().splitlines()[0] if r.stdout.strip() else ""
+    if not cid:
+        sys.exit(f"service '{service}' is not running: start the stack first with  docker compose up -d")
+    return cid
+
+
+N8N, PG = _container("n8n"), _container("postgres")
 SUBS = {  # file -> fixed id
     "workflows/SW_Router.json": "swRouter",
     "workflows/SW_Pharmacist.json": "swPharmacist",

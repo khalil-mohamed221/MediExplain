@@ -19,7 +19,7 @@ services:
       retries: 10
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n   # TODO: pin a version tag once everything works (tested with 2.43.7)
+    image: docker.n8n.io/n8nio/n8n:2.43.7   # pinned: n8n 2.x changes behaviour between versions (see SETUP.md, "n8n 2.x notes")
     restart: unless-stopped
     ports: ["${N8N_PORT:-5678}:5678"]       # change N8N_PORT in .env if 5678 is taken on your machine
     environment:

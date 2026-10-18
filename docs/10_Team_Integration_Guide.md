@@ -1,0 +1,164 @@
+# Team integration guide — read this before you add your piece
+
+Owner: medo (Person 1). Status as of **2026-10-18**. Install and run: [../SETUP.md](../SETUP.md). The plan behind it:
+[07_MASTER_PLAN_All_Members.md](07_MASTER_PLAN_All_Members.md) (it wins any conflict). Your own task file is
+`docs/01…06`.
+
+## 1. The project in one minute
+
+A patient sends a **photo or PDF** of a prescription or lab report to a **Telegram bot**. The bot answers with a
+short, safe explanation **in plain English, as text and as a voice message**. It never diagnoses and never changes a
+dose. It is built in **n8n**; it must show the four graded techniques: **prompt engineering, RAG, multi-agent,
+multimodality**.
+
+```
+Telegram ─► MAIN ─► SW_Reader ─► SW_Router ─┬─ reject / confirm ─► fixed message (no AI)
+ (photo/PDF)  (P1)    (P2)         (P1)     ├─ prescription ─► SW_Pharmacist (P3, agent + RAG on drug labels)
+                                            └─ lab_report ──► SW_Lab (P4, agent + RAG + Postgres history)
+                                                                   │
+        SW_Voice ◄─ SW_Writer ◄─ SW_Safety(pre) ◄──────────────────┘
+          (P2)        (P5)          (P5)            then SW_Safety(final) checks the text; fail ⇒ back to Writer (max 2)
+```
+
+**Design rule that explains most decisions:** *code decides everything that must be exact and repeatable* (routing,
+units, ranges, critical values, doses, schedules, interactions, which sources are allowed). *The model only
+reads, explains and writes.* A model is never asked to compare numbers, convert units, decide "critical", or
+decide reject/confirm.
+
+## 2. Where things are
+
+| Path | What | Owner |
+| --- | --- | --- |
+| `contracts/` | the JSON shape each piece receives and returns, with an example input + expected output each | frozen: whole team |
+| `workflows/SW_*.json` | the real sub-workflows; `workflows/stubs/` the fake ones; `workflows/code/*.js` the Code-node sources | each owner |
+| `prompts/` | one card per prompt (failure seen → fix → measured result) and `LIBRARY.md` | P5 + owners |
+| `data/` | CSV tables + corpora. **Read `data/README.md`** (names every file must share) | P3, P4, P5 |
+| `test_set/`, `eval/` | test documents, ground truth, queries; measured results | P6, P2 |
+| `scripts/` | builders, tests, setup tools (`scripts/dev/`) | each owner |
+| `docs/08…` | project log (what was done and why), manual test guide | P1 |
+| `SETUP.md` | install, run, test | P1 |
+
+## 3. The pieces: what goes in, what comes out, where we are
+
+Field-by-field shapes: `contracts/README.md` and `contracts/examples/<piece>/`. Status today:
+
+| Piece | Owner | Input | Output | Status |
+| --- | --- | --- | --- | --- |
+| `SW_Reader` | P2 | file (image/PDF) | **A**: `doc_type_guess`, `legibility`, `drugs[]`, `tests[]`, `unreadable_fields` | ✅ merged, tested on 3 documents, 97.2 % field accuracy |
+| `SW_Router` | P1 | A (+ optional `second_read`) | **R**: `route` (`prescription`/`lab_report`/`confirm`/`reject`), `reason`, `ask_user[]` | ✅ merged, 25 tests |
+| `SW_Pharmacist` | P3 | `{drugs:[A.drugs]}` | **B**: `drugs[]` (name_on_doc, generic, as_prescribed, purpose, how_to_take, common_side_effects, warnings, found_in_db, sources, optional `error`), `interactions[]` | ✅ merged, 37 tests + 2 real runs |
+| `SW_Lab` (+`SW_History`) | P4 | `{tests:[A.tests], user_hash, doc_date}` | **C**: `tests[]` (… `status`, `explanation`, `previous`), `has_critical` | 🟡 rules + data merged (18 tests); the n8n workflow, history and Qdrant `lab_guides` are next |
+| `SW_Safety` | P5 | `{mode:"pre", route, facts}` or `{mode:"final", …}` | **S1** `{urgent, urgent_lines, route, facts}` / **S2** `{pass, failed_rules[]}` | ⬜ only prompt drafts on branch `p5-prompts-safety` |
+| `SW_Writer` | P5 | S1 + `feedback[]` | **W** `{text (HTML ≤ ~180 words), voice_script (≤ ~60 s)}` | ⬜ draft prompt on `p5-prompts-safety` |
+| `SW_Voice` | P2 | `{voice_script}` | binary `audio` (WAV) | ✅ merged (Gemini TTS) |
+| `MAIN` | P1 | Telegram update | Telegram messages | ⬜ |
+| `ERR — Error handler` | P1 | any failure | message to patient + log | ⬜ |
+| `ING — Lab guides` | P4 | manual click | Qdrant `lab_guides` | ⬜ (a draft by a teammate exists on branch `p6-evaluation`) |
+| `EVAL — Retrieval` | P6 | manual click | metrics file | ⬜ |
+
+Qdrant today: `drugs_sections` 1,508 points (strategy B, complete), `drugs_fixed` 550 / 1,377 (strategy A, resumes
+tomorrow). Embeddings: `gemini-embedding-001`, 3,072 dimensions, cosine. Everyone who searches must use the **same**
+model for the query.
+
+## 4. How to deliver your piece (the way that worked for the Pharmacist)
+
+1. **Start from the contract.** Open `contracts/examples/<piece>/input.json` and `expected_output.json`. Your
+   sub-workflow starts with **When Executed by Another Workflow** (input: accept all data) and its last node returns
+   the contract object. Never rename a field.
+2. **Put logic in code, in files.** Write each Code node's JavaScript in `workflows/code/<Piece>_<step>.js` and
+   unit-test it with `node` against the contract examples and **bad inputs** (missing field, empty list, model
+   failure). See `scripts/pharmacist/test_pharmacist.js` — it runs the exact code that is inside the workflow JSON.
+3. **Generate the workflow JSON with a small script** (`scripts/pharmacist/build_sw_pharmacist.py` is the template):
+   it reads the code files and the prompt card, so the prompt in git and the prompt in n8n can never drift apart.
+   Hand-built workflows are fine too, but then export them and **re-run the checks in section 6**.
+4. **One prompt card per prompt** in `prompts/<NAME>.md`: version, technique, settings, full text, a **real
+   failure** (input + output), the fix, and **measured** numbers. No invented before/after: the jury asks to see the run.
+5. **Measure.** Write a small scorer in `eval/<piece>/` that gives the same numbers for every prompt version
+   (see `eval/pharmacist/score_pharmacist.py`). If reading the outputs shows something the scorer misses, **add the
+   check and re-score the old versions** — that is how we found a real safety bug.
+6. **Run it for real in n8n**, not only in tests: `python scripts/dev/n8n_local_setup.py`, then the manual guide.
+   Open the execution and read every node's output.
+7. **Save a real example** in `contracts/examples/<piece>/` and your measured runs in `eval/<piece>/runs/`.
+8. **Branch** `p<N>-<name>`, commit, and tell Person 1. Person 1 merges **one piece at a time**, runs the smoke
+   documents, and switches back to the stub if something breaks.
+
+Handoff checklist (master plan §7): contract matches exactly · ≥ 3 pinned inputs incl. a bad one · errors handled
+(retry, clean error object instead of a crash) · prompt card saved · workflow exported · example saved.
+
+## 5. Rules that came from real failures (please follow them)
+
+1. **Published, not just saved.** n8n 2.x only runs a sub-workflow that is **published**. After re-importing a
+   changed workflow, publish again (UI) — the CLI keeps the old published version.
+2. **Node ids ≤ 36 characters** (use UUIDs). Longer ids break the publish step.
+3. **Never use the Agent option "batching"** — it made the agent loop (~26 model calls per drug instead of 3).
+   To go one item at a time use *Loop Over Items* + *Wait*.
+4. **Use the HTTP Request node as a tool**, not the old `toolHttpRequest` node (it fails in n8n 2.x).
+5. **Give every workflow an `executionTimeout`** (settings). A Google call has no timeout of its own; one run hung
+   for 18 minutes.
+6. **Do not let the model write what code can guarantee.** The Pharmacist prompt forbids schedules, *and* a code
+   filter removes any sentence with a frequency — because the model once told a patient "once daily" when the
+   doctor wrote "twice a day". The prompt lowers the failure rate; the code makes it zero.
+7. **"Not found" must not look like "does not exist".** If the model says a drug is unknown but it is in our
+   database, the search failed. We mark it `error: "agent_failed"`; the Writer must say "we could not check this
+   right now", not "not in our database".
+8. **`legibility` is not a safety signal** (P2 measured 0.98 on a call with *no image* and 0.65 on a perfect read).
+   MAIN checks in code that a photo/PDF is attached; the Router uses legibility only as an extra guard.
+9. **Critical values can be silently misread** (blurred potassium 6.8 → 5.3, confidence 0.75). For lab reports MAIN
+   reads the image twice and passes the second result as `second_read`; any disagreement ⇒ `confirm`.
+10. **Normalise units** before comparing (`k/mm³` = `10^3/mm3` = `K/uL`): see `normalizeUnit` in
+    `scripts/lab/lab_rules.template.js` and the checker `scripts/check_data.py`.
+11. **Names must match exactly across files** (drug keys, test keys, section ids): `data/README.md` §2. One spelling
+    difference silently gives "unknown". Run `python scripts/check_data.py` before every push.
+12. **No secrets in git.** Keys live in `.env` and n8n credentials; exported workflows must not contain a key (check
+    before committing). Use credentials named `Gemini - key N` / `Qdrant - local`.
+
+## 6. Free-tier limits you will hit (measured 2026-10-18)
+
+| Resource | Limit | What we do |
+| --- | --- | --- |
+| `gemini-3.8-flash` | 20 requests / day / project | the Reader uses it ⇒ **about 20 documents per day per key** (more with the self-consistency second read!); not for agents. Plan: spread keys, billing for the demo |
+| `gemini-3.5-flash` | 5 / minute | avoid |
+| `gemini-3.5-flash-lite` | 15 / minute | agents (≈ 3 calls per drug) |
+| `gemini-embedding-001` | 1,000 embeddings / day / project | load corpora with rotating keys; restore **snapshots** instead of re-embedding |
+| openFDA | 1,000 / day without key, 120,000 with | key in `.env` |
+
+3 keys from 3 projects = 3 quotas. For the demo day, billing on one key removes the problem.
+
+## 7. What each remaining piece must handle (so MAIN can plug it in)
+
+**Safety / Writer (P5).** Inputs come from B or C. Handle: a drug with `found_in_db:false` (say "ask your
+pharmacist", never guess) and one with `error:"agent_failed"` ("could not check right now"); `interactions[]`
+(mention them, with the label wording); `has_critical:true` ⇒ the urgent line **first**. Use `as_prescribed` for the
+dose/schedule — never write another one (rule R6). `how_to_take` already never contains a schedule. Final check S2
+returns `{pass, failed_rules[]}`; MAIN loops back to the Writer at most 2 times. Your `data/critical_values.csv`
+version uses names and units that fail the checker; keep the one on `main` (test keys, canonical units, sources).
+
+**Lab (P4).** Rules and data are on `main` (`workflows/code/SW_Lab_rules.js`, 18 tests): the code gives `status`,
+`range_source`, `has_critical`. Remaining: the n8n workflow around it (agent with the `lab_guides` Qdrant tool,
+`explanation` only for abnormal values), `SW_History` (store `value_std`, return the previous value only when units
+match), `/delete`. A teammate's draft is on `p6-evaluation`; it needs: credentials instead of keys in URLs,
+`qdrant:6333` instead of `host.docker.internal`, UUID node ids, tests.
+
+**Evaluation (P6).** Layouts you must follow: `data/README.md` §3–4 (`split.csv`: `doc_id,type,split`;
+`queries.csv`: `query,correct_drug_or_test,correct_section,type,split`; ground truth = contract A + `expected_route`
++ `expected_status`). Document ids on `main`: `RX-001`, `RX-002`, `LAB-001` (images + 9 degraded copies, by P2).
+Retrieval evaluation needs the Qdrant collections above; use the same query embedding model.
+
+**Reader (P2).** Your outputs are consumed by the Router and by the lab rules: keep `confidence` per item and
+`null` for unreadable fields. Open decisions for you: §8.
+
+## 8. Open decisions (contract freeze) — need the whole team
+
+| # | Question | Recommendation |
+| - | -------- | -------------- |
+| 1 | dose verbatim ("1 tab") or expanded ("1 tablet")? | verbatim — the safety rule compares it with what the doctor wrote |
+| 2 | where does PRN go? | stay in `frequency` ("BID PRN"); the Pharmacist code expands it to "as needed" |
+| 3 | no field for "with meals" / "before breakfast" | add `instructions: string\|null` per drug |
+| 4 | unit spelling varies between reads | normalise in code (done in Router and lab rules) |
+| 5 | Router input now accepts `second_read`; Pharmacist drug may carry `error:"agent_failed"` | already documented in `contracts/README.md` §5, §7 |
+
+## 9. Who to ask
+
+Anything about merging, n8n setup, credentials, ports, quotas, snapshots: **Person 1 (medo)**. If a node is red:
+screenshot of the node **and** its error text (never `.env`). Every owner explains their piece to the team once a
+week — the Q&A asks every member about every part.

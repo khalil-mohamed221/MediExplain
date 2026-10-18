@@ -6,6 +6,8 @@ Telegram bot that explains a prescription or lab report in plain English (text +
 Pipeline: Reader -> Router -> Pharmacist | Lab -> Safety -> Writer -> Safety -> Voice.
 Plans and per-person tasks are in [`docs/`](docs/) - start with `docs/07_MASTER_PLAN_All_Members.md`.
 
+**New here?** [SETUP.md](SETUP.md) = install, run, test step by step · [docs/10_Team_Integration_Guide.md](docs/10_Team_Integration_Guide.md) = how the pieces fit and how to add yours · [docs/09_Manual_Test_Guide.md](docs/09_Manual_Test_Guide.md) = what to click and what you must see · [docs/11_Changes_To_Team_Work.md](docs/11_Changes_To_Team_Work.md) = what was changed in whose work, and why · [docs/08_Project_Guide_and_Progress.md](docs/08_Project_Guide_and_Progress.md) = project log and presentation map.
+
 ## Quick start (about 10 minutes)
 
 Prerequisite: Docker Desktop running.
