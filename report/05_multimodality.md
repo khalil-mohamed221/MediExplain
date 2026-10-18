@@ -108,8 +108,11 @@ sent to a TTS API and returned to the patient as an audio message. The purpose
 is accessibility: a patient who reads with difficulty is precisely the patient
 who most needs a prescription explained.
 
-**[PENDING]** Record here: which TTS was used, the audio format, and one example
-of a generated voice message.
+Implemented with the Gemini TTS API (`gemini-3.8-flash-tts`, voice "Kore") called
+from an HTTP Request node, returning WAV at 24 kHz, 16-bit mono. A Code node
+extracts the base64 audio and emits it as a binary field named `audio`, which
+Telegram's Send Audio node takes directly. Example script: "This result may need
+urgent attention. Your potassium is high. Please contact your doctor today."
 
 ## 5.7 Limitations
 

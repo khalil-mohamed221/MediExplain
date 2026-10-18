@@ -155,6 +155,11 @@ and no entry in `unreadable_fields`. The "null if illegible" rule did not fire.
 See `eval/extraction/v2_observations.md`. Proposed fix: self-consistency double
 read for lab reports.
 
+Re-tested through n8n (`SW_Reader`, no schema enforcement available in the Gemini
+node): RX-001 returned valid contract A from the prompt alone, matching the
+AI Studio result exactly. One document, one run - the full set needs re-measuring
+through n8n.
+
 ---
 
 ## Notes for the defence
