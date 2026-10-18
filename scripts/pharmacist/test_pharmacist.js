@@ -84,6 +84,21 @@ check('found=true but no purpose/warnings -> not found', lying.drugs[0].found_in
 const asString = run({ drugs: RX1.drugs.slice(0, 1) }, (r) => ({ output: JSON.stringify(goodAgent(r).output) })).out;
 check('agent output as JSON string is parsed', asString.drugs[0].found_in_db === true);
 
+// 2b. The label's schedule never reaches the patient (seen in real runs on 18 Oct)
+const howTo = (txt) => run({ drugs: RX1.drugs.slice(0, 1) }, () => ({ output: { found: true, purpose: 'p', how_to_take: txt,
+  common_side_effects: [], warnings: [], sources: ['dosage_and_administration'] } })).out.drugs[0].how_to_take;
+check('metformin case: "once daily with the evening meal" is dropped',
+  howTo('Swallow tablets whole and never crush, cut, or chew. Take once daily with the evening meal, as your doctor wrote.')
+  === 'Swallow tablets whole and never crush, cut, or chew, as your doctor wrote.', howTo('Swallow tablets whole and never crush, cut, or chew. Take once daily with the evening meal, as your doctor wrote.'));
+check('amoxicillin case: "every 8 hours or every 12 hours" sentence dropped -> neutral fallback',
+  howTo('Take it every 8 hours or every 12 hours, as your doctor wrote.') === 'Take it as your doctor wrote.');
+check('food advice kept and suffix added', howTo('Take it with food to avoid an upset stomach.') === 'Take it with food to avoid an upset stomach, as your doctor wrote.');
+check('suffix not doubled', howTo('Take it with food, as your doctor wrote.') === 'Take it with food, as your doctor wrote.');
+check('empty how_to_take -> neutral line', howTo('') === 'Take it as your doctor wrote.');
+check('"twice a day" / "at bedtime" / "in the morning" all dropped',
+  ['Take it twice a day.', 'Take it at bedtime.', 'Swallow it whole. Best taken in the morning.'].map(howTo).join('|')
+  === 'Take it as your doctor wrote.|Take it as your doctor wrote.|Swallow it whole, as your doctor wrote.');
+
 // 3. Interactions (real label text)
 const pair = (o, a, b) => o.interactions.find((i) => i.drugs.includes(a) && i.drugs.includes(b));
 const il = pair(r1.out, 'ibuprofen', 'lisinopril');

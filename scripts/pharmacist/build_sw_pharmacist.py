@@ -10,6 +10,7 @@ Then:   import workflows/SW_Pharmacist.json in n8n, pick the credentials "Gemini
 import csv
 import json
 import re
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,7 +54,8 @@ def resolve_code():
 
 
 def node(name, type_, version, pos, params, **extra):
-    return {"parameters": params, "id": f"SW_Pharmacist-{re.sub(r'[^a-z0-9]+', '-', name.lower())}",
+    # n8n stores node ids in varchar(36): longer ids make the publish step fail (seen 18 Oct), so use a UUID.
+    return {"parameters": params, "id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"mediexplain/SW_Pharmacist/{name}")),
             "name": name, "type": type_, "typeVersion": version, "position": pos, **extra}
 
 
@@ -75,12 +77,18 @@ nodes = [
             "combinator": "and"},
         "options": {}}),
     code_node("Empty contract B", "SW_Pharmacist_empty.js", [660, -200]),
+    # One drug at a time + a pause: free tier gemini-3.5-flash-lite = 15 requests/minute and a drug needs 3.
+    node("Each drug", "n8n-nodes-base.splitInBatches", 3, [660, 60], {"batchSize": 1, "options": {}}),
+    node("Pause", "n8n-nodes-base.wait", 1.1, [1100, 260], {"amount": 12, "unit": "seconds"}),
     node("Pharmacist agent", "@n8n/n8n-nodes-langchain.agent", 3.1, [700, 60], {
         "promptType": "define",
         "text": "={{ JSON.stringify({ name_on_doc: $json.name_on_doc, generic: $json.generic, in_our_database: $json.in_corpus }) }}",
         "hasOutputParser": True,
+        # NO "batching" option: with it the agent looped ~26 model calls per drug instead of 3 (measured
+        # 18 Oct: 104 calls for RX-002, 10-min timeout). Rate limit (free tier gemini-3.5-flash-lite =
+        # 15 requests/minute, ~3 per drug) is handled by retrying a 429 after 20 s instead.
         "options": {"systemMessage": prompt(), "maxIterations": 5}},
-        onError="continueRegularOutput", **RETRY),
+        onError="continueRegularOutput", retryOnFail=True, maxTries=3, waitBetweenTries=20000),
     node("Gemini chat", "@n8n/n8n-nodes-langchain.lmChatGoogleGemini", 1, [520, 300],
          # 8192: gemini-3.8-flash spends output tokens on thinking; with 2048 the JSON answer was cut
          # ("empty response to the Structured Output Parser").
@@ -135,8 +143,11 @@ conns = {}
 link("When Executed by Another Workflow", "Resolve names")
 link("Resolve names", "Any drug?")
 link("Any drug?", "Empty contract B", index=0)          # true: no drug
-link("Any drug?", "Pharmacist agent", index=1)          # false: drugs to explain
-link("Pharmacist agent", "Assemble drug")
+link("Any drug?", "Each drug", index=1)                 # false: drugs to explain
+link("Each drug", "Assemble drug", index=0)             # loop finished: all agent answers, in order
+link("Each drug", "Pharmacist agent", index=1)          # next drug
+link("Pharmacist agent", "Pause")
+link("Pause", "Each drug")
 link("Assemble drug", "Interaction text")
 link("Interaction text", "Contract B")
 link("Gemini chat", "Pharmacist agent", "ai_languageModel")
@@ -146,7 +157,9 @@ link("Gemini embeddings", "drug_label_search", "ai_embedding")
 link("Contract B entry schema", "Pharmacist agent", "ai_outputParser")
 
 workflow = {"name": "SW_Pharmacist", "nodes": nodes, "pinData": {}, "connections": conns, "active": False,
-            "settings": {"executionOrder": "v1"}, "tags": []}
+            # 10 min: 4 drugs x (15 s pause + ~3 model calls). A stalled Google call has no timeout of its own
+            # (an RX-002 test hung for 18 min), so the workflow gets one and fails cleanly instead.
+            "settings": {"executionOrder": "v1", "executionTimeout": 600}, "tags": []}
 out = ROOT / "workflows" / "SW_Pharmacist.json"
 out.write_text(json.dumps(workflow, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 print("wrote", out.relative_to(ROOT))

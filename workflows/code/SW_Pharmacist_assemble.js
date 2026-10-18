@@ -5,7 +5,22 @@
 const SECTIONS = new Set(['indications_and_usage', 'dosage_and_administration', 'contraindications',
   'warnings_and_cautions', 'adverse_reactions', 'drug_interactions', 'information_for_patients']);
 const resolved = $('Resolve names').all();
-const list = (v, max) => (Array.isArray(v) ? v : []).filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim()).slice(0, max);
+
+// The label's schedule ("once daily with the evening meal") must never reach the patient: only the doctor's
+// schedule counts, and it comes from the Reader (as_prescribed). Seen 18 Oct: metformin prescribed twice a
+// day, how_to_take said "once daily"; amoxicillin prescribed 3 times a day, "every 8 hours or every 12 hours".
+// So the code drops every sentence that states how often or when, whatever the model wrote.
+const SCHEDULE = /\b(once|twice|three times|four times|daily|a day|per day|times a week|every \d+( or \d+)? hours?|hourly|at bedtime|bedtime|in the morning|in the evening|at night|morning meal|evening meal|nightly)\b/i;
+const SUFFIX = 'as your doctor wrote';
+function safeHowToTake(raw) {
+  const kept = String(raw || '').split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim()).filter((s) => s && !SCHEDULE.test(s) && !/^as your doctor wrote\.?$/i.test(s));
+  let t = kept.join(' ').replace(/[\s.,;]+$/, '');
+  if (!t) return 'Take it as your doctor wrote.';
+  if (!t.toLowerCase().endsWith(SUFFIX)) t = t.replace(/,?\s*as your doctor wrote$/i, '') + ', ' + SUFFIX;
+  return t + '.';
+}
+const list =(v, max) => (Array.isArray(v) ? v : []).filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim()).slice(0, max);
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
 
 return $input.all().map((item, i) => {
@@ -22,7 +37,7 @@ return $input.all().map((item, i) => {
     generic: r.generic,
     as_prescribed: r.as_prescribed,
     purpose: found ? text(out.purpose) : '',
-    how_to_take: found ? text(out.how_to_take) : '',
+    how_to_take: found ? safeHowToTake(out.how_to_take) : '',
     common_side_effects: found ? list(out.common_side_effects, 4) : [],
     warnings: found ? list(out.warnings, 3) : [],
     found_in_db: found,

@@ -55,6 +55,9 @@ def call(method, url, body=None, headers=None, tries=10):
                 # Free tier = per-minute limits: wait what Google asks (retryDelay), at least 30 s.
                 m = re.search(r'"retryDelay":\s*"(\d+)', text)
                 wait = max(30, int(m.group(1)) + 5 if m else 60)
+                if wait > 300:     # hours, not seconds: the DAILY quota is used up
+                    sys.exit(f"Daily quota used up (Google asks to wait {wait // 3600} h). "
+                             "Everything loaded so far is kept: run this script again after the reset.")
                 print(f"   HTTP {e.code}, waiting {wait}s", flush=True)
                 time.sleep(wait)
                 continue
