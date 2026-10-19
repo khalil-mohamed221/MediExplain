@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Prednisone",
-      "strength": "20 mg",
+      "strength": "20mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Albuterol Inhaler",
-      "strength": "90 mcg",
+      "strength": "90mcg",
       "dose": null,
       "frequency": "PRN",
       "duration": null,

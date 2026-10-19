@@ -84,7 +84,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// One search per query and condition. Filters use the resolved name (null = no filter possible = raw search).\nconst qs = $('Resolve names').all().map((i) => i.json);\nconst emb = $input.first().json.embeddings;\nif (!Array.isArray(emb) || emb.length !== qs.length) throw new Error('embedding count mismatch: ' + JSON.stringify($input.first().json).slice(0, 300));\nconst out = [];\nqs.forEach((q, i) => {\n  const vector = emb[i].values;\n  const add = (condition, collection, filterKey) => {\n    const body = { vector, limit: 5, with_payload: true };\n    if (filterKey && q.resolved) body.filter = { must: [{ key: filterKey, match: { value: q.resolved } }] };\n    out.push({ json: { qid: q.qid, query: q.query, type: q.type, correct: q.correct_drug_or_test, section: q.correct_section,\n                       resolved: q.resolved, condition, filtered: Boolean(body.filter), collection, body } });\n  };\n  if (q.type === 'lab') { add('lab raw', 'lab_guides', null); add('lab filtered', 'lab_guides', 'metadata.test_name'); }\n  else {\n    add('A raw', 'drugs_fixed', null); add('A filtered', 'drugs_fixed', 'metadata.drug_generic');\n    add('B raw', 'drugs_sections', null); add('B filtered', 'drugs_sections', 'metadata.drug_generic');\n  }\n});\nreturn out;\n"
+        "jsCode": "// One search per query and condition. Filters use the resolved name (null = no filter possible = raw search).\nconst qs = $('Resolve names').all().map((i) => i.json);\nconst emb = $input.first().json.embeddings;\nif (!Array.isArray(emb) || emb.length !== qs.length) throw new Error('embedding count mismatch: ' + JSON.stringify($input.first().json).slice(0, 300));\nconst out = [];\nqs.forEach((q, i) => {\n  // The vector (3,072 numbers) is NOT copied into every search item: the Search node reads it from the embedding node by\n  // qidx. 240 copies made the execution output 12 MB, which the n8n command line cuts off.\n  const add = (condition, collection, filterKey) => {\n    const filter = filterKey && q.resolved ? { must: [{ key: filterKey, match: { value: q.resolved } }] } : null;\n    out.push({ json: { qid: q.qid, query: q.query, type: q.type, correct: q.correct_drug_or_test, section: q.correct_section,\n                       resolved: q.resolved, condition, filtered: Boolean(filter), collection, qidx: i, filter } });\n  };\n  if (q.type === 'lab') { add('lab raw', 'lab_guides', null); add('lab filtered', 'lab_guides', 'metadata.test_name'); }\n  else {\n    add('A raw', 'drugs_fixed', null); add('A filtered', 'drugs_fixed', 'metadata.drug_generic');\n    add('B raw', 'drugs_sections', null); add('B filtered', 'drugs_sections', 'metadata.drug_generic');\n  }\n});\nreturn out;\n"
       },
       "id": "69dd91dc-ebf2-5067-b38f-eaf6a56db54f",
       "name": "Build searches",
@@ -101,7 +101,7 @@
         "url": "=http://qdrant:6333/collections/{{ $json.collection }}/points/search",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "jsonBody": "={{ JSON.stringify({ vector: $('Embed queries (Gemini)').first().json.embeddings[$json.qidx].values, limit: 5, with_payload: true, ...($json.filter ? { filter: $json.filter } : {}) }) }}",
         "options": {
           "timeout": 60000
         }

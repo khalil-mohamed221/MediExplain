@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Tramadol",
-      "strength": "50 mg",
+      "strength": "50mg",
       "dose": null,
       "frequency": "QID",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Cyclobenzaprine",
-      "strength": "10 mg",
+      "strength": "10mg",
       "dose": null,
       "frequency": "TID",
       "duration": null,
@@ -20,7 +20,7 @@
     },
     {
       "name": "Acetaminophen",
-      "strength": "650 mg",
+      "strength": "650mg",
       "dose": null,
       "frequency": "QID",
       "duration": null,

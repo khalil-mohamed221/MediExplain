@@ -1,0 +1,37 @@
+{
+  "workflow": "testPipeTestSet2",
+  "seconds_total": 392.4,
+  "cases": [
+    {
+      "id": "RX-012",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": false,
+      "audio_size": null,
+      "reply_html": "<b>Your prescription</b>\n• <b>Tramadol</b>: 4 times a day. Used to treat severe pain. It may cause dizziness, nausea, constipation, or headache. Call your doctor right away if you have signs of a serious allergic reaction, seizures, or breathing problems.\n• <b>Cyclobenzaprine</b>: 3 times a day. Used to relieve muscle spasms. It may cause drowsiness, dry mouth, fatigue, or headache. Call your doctor right away if you experience signs of serotonin syndrome.\n• <b>Acetaminophen</b>: 4 times a day. Used to relieve minor aches, pains, and reduce fever. Call your doctor right away if a skin reaction occurs.\n\n⚠️ <b>Tramadol and Cyclobenzaprine together:</b> Taking Tramadol and Cyclobenzaprine together can affect the body's serotonin system. Ask your doctor or pharmacist about taking these together.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes Tramadol for pain, Cyclobenzaprine for muscle spasms, and Acetaminophen for aches and fever. Be aware of possible side effects like dizziness, drowsiness, and nausea. Watch out for important safety warnings regarding allergic reactions and serotonin levels. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "LAB-007",
+      "outcome": "explained",
+      "route": "lab_report",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": false,
+      "audio_size": null,
+      "reply_html": "<b>Your lab results</b>\n• <b>WBC</b> 14.2 x10^9/L: high (normal range 4.5–11). White blood cells help your body fight infections and other illnesses. A high level can be linked to an infection, an allergy, or stress. Ask your doctor about this result.\n• <b>Neutrophils</b> 78 %: high (normal range 40–70). Ask your doctor about this result.\n• <b>Lymphocytes</b> 15 %: low (normal range 20–40). Ask your doctor about this result.\n• <b>CRP</b> 45 mg/L: high (normal: up to 10). C-reactive protein measures inflammation in your body. A high level can be linked to infections from bacteria or viruses, or conditions like asthma. Ask your doctor about this result.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your white blood cell count is high, which can be linked to an infection, an allergy, or stress. Your C-reactive protein level is also high, which measures inflammation and can be linked to infections or conditions like asthma. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "LAB-008",
+      "outcome": "confirm",
+      "route": "confirm",
+      "audio_size": null,
+      "reply_html": "I am not sure I read some parts correctly, and with medicines and lab results I would rather not guess.\n\nPlease check:\n• Ketones value?\n\nPlease send a clearer photo: the whole page, good light, no shadows, held flat. A PDF works too."
+    }
+  ]
+}

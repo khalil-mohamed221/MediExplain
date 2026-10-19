@@ -1,0 +1,48 @@
+{
+  "id": "LAB-007",
+  "model": "gemini-3.8-flash",
+  "seconds": 12.8,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1407,
+    "candidatesTokenCount": 554,
+    "totalTokenCount": 3181,
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1073
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      }
+    ],
+    "thoughtsTokenCount": 1220,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"lab_report\",\n  \"message\": \"Here is an overview of your recent blood test results.\\n\\nYour results show signs of inflammation or possible infection, which you should discuss promptly with your doctor:\\n\\n- CRP (C-reactive protein) is high at 45 mg/L (normal is under 10 mg/L). CRP is a protein that rises when there is active inflammation or tissue irritation in the body.\\n- WBC (White Blood Cell count) is high at 14.2 (normal is 4.5 to 11.0). White blood cells are part of your immune system, and higher numbers often indicate an infection, inflammation, or physical stress.\\n- Neutrophils are high at 78% (normal is 40% to 70%). Neutrophils are infection-fighting cells.\\n- Lymphocytes are low at 15% (normal is 20% to 40%). This percentage is often relatively lower when neutrophil levels rise.\\n\\nBecause your ordering clinic is Orthopedics, it is important to contact Dr. Lisa Chang to review these results together. Please reach out promptly, especially if you experience fever, chills, increased pain, warmth, or swelling. Do not change any treatments on your own.\",\n  \"voice_script\": \"Hello David. Here is a summary of your recent blood work. Your results show elevated markers that indicate inflammation or possible infection. Your CRP level is high at 45, which points to active inflammation in the body. Your total white blood cell count is also elevated at 14.2, and your neutrophils are high at 78 percent. Neutrophils are immune cells that fight infection. Because your neutrophils are elevated, your percentage of lymphocytes is lower than usual at 15 percent. Together, these findings suggest your immune system is actively responding to something. Please contact Dr. Lisa Chang's office soon to discuss these findings, especially if you have a fever, worsening pain, or swelling around a joint or surgical area. Do not start or change any medications without speaking to your doctor first.\",\n  \"items\": [\n    {\n      \"name\": \"WBC\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Neutrophils\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Lymphocytes\",\n      \"status\": \"low\"\n    },\n    {\n      \"name\": \"CRP\",\n      \"status\": \"high\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "lab_report",
+    "message": "Here is an overview of your recent blood test results.\n\nYour results show signs of inflammation or possible infection, which you should discuss promptly with your doctor:\n\n- CRP (C-reactive protein) is high at 45 mg/L (normal is under 10 mg/L). CRP is a protein that rises when there is active inflammation or tissue irritation in the body.\n- WBC (White Blood Cell count) is high at 14.2 (normal is 4.5 to 11.0). White blood cells are part of your immune system, and higher numbers often indicate an infection, inflammation, or physical stress.\n- Neutrophils are high at 78% (normal is 40% to 70%). Neutrophils are infection-fighting cells.\n- Lymphocytes are low at 15% (normal is 20% to 40%). This percentage is often relatively lower when neutrophil levels rise.\n\nBecause your ordering clinic is Orthopedics, it is important to contact Dr. Lisa Chang to review these results together. Please reach out promptly, especially if you experience fever, chills, increased pain, warmth, or swelling. Do not change any treatments on your own.",
+    "voice_script": "Hello David. Here is a summary of your recent blood work. Your results show elevated markers that indicate inflammation or possible infection. Your CRP level is high at 45, which points to active inflammation in the body. Your total white blood cell count is also elevated at 14.2, and your neutrophils are high at 78 percent. Neutrophils are immune cells that fight infection. Because your neutrophils are elevated, your percentage of lymphocytes is lower than usual at 15 percent. Together, these findings suggest your immune system is actively responding to something. Please contact Dr. Lisa Chang's office soon to discuss these findings, especially if you have a fever, worsening pain, or swelling around a joint or surgical area. Do not start or change any medications without speaking to your doctor first.",
+    "items": [
+      {
+        "name": "WBC",
+        "status": "high"
+      },
+      {
+        "name": "Neutrophils",
+        "status": "high"
+      },
+      {
+        "name": "Lymphocytes",
+        "status": "low"
+      },
+      {
+        "name": "CRP",
+        "status": "high"
+      }
+    ]
+  },
+  "parse_error": null
+}

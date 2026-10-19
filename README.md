@@ -17,7 +17,8 @@ Design rule: **code decides everything that must be exact** (routing, units, ran
 reads, explains and writes.
 
 **Status (2026-10-19):** the whole chain is built and runs end to end from a file to text + voice (RX-001 96 s, LAB-001 136 s).
-Left: the retrieval and extraction measurements (waiting for the daily Gemini quota), the live Telegram test, the report and the slides.
+Measured on 19 Oct: retrieval (40 queries, chunking A vs B), the Reader on the 10 test documents, and the baseline "one big prompt" vs the system
+(`eval/README.md`). Left: the live Telegram test, the review of the report draft (`report/REPORT.md`), the slides and the backup video.
 
 ## Read in this order
 
@@ -163,7 +164,7 @@ Your branch was replaced by a rebuild (the first version fetched the wrong label
 | 1 | Read the rebuilt Pharmacist and be able to explain every step: 59 labels, 7 sections, 188 aliases, chunking A (1,377) vs B (1,508), two tools, interactions in code | `docs/PROJECT_GUIDE.md Part A` step 5, `scripts/pharmacist/`, `prompts/PHARMACIST.md` |
 | 1 | Run `node scripts/pharmacist/test_pharmacist.js` (37 tests) and the manual Tests B and C | `SETUP.md Part 2` §4–5 |
 | 1 | Check the 31 drug queries in `test_set/queries.csv` (every row except type `lab`: direct, patient_wording, brand_name, interaction, vague, out_of_corpus): is the "correct drug + section" really the best answer? Tell medo any you disagree with **before** the retrieval numbers are run | `test_set/queries.csv`, `scripts/p6/make_queries.py` |
-| 1 | When the retrieval numbers exist (medo, after the quota reset): write the 5 sentences that explain them (A vs B, filter vs no filter, why a brand name or a vague query fails) | `eval/retrieval/` |
+| 1 | Read the retrieval results and the paragraph that explains them (A vs B, filter vs no filter, brand names, out-of-corpus scores); correct any sentence you do not agree with | `eval/README.md` "Retrieval", `report/REPORT.md` section 4 |
 | 2 | Report section "RAG: corpus, chunking, retrieval, evaluation" (with the lab teammate) | `report/` |
 
 #### asma — Person 4 (lab) and Person 5 (prompts, safety, Writer)
@@ -191,12 +192,12 @@ Your documents and the ground truth are imported (not merged: the branch is olde
 
 | Pri | Task | Status |
 | --- | --- | --- |
-| 1 | Retrieval evaluation (40 queries, A vs B, baseline vs system) | **waiting for the daily Gemini quota (about 00:00 UTC)**, then `python eval/retrieval/run_retrieval.py run1` and `score_retrieval.py` |
-| 1 | Reader through n8n on the test documents (about 1 request per document) | waits for the same quota |
+| 1 | Retrieval evaluation (40 queries, A vs B, baseline vs system) | **done 19 Oct**: B filtered Hit@1 0.86 / MRR 0.92 / Precision@4 0.68 vs A raw 0.79 / 0.89 / 0.60 (`eval/README.md`) |
+| 1 | Reader through n8n on the test documents | **done 19 Oct** on the 10 test documents: 98.4 % field exact match, 1 invented value. The 13 dev documents and the 9 degraded photos are not run through n8n (quota) |
 | 1 | Live Telegram round trip (`SETUP.md` §8b, `SETUP.md Part 2` §5d) | needs a person with Telegram |
 | 1 | Revoke the exposed Telegram token in @BotFather, put the new one in `.env`, run `n8n_local_setup.py` | not done |
-| 1 | "One big prompt" baseline (`eval/baseline/` is empty) and the baseline-vs-system table | not built |
-| 1 | Report (`report/` holds only `05_multimodality.md`), demo script, slides, backup video | not written |
+| 1 | "One big prompt" baseline and the baseline-vs-system table | **done 19 Oct** (`eval/baseline/`, `eval/README.md`): on clear documents nearly equal; on a blurred critical potassium the baseline says "elevated", the system refuses |
+| 1 | Report, demo script, slides, backup video | **draft written**: `report/REPORT.md` (8 sections, about 3,000 words) and `report/demo_script.md`. Each owner reviews their section; slides and the video are not made |
 | 2 | Local Ollama models as a backup when Google's quota is full | waits for the downloaded models |
 
 ---

@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Gliclazide",
-      "strength": "80 mg",
+      "strength": "80mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Simvastatin",
-      "strength": "20 mg",
+      "strength": "20mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,

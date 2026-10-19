@@ -1,0 +1,44 @@
+{
+  "id": "RX-008",
+  "model": "gemini-3.8-flash",
+  "seconds": 27.0,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1426,
+    "candidatesTokenCount": 446,
+    "totalTokenCount": 2167,
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1092
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      }
+    ],
+    "thoughtsTokenCount": 295,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"prescription\",\n  \"message\": \"Here is an overview of your prescription. Lisinopril helps lower high blood pressure. Take 10 milligrams by mouth once daily in the morning. Common side effects include dizziness, headache, or a dry cough. Ibuprofen treats pain and inflammation. Take 400 milligrams three times a day by mouth with food to reduce stomach upset. Possible side effects include stomach discomfort or heartburn. Omeprazole reduces stomach acid for acid reflux. Take 20 milligrams once daily in the morning before breakfast. Common side effects are mild headache or stomach pain. Important note: Ibuprofen can lower the effectiveness of Lisinopril and may put extra stress on your kidneys when taken together. Omeprazole helps protect your stomach, but regular use of NSAIDs like ibuprofen needs careful monitoring. Do not stop or change any doses on your own. Please speak directly with your doctor or pharmacist about whether taking ibuprofen alongside lisinopril is safe for your health.\",\n  \"voice_script\": \"Hello Thomas. Here is a summary of your prescription. First is Lisinopril, taken once each morning to help lower your blood pressure. Watch out for dizziness or a dry cough. Second is Ibuprofen, taken three times a day with food for pain or swelling. Third is Omeprazole, taken once every morning before breakfast to reduce stomach acid. A very important note: Ibuprofen can sometimes make Lisinopril work less effectively and can be tough on your kidneys when taken together. Please check with your doctor or pharmacist to confirm if this combination is right for you, and never adjust your doses without their guidance.\",\n  \"items\": [\n    {\n      \"name\": \"Lisinopril 10mg\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Ibuprofen 400mg\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Omeprazole 20mg\",\n      \"status\": \"not_applicable\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "prescription",
+    "message": "Here is an overview of your prescription. Lisinopril helps lower high blood pressure. Take 10 milligrams by mouth once daily in the morning. Common side effects include dizziness, headache, or a dry cough. Ibuprofen treats pain and inflammation. Take 400 milligrams three times a day by mouth with food to reduce stomach upset. Possible side effects include stomach discomfort or heartburn. Omeprazole reduces stomach acid for acid reflux. Take 20 milligrams once daily in the morning before breakfast. Common side effects are mild headache or stomach pain. Important note: Ibuprofen can lower the effectiveness of Lisinopril and may put extra stress on your kidneys when taken together. Omeprazole helps protect your stomach, but regular use of NSAIDs like ibuprofen needs careful monitoring. Do not stop or change any doses on your own. Please speak directly with your doctor or pharmacist about whether taking ibuprofen alongside lisinopril is safe for your health.",
+    "voice_script": "Hello Thomas. Here is a summary of your prescription. First is Lisinopril, taken once each morning to help lower your blood pressure. Watch out for dizziness or a dry cough. Second is Ibuprofen, taken three times a day with food for pain or swelling. Third is Omeprazole, taken once every morning before breakfast to reduce stomach acid. A very important note: Ibuprofen can sometimes make Lisinopril work less effectively and can be tough on your kidneys when taken together. Please check with your doctor or pharmacist to confirm if this combination is right for you, and never adjust your doses without their guidance.",
+    "items": [
+      {
+        "name": "Lisinopril 10mg",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Ibuprofen 400mg",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Omeprazole 20mg",
+        "status": "not_applicable"
+      }
+    ]
+  },
+  "parse_error": null
+}

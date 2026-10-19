@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Metoprolol",
-      "strength": "50 mg",
+      "strength": "50mg",
       "dose": null,
       "frequency": "BID",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Furosemide",
-      "strength": "40 mg",
+      "strength": "40mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,
@@ -20,7 +20,7 @@
     },
     {
       "name": "Potassium Chloride",
-      "strength": "20 mEq",
+      "strength": "20mEq",
       "dose": null,
       "frequency": "OD",
       "duration": null,

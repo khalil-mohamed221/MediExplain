@@ -1,0 +1,44 @@
+{
+  "id": "RX-012",
+  "model": "gemini-3.8-flash",
+  "seconds": 11.1,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1422,
+    "candidatesTokenCount": 494,
+    "totalTokenCount": 2903,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1088
+      }
+    ],
+    "thoughtsTokenCount": 987,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"prescription\",\n  \"message\": \"Here is an explanation of the medicines prescribed for your acute lower back pain:\\n\\n1. Tramadol (50 mg): A strong prescription pain medicine. Take it by mouth up to four times daily with food. Common side effects include drowsiness, nausea, and dizziness.\\n\\n2. Cyclobenzaprine (10 mg): A muscle relaxant that eases muscle spasms. Take it up to three times daily, including at bedtime. It commonly causes extreme sleepiness and dry mouth.\\n\\n3. Acetaminophen (650 mg): A standard pain reliever. Take it up to four times daily. Never take more than 4,000 mg per day to avoid liver damage.\\n\\nImportant Warnings and Interactions:\\nTaking Tramadol and Cyclobenzaprine together can significantly increase sleepiness, dizziness, and confusion. Do not drink alcohol or drive while taking these medications. Stand up slowly to prevent falls. If you experience difficulty breathing, contact your doctor or seek emergency medical help immediately.\\n\\nAlways take your medicines exactly as directed. Please consult your doctor or pharmacist with any questions or before making any changes.\",\n  \"voice_script\": \"Hello Charles. Here is a review of your new prescriptions for back pain. First is Tramadol, a pain reliever taken up to four times a day with food. Second is Cyclobenzaprine, a muscle relaxant taken three times daily, including at bedtime. Third is Acetaminophen for pain, taken up to four times daily. Make sure not to take more than four thousand milligrams of acetaminophen in a single day. Please note that combining Tramadol and Cyclobenzaprine can make you very drowsy and dizzy. Do not drink alcohol or drive while using them. Stand up slowly to avoid dizziness, and seek emergency care immediately if you have trouble breathing. Be sure to speak with your doctor or pharmacist if you have any questions.\",\n  \"items\": [\n    {\n      \"name\": \"Tramadol\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Cyclobenzaprine\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Acetaminophen\",\n      \"status\": \"not_applicable\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "prescription",
+    "message": "Here is an explanation of the medicines prescribed for your acute lower back pain:\n\n1. Tramadol (50 mg): A strong prescription pain medicine. Take it by mouth up to four times daily with food. Common side effects include drowsiness, nausea, and dizziness.\n\n2. Cyclobenzaprine (10 mg): A muscle relaxant that eases muscle spasms. Take it up to three times daily, including at bedtime. It commonly causes extreme sleepiness and dry mouth.\n\n3. Acetaminophen (650 mg): A standard pain reliever. Take it up to four times daily. Never take more than 4,000 mg per day to avoid liver damage.\n\nImportant Warnings and Interactions:\nTaking Tramadol and Cyclobenzaprine together can significantly increase sleepiness, dizziness, and confusion. Do not drink alcohol or drive while taking these medications. Stand up slowly to prevent falls. If you experience difficulty breathing, contact your doctor or seek emergency medical help immediately.\n\nAlways take your medicines exactly as directed. Please consult your doctor or pharmacist with any questions or before making any changes.",
+    "voice_script": "Hello Charles. Here is a review of your new prescriptions for back pain. First is Tramadol, a pain reliever taken up to four times a day with food. Second is Cyclobenzaprine, a muscle relaxant taken three times daily, including at bedtime. Third is Acetaminophen for pain, taken up to four times daily. Make sure not to take more than four thousand milligrams of acetaminophen in a single day. Please note that combining Tramadol and Cyclobenzaprine can make you very drowsy and dizzy. Do not drink alcohol or drive while using them. Stand up slowly to avoid dizziness, and seek emergency care immediately if you have trouble breathing. Be sure to speak with your doctor or pharmacist if you have any questions.",
+    "items": [
+      {
+        "name": "Tramadol",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Cyclobenzaprine",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Acetaminophen",
+        "status": "not_applicable"
+      }
+    ]
+  },
+  "parse_error": null
+}

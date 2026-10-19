@@ -1,0 +1,40 @@
+{
+  "id": "RX-011",
+  "model": "gemini-3.8-flash",
+  "seconds": 12.0,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1409,
+    "candidatesTokenCount": 461,
+    "totalTokenCount": 2264,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1075
+      }
+    ],
+    "thoughtsTokenCount": 394,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"prescription\",\n  \"message\": \"Here is an overview of your prescription from Dr. Kim for acute bronchitis and asthma exacerbation:\\n\\n1. **Prednisone (20 mg tablet):** This is an oral steroid that helps reduce swelling and inflammation in your lungs. Take one dose daily in the morning with breakfast to reduce stomach upset. Common side effects include mood changes, increased appetite, and trouble sleeping. Do not stop taking this medication abruptly without consulting your doctor.\\n\\n2. **Albuterol Inhaler (90 mcg):** This is a quick-relief rescue inhaler that relaxes your airway muscles to help you breathe easier. Inhale two puffs every 4 hours as needed for sudden wheezing or shortness of breath. Common side effects include mild shakiness, headache, and a faster heartbeat.\\n\\nThese medications are commonly used together to treat asthma flare-ups. However, using high amounts of both can sometimes lower blood potassium levels. Never change your doses or stop your medication without speaking to your doctor or pharmacist. If your breathing symptoms worsen or your rescue inhaler does not help, seek emergency medical attention right away.\",\n  \"voice_script\": \"Hello Susan. Here is a summary of your prescription from Dr. Kim. First, you have Prednisone twenty milligrams. This is a steroid that lowers lung inflammation. Take it once a day with breakfast so it does not upset your stomach. It can sometimes cause sleeplessness or mood changes. Second, you have an Albuterol rescue inhaler. Take two puffs every four hours as needed to quickly open your airways when you are wheezing. It can cause a fast heartbeat or mild shakiness. Using both medicines together is common for asthma flare-ups. Please do not change or stop your doses without speaking to your doctor or pharmacist. If your breathing gets worse, seek emergency care right away.\",\n  \"items\": [\n    {\n      \"name\": \"Prednisone\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Albuterol Inhaler\",\n      \"status\": \"not_applicable\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "prescription",
+    "message": "Here is an overview of your prescription from Dr. Kim for acute bronchitis and asthma exacerbation:\n\n1. **Prednisone (20 mg tablet):** This is an oral steroid that helps reduce swelling and inflammation in your lungs. Take one dose daily in the morning with breakfast to reduce stomach upset. Common side effects include mood changes, increased appetite, and trouble sleeping. Do not stop taking this medication abruptly without consulting your doctor.\n\n2. **Albuterol Inhaler (90 mcg):** This is a quick-relief rescue inhaler that relaxes your airway muscles to help you breathe easier. Inhale two puffs every 4 hours as needed for sudden wheezing or shortness of breath. Common side effects include mild shakiness, headache, and a faster heartbeat.\n\nThese medications are commonly used together to treat asthma flare-ups. However, using high amounts of both can sometimes lower blood potassium levels. Never change your doses or stop your medication without speaking to your doctor or pharmacist. If your breathing symptoms worsen or your rescue inhaler does not help, seek emergency medical attention right away.",
+    "voice_script": "Hello Susan. Here is a summary of your prescription from Dr. Kim. First, you have Prednisone twenty milligrams. This is a steroid that lowers lung inflammation. Take it once a day with breakfast so it does not upset your stomach. It can sometimes cause sleeplessness or mood changes. Second, you have an Albuterol rescue inhaler. Take two puffs every four hours as needed to quickly open your airways when you are wheezing. It can cause a fast heartbeat or mild shakiness. Using both medicines together is common for asthma flare-ups. Please do not change or stop your doses without speaking to your doctor or pharmacist. If your breathing gets worse, seek emergency care right away.",
+    "items": [
+      {
+        "name": "Prednisone",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Albuterol Inhaler",
+        "status": "not_applicable"
+      }
+    ]
+  },
+  "parse_error": null
+}

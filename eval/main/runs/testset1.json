@@ -1,0 +1,54 @@
+{
+  "workflow": "testPipeTestSet1",
+  "seconds_total": 349.7,
+  "cases": [
+    {
+      "id": "RX-008",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": true,
+      "audio_size": "yes",
+      "reply_html": "<b>Your prescription</b>\n• <b>Lisinopril</b>: once a day. Lowers high blood pressure and helps the heart. It may cause headache, dizziness, a cough, or low blood pressure. Call your doctor right away if you are pregnant, faint, or have swelling of your face, lips, or tongue, or trouble breathing.\n• <b>Ibuprofen</b>: 3 times a day. Relieves pain and joint swelling. Take it with meals or milk if stomach complaints occur. It may cause stomach discomfort. Call your doctor right away if you get a rash, fever, trouble breathing, swelling of the face or throat, or signs of liver problems.\n• <b>Omeprazole</b>: once a day. Treats ulcers and acid reflux. Take before meals and swallow capsules whole without chewing. It may cause headache, stomach pain, feeling sick, or diarrhea. Call your doctor right away if you notice signs of a severe skin reaction or lupus.\n\n⚠️ <b>Lisinopril and Ibuprofen together:</b> Taking Lisinopril and Ibuprofen together can raise the risk of kidney problems and make the blood pressure medicine work less well. Ask your doctor or pharmacist about taking these together.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes Lisinopril, Ibuprofen, and Omeprazole. These medicines help lower blood pressure, relieve pain, and treat ulcers and reflux. Be aware that taking Lisinopril with Ibuprofen can affect your kidneys and blood pressure. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "RX-009",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": true,
+      "audio_size": "yes",
+      "reply_html": "<b>Your prescription</b>\n• <b>Losartan</b>: once a day. Treats high blood pressure, lowers the risk of stroke, and protects the kidneys. Take it as your doctor wrote. It may cause dizziness, a stuffy nose, a sore throat, or back pain. Call your doctor right away if pregnancy is detected, if your kidneys do not work well, or if high potassium levels happen.\n• <b>Amlodipine</b>: once a day. Treats high blood pressure and chest pain. Take it as your doctor wrote. It may cause swelling, dizziness, flushing, or a fast heartbeat. Call your doctor right away if you get very low blood pressure, chest pain, or a heart attack.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes two medicines for blood pressure and heart health. They may cause some dizziness or swelling. Please follow your doctor's instructions on how to take them. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "RX-010",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": false,
+      "audio_size": null,
+      "reply_html": "<b>Your prescription</b>\n• <b>Warfarin</b>: once a day. Helps prevent and treat blood clots. Take it as your doctor wrote. It may cause bleeding, nausea, vomiting, or diarrhea. Call your doctor right away if you experience major or fatal bleeding, tissue death or gangrene, or serious allergic reactions or rash.\n• <b>Atorvastatin</b>: once a day. Used to lower cholesterol and reduce the risk of heart attacks and strokes. Take with or without food. It may cause a stuffy nose, sore throat, joint pain, diarrhea, or pain in arms or legs. Call your doctor right away if you have unexplained muscle pain or yellow skin or eyes.\n• <b>Metronidazole</b>: 3 times a day. Used to treat bacterial and parasitic infections. Take it as your doctor wrote. It may cause nausea, headache, diarrhea, or stomach cramps. Call your doctor right away if you experience seizures or numbness or tingling in your arms or legs.\n\n⚠️ <b>Warfarin and Atorvastatin together:</b> Taking Warfarin and Atorvastatin together may cause drug interactions. Ask your doctor or pharmacist about taking these together.\n\n⚠️ <b>Warfarin and Metronidazole together:</b> Taking Warfarin and Metronidazole together may cause drug interactions. Ask your doctor or pharmacist about taking these together.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes medicines to treat infections, manage blood clots, and lower cholesterol. Be sure to watch out for side effects like nausea or muscle pain, and contact your doctor if you notice any serious symptoms. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "RX-011",
+      "outcome": "explained",
+      "route": "prescription",
+      "writer": "llm",
+      "rewrites": 1,
+      "urgent": false,
+      "has_audio": false,
+      "audio_size": null,
+      "reply_html": "<b>Your prescription</b>\n• <b>Prednisone</b>: once a day. Used to treat various medical conditions. Take it with food or milk to avoid an upset stomach. It may cause an increased appetite, weight gain, nausea, diarrhea, or a headache. Call your doctor right away if you develop a fever or other signs of infection, or if you are exposed to chickenpox or measles.\n• <b>Albuterol Inhaler</b>: 2 puffs every 4 hours as needed. Used to treat breathing problems with blocked airways. It may cause nervousness, shaking, a fast heart rate, or a headache. Call your doctor right away if your breathing suddenly gets worse.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your prescription includes medicines to help treat different medical conditions and breathing problems. They can cause common side effects like an upset stomach, nervousness, or headaches. Be sure to watch for signs of infection and contact your doctor if your symptoms change. Take each medicine exactly as written on your prescription. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    }
+  ]
+}

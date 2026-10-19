@@ -1,0 +1,27 @@
+{
+  "doc_type_guess": "prescription",
+  "legibility": 0.99,
+  "drugs": [
+    {
+      "name": "Losartan",
+      "strength": "50mg",
+      "dose": null,
+      "frequency": "OD",
+      "duration": null,
+      "confidence": 0.99
+    },
+    {
+      "name": "Amlodipine",
+      "strength": "5mg",
+      "dose": null,
+      "frequency": "OD",
+      "duration": null,
+      "confidence": 0.99
+    }
+  ],
+  "tests": [],
+  "unreadable_fields": [],
+  "item_count": 2,
+  "min_confidence": 0.99,
+  "avg_confidence": 0.99
+}

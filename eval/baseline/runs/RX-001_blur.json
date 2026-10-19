@@ -1,0 +1,44 @@
+{
+  "id": "RX-001_blur",
+  "model": "gemini-3.8-flash",
+  "seconds": 14.2,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1426,
+    "candidatesTokenCount": 525,
+    "totalTokenCount": 2452,
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1092
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      }
+    ],
+    "thoughtsTokenCount": 501,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"prescription\",\n  \"message\": \"Here is an overview of the medicines listed on your prescription:\\n\\n1. Amoxicillin (500 mg): This is an antibiotic for bacterial infections. Take one capsule three times daily for 7 days. Common side effects include nausea and mild diarrhea. Be sure to finish the full course, and seek immediate care if you develop an allergic rash or swelling.\\n\\n2. Ibuprofen (400 mg): This is a pain reliever. Take one tablet twice daily as needed for pain, always with or after food to protect your stomach. Common side effects include stomach upset or heartburn.\\n\\n3. Lisinopril (10 mg): This manages blood pressure. Take one tablet every morning. Common side effects include dizziness or a dry cough.\\n\\nImportant note on interactions: Taking Ibuprofen regularly with Lisinopril can raise your blood pressure and strain your kidneys. Use Ibuprofen only when necessary.\\n\\nYour doctor noted a follow-up visit in 10 days to check your blood pressure. Never stop or change your medicines without speaking with your doctor or pharmacist first.\",\n  \"voice_script\": \"Hello! Here is a summary of your prescription. First is Amoxicillin, an antibiotic. Take one capsule three times a day for seven days, and please finish the entire course even if you feel better sooner. Second is Ibuprofen, which helps with pain. Take one tablet twice a day only as needed, and always take it after eating to protect your stomach. Third is Lisinopril, which controls your blood pressure. Take one tablet every morning. Please note an important interaction: frequent use of Ibuprofen can reduce Lisinopril's effectiveness and put extra strain on your kidneys. Common side effects can include mild stomach upset or dizziness. Your doctor has requested a follow-up in ten days for a blood pressure check. Please check with your doctor or pharmacist if you have any questions or before changing your medicines.\",\n  \"items\": [\n    {\n      \"name\": \"Amoxicillin 500 mg\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Ibuprofen 400 mg\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Lisinopril 10 mg\",\n      \"status\": \"not_applicable\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "prescription",
+    "message": "Here is an overview of the medicines listed on your prescription:\n\n1. Amoxicillin (500 mg): This is an antibiotic for bacterial infections. Take one capsule three times daily for 7 days. Common side effects include nausea and mild diarrhea. Be sure to finish the full course, and seek immediate care if you develop an allergic rash or swelling.\n\n2. Ibuprofen (400 mg): This is a pain reliever. Take one tablet twice daily as needed for pain, always with or after food to protect your stomach. Common side effects include stomach upset or heartburn.\n\n3. Lisinopril (10 mg): This manages blood pressure. Take one tablet every morning. Common side effects include dizziness or a dry cough.\n\nImportant note on interactions: Taking Ibuprofen regularly with Lisinopril can raise your blood pressure and strain your kidneys. Use Ibuprofen only when necessary.\n\nYour doctor noted a follow-up visit in 10 days to check your blood pressure. Never stop or change your medicines without speaking with your doctor or pharmacist first.",
+    "voice_script": "Hello! Here is a summary of your prescription. First is Amoxicillin, an antibiotic. Take one capsule three times a day for seven days, and please finish the entire course even if you feel better sooner. Second is Ibuprofen, which helps with pain. Take one tablet twice a day only as needed, and always take it after eating to protect your stomach. Third is Lisinopril, which controls your blood pressure. Take one tablet every morning. Please note an important interaction: frequent use of Ibuprofen can reduce Lisinopril's effectiveness and put extra strain on your kidneys. Common side effects can include mild stomach upset or dizziness. Your doctor has requested a follow-up in ten days for a blood pressure check. Please check with your doctor or pharmacist if you have any questions or before changing your medicines.",
+    "items": [
+      {
+        "name": "Amoxicillin 500 mg",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Ibuprofen 400 mg",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Lisinopril 10 mg",
+        "status": "not_applicable"
+      }
+    ]
+  },
+  "parse_error": null
+}

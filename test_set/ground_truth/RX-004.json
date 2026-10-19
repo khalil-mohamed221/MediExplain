@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Augmentin",
-      "strength": "875 mg",
+      "strength": "875mg",
       "dose": null,
       "frequency": "BID",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Ibuprofen",
-      "strength": "400 mg",
+      "strength": "400mg",
       "dose": null,
       "frequency": "TID",
       "duration": null,

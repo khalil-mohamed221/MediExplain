@@ -139,6 +139,8 @@ says "Daily quota used up", run it again later.
 | `node scripts/lab/test_sw_lab.js` | 44 × `PASS`, then `all passed` (SW_Lab, SW_History, ING code) |
 | `node scripts/main/test_main.js` | 85 × `PASS`, then `all passed` (MAIN, poller, SW_Pipeline, ERR, Reader/Voice fixes) |
 | `python eval/main/score_pipeline.py` | `72/72 checks passed` (the saved end-to-end runs, see `eval/README.md [main]`) |
+| `node eval/baseline/score_baseline.js` | the table "one big prompt vs our system" on the 10 test documents (saved runs; writes `eval/baseline/results.md`) |
+| `python eval/retrieval/score_retrieval.py` | the retrieval tables of the saved run `eval/retrieval/runs/run1.json` |
 | `node scripts/p6/test_eval_retrieval.js` | 8 × `PASS` (the retrieval evaluation's resolver and search builder) |
 | `python eval/lab/check_history.py` | 18 × `PASS` (the saved History / Lab+History runs) |
 | `python eval/lab/score_lab.py v1 v2` | the Lab prompt v1 vs v2 table |
@@ -186,8 +188,10 @@ arrives) and hands each to `MAIN - MediExplain`. It needs **internet only** — 
 Evaluations (each needs a daily quota, see the notes in docs/PROJECT_GUIDE.md Part A): retrieval `python eval/retrieval/run_retrieval.py` then
 `python eval/retrieval/score_retrieval.py`; the Reader on the test set `python eval/extraction/run_reader_n8n.py dev`
 (also `test`, `bad`; change the Reader's key with `n8n_local_setup.py --only SW_Reader --reader-key 2`), then
-`python eval/extraction/score_extraction.py eval/extraction/runs/v3_n8n test_set/ground_truth`. `n8n_local_setup.py --tests`
-reloads only the `TEST -` / `EVAL -` workflows.
+`python eval/extraction/score_extraction.py eval/extraction/runs/v3_n8n_test test_set/ground_truth`. `n8n_local_setup.py --tests`
+reloads only the `TEST -` / `EVAL -` workflows. The baseline: `python eval/baseline/run_baseline.py [--key N]` (one request per document), the full system on the
+10 test documents `python eval/main/run_pipeline.py testset1` (then `testset2`, `testset3`; switch the Reader's key between groups; wait 30 s after any n8n restart),
+then `node eval/baseline/score_baseline.js`. The voice (text-to-speech) allows only 10 requests a day per key.
 
 Without Telegram, the same logic runs from the `TEST - Pipeline: ...` workflows (files from `test_set/documents/`):
 `python eval/main/run_pipeline.py commands` (no model) or `RX001`, `RX002`, `LAB001`, `LAB001pdf`, `bad` (each uses the models).
@@ -230,6 +234,7 @@ For anything beyond a demo set `EXECUTIONS_DATA_MAX_AGE` (hours) in `docker-comp
 | `failed to read .env: line N: key cannot contain a space` | a line of `.env` is not `NAME=value` | fix that line (never share the file) |
 | n8n has no workflows | fresh database | `python scripts/dev/n8n_local_setup.py` |
 | `service 'n8n' is not running` | stack stopped | `docker compose up -d` |
+| every document ends in seconds with "I could not read your document right now" (or a Code node says `Task request timed out`) | the workflow was started right after n8n restarted, before its JavaScript task runner was ready | wait about 30 seconds after any restart and run again (`n8n_local_setup.py` now waits for the runner itself). Not a quota problem: check `docker compose logs n8n` |
 | a node says "too many requests" / HTTP 429 | Google free-tier limit | wait 1 minute; per-day limits come back after about 24 h; use another key's credential |
 | a drug shows `found_in_db: false` with `error: "agent_failed"` | the label search failed (usually 429) — not "unknown drug" | same as above |
 | "Workflow is not active and cannot be executed" | the called sub-workflow is not published | publish it (UI), or `n8n publish:workflow --id=<id>` then restart n8n |
@@ -253,8 +258,8 @@ its own — set `executionTimeout`; free-tier model limits are very different pe
 
 ## 13. Not built yet
 
-Nothing is missing from the build. Still to do: the retrieval and Reader measurements (they need the daily Gemini quota), the live
-Telegram round trip by a person, the report and the slides — who does what: [README.md](README.md).
+Nothing is missing from the build, and the retrieval, Reader and baseline measurements were made on 19 Oct (`eval/README.md`). Still to do: the live
+Telegram round trip by a person, the review of `report/REPORT.md`, the slides and the backup video — who does what: [README.md](README.md).
 The seven stubs in `workflows/stubs/` are no longer used by `MAIN`; they remain for a fast demo without any model.
 
 ---

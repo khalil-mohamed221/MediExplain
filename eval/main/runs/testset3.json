@@ -1,0 +1,42 @@
+{
+  "workflow": "testPipeTestSet3",
+  "seconds_total": 252.1,
+  "cases": [
+    {
+      "id": "LAB-009",
+      "outcome": "explained",
+      "route": "lab_report",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": true,
+      "has_audio": false,
+      "audio_size": null,
+      "reply_html": "<b>This result may need urgent attention.</b> Glucose, Fasting 98 mmol/L is above the critical limit. Please contact your doctor today.\n\n<b>Your lab results</b>\n• <b>Glucose, Fasting</b> 98 mmol/L: very high (normal range 3.9–5.5). A blood sugar test measures sugar in your blood, which gives your body energy from food. A high level can be linked to certain medicines, stress from being very unwell, or problems with your pancreas or thyroid gland. Ask your doctor about this result.\nIn the normal range: HbA1c.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "This result may need urgent attention. Your Glucose Fasting result is far above the safe limit. Please contact your doctor today. Your fasting glucose result is higher than normal. This test measures sugar in your blood. A high result can be linked to medicines, stress, or gland issues. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "LAB-010",
+      "outcome": "explained",
+      "route": "lab_report",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": false,
+      "has_audio": true,
+      "audio_size": "yes",
+      "reply_html": "<b>Your lab results</b>\n• <b>AST</b> 85 U/L: high (normal range 10–40). AST is an enzyme found in your liver and other tissues that helps check the health of your liver. A high result can be linked to certain medicines, exercise, or pregnancy. Ask your doctor about this result.\n• <b>ALT</b> 92 U/L: high (normal range 7–56). ALT is an enzyme found mainly in your liver that checks how well your liver is working. A high result can be linked to certain medicines, infections, or intense exercise. Ask your doctor about this result.\n• <b>GGT</b> 145 U/L: high (normal range 9–48). GGT is an enzyme found mainly in your liver. A high result can be linked to certain medicines, drinking alcohol, or diabetes. Ask your doctor about this result.\nIn the normal range: Bilirubin, Total.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "Your lab report shows high levels of three enzymes found in your liver. These results can be linked to certain medicines, exercise, infections, alcohol, or other common factors. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    },
+    {
+      "id": "LAB-011",
+      "outcome": "explained",
+      "route": "lab_report",
+      "writer": "llm",
+      "rewrites": 0,
+      "urgent": true,
+      "has_audio": false,
+      "audio_size": null,
+      "reply_html": "<b>This result may need urgent attention.</b> Sodium 118 mmol/L is below the critical limit. Please contact your doctor today.\n\n<b>Your lab results</b>\n• <b>Sodium</b> 118 mmol/L: very low (normal range 136–145). Sodium helps control fluids and makes nerves and muscles work. A low level can be linked to vomiting, diarrhea, or medicines. Ask your doctor about this result.\n• <b>Potassium</b> 3.2 mmol/L: low (normal range 3.5–5). Potassium helps your nerves, muscles, and heart work. A low level can be linked to fluid loss or certain medicines. Ask your doctor about this result.\n• <b>Chloride</b> 85 mmol/L: low (normal range 98–106). Chloride helps control fluids and body acids. A low level can be caused by vomiting, diarrhea, extra fluids, or medicines. Ask your doctor about this result.\n• <b>BUN</b> 45 mg/dL: high (normal range 7–20). BUN measures waste filtered by your kidneys. A high result can be linked to dehydration, medicines, or a high-protein diet. Ask your doctor about this result.\n• <b>Creatinine</b> 2.8 mg/dL: high (normal range 0.7–1.3). Creatinine is a waste product filtered by your kidneys. A high level can be linked to dehydration, exercise, or a meat-heavy diet. Ask your doctor about this result.\n\nAsk your doctor or pharmacist if you have any questions.\n\n<i>This explanation is for information only and does not replace your doctor or pharmacist.</i>",
+      "voice_script": "This result may need urgent attention. Your Sodium result is far below the safe limit. Please contact your doctor today. Your lab report shows low levels of sodium, potassium, and chloride, along with high BUN and creatinine results. These can be linked to fluid loss, diet, or certain medicines. Ask your doctor or pharmacist if you have any questions. This explanation is for information only and does not replace your doctor or pharmacist."
+    }
+  ]
+}

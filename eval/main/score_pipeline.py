@@ -73,7 +73,7 @@ def main():
     total = bad = 0
     for f in sorted(RUNS.glob("*.json")):
         run = json.loads(f.read_text(encoding="utf-8"))
-        if f.stem in ("commands", "reader_prompt"):
+        if f.stem in ("commands", "reader_prompt") or f.stem.startswith("testset"):   # testset1..3 are scored by eval/baseline/score_baseline.js
             continue
         print(f"\n== {f.stem}   ({run['seconds_total']} s for {len(run['cases'])} case(s))")
         for c in run["cases"]:
