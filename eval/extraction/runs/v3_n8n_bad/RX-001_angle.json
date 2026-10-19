@@ -1,0 +1,35 @@
+{
+  "doc_type_guess": "prescription",
+  "legibility": 0.98,
+  "drugs": [
+    {
+      "name": "Amoxicillin",
+      "strength": "500 mg",
+      "dose": "1 capsule",
+      "frequency": "TID",
+      "duration": "7 days",
+      "confidence": 0.98
+    },
+    {
+      "name": "Ibuprofen",
+      "strength": "400 mg",
+      "dose": "1 tab",
+      "frequency": "BID PRN",
+      "duration": null,
+      "confidence": 0.98
+    },
+    {
+      "name": "Lisinopril",
+      "strength": "10 mg",
+      "dose": "1 tab",
+      "frequency": "QD",
+      "duration": null,
+      "confidence": 0.98
+    }
+  ],
+  "tests": [],
+  "unreadable_fields": [],
+  "item_count": 3,
+  "min_confidence": 0.98,
+  "avg_confidence": 0.98
+}

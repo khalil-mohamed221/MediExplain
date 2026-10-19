@@ -1,6 +1,6 @@
 {
   "workflow": "testPipelineCommands",
-  "seconds_total": 9.0,
+  "seconds_total": 9.3,
   "cases": [
     {
       "id": "C01-start",

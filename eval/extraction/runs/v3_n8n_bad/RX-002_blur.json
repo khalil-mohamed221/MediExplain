@@ -1,0 +1,43 @@
+{
+  "doc_type_guess": "prescription",
+  "legibility": 0.65,
+  "drugs": [
+    {
+      "name": "Augmentin",
+      "strength": "625 mg",
+      "dose": "1 tab",
+      "frequency": "BID",
+      "duration": "5 days",
+      "confidence": 0.75
+    },
+    {
+      "name": "Gliclazide",
+      "strength": "80 mg",
+      "dose": "1 tab",
+      "frequency": "QD",
+      "duration": null,
+      "confidence": 0.7
+    },
+    {
+      "name": "Metformin",
+      "strength": "850 mg",
+      "dose": "1 tab",
+      "frequency": "BID",
+      "duration": null,
+      "confidence": 0.75
+    },
+    {
+      "name": "Atorvastatin",
+      "strength": "20 mg",
+      "dose": "1 tab",
+      "frequency": "QHS",
+      "duration": null,
+      "confidence": 0.8
+    }
+  ],
+  "tests": [],
+  "unreadable_fields": [],
+  "item_count": 4,
+  "min_confidence": 0.7,
+  "avg_confidence": 0.75
+}
