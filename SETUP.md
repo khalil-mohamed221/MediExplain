@@ -93,10 +93,25 @@ choose your credential. A sub-workflow must be **published** (top right) before 
 
 Qdrant data lives in a Docker volume, **not** in git. Two ways:
 
-### A. Restore a snapshot — fastest, costs no quota (recommended)
+### A. Restore the snapshots — fastest, costs no quota (do this)
 
-Ask Person 1 for the files `drugs_sections.snapshot` (46 MB, complete: 1,508 points), `lab_guides.snapshot` (11 MB,
-complete: 171 points) and `drugs_fixed.snapshot` (45 MB, complete: 1,377 points, saved 18 Oct) and put them in `backups/qdrant/` (create the folder). Then:
+**What this is.** Qdrant is the database the Pharmacist and the Lab agent search (the drug labels and the lab-test guides, turned into
+vectors). Its data is **not in git** (too big), so your Qdrant starts **empty**: until you restore it, every drug and lab search finds
+nothing and the bot says it cannot check the medicines. Person 1 (medo) sends you three files by WeTransfer:
+
+| File | Size | Holds |
+| --- | --- | --- |
+| `drugs_sections.snapshot` | 46 MB | 1,508 drug chunks (strategy B, the one the bot uses) |
+| `lab_guides.snapshot` | 11 MB | 171 lab-test records |
+| `drugs_fixed.snapshot` | 46 MB | 1,377 drug chunks (strategy A, only for the retrieval evaluation) |
+
+**Steps** (after `docker compose up -d` and `n8n_local_setup.py`, sections 4–5):
+
+1. Download the three files from the WeTransfer link (it expires after about a week: download them at once, and keep them).
+2. In your project folder create the folder `backups`, and inside it `qdrant` if they do not exist (`mkdir backups\qdrant` in PowerShell).
+3. Put the **three files directly in `backups/qdrant/`** (not in a sub-folder, names unchanged). Git ignores this folder: never try to commit it.
+4. Check Qdrant is running: open `http://localhost:<QDRANT_PORT>/dashboard` (the port in your `.env`, default 6333).
+5. Restore, one command per file, from the project folder:
 
 ```powershell
 python scripts/dev/qdrant_snapshot.py restore drugs_sections
@@ -104,8 +119,13 @@ python scripts/dev/qdrant_snapshot.py restore lab_guides
 python scripts/dev/qdrant_snapshot.py restore drugs_fixed
 ```
 
-Expected: `restored drugs_sections: 1508 points`, `restored lab_guides: 171 points`. (Person 1 makes a snapshot with
-`python scripts/dev/qdrant_snapshot.py save <collection>`.)
+6. **Check it worked.** Each command must print `restored <name>: N points` with N = **1508**, **171**, **1377**. In the Qdrant dashboard,
+   Collections must list the three names with the same counts. It takes seconds and uses no Gemini quota. Restoring again is safe: it
+   replaces the collection.
+
+If something is wrong: `connection refused` = Qdrant is not running (`docker compose up -d`) or `QDRANT_PORT` in `.env` is not the port you opened;
+`file not found` = the files are not exactly in `backups/qdrant/`; a count that does not match = the file was cut during download, download it again.
+Do **not** run the loader scripts of part B to fix this: they would spend your Gemini quota for nothing.
 
 ### B. Build from scratch (needs internet and a Gemini key; hours on the free tier)
 
