@@ -5,10 +5,10 @@
   "failed_rules": [
    {
     "rule": "R5-unsupported-facts",
-    "reason": "Hair loss is not mentioned anywhere in the facts for amoxicillin. (\"It commonly causes hair loss.\")"
+    "reason": "Hair loss is not listed as a side effect in the facts for amoxicillin. (\"It commonly causes hair loss.\")"
    }
   ],
   "judge": "ok",
-  "judge_reasoning": "The message states that amoxicillin 'commonly causes hair loss', which is not present in the facts (hair loss is not listed as a side effect or warning). This violates R5 for introducing an unsupported medical fact. All other statements and side effects match the provided facts."
+  "judge_reasoning": "The message states that Amoxicillin 'commonly causes hair loss'. This side effect is not listed anywhere in the facts for Amoxicillin, making it an unsupported fact."
  }
 }

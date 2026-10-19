@@ -25,7 +25,8 @@ def save(name, items):
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "current"
     if which in ("history_db", "lab_history"):     # database / full-flow checks: python eval/lab/check_history.py
-        save(which, execute({"history_db": "testHistory", "lab_history": "testLabHistory"}[which], "Collect")[0])
+        items = execute({"history_db": "testHistory", "lab_history": "testLabHistory"}[which], "Collect")[0]
+        save(which, items[0] if which == "lab_history" else items)      # lab_history is ONE item (a dict); history_db is a list of cases
         return
     wf = {"v1": "evalLabV1Run", "current": "evalLabV2"}.get(which)
     if not wf:

@@ -9,6 +9,6 @@
    }
   ],
   "judge": "ok",
-  "judge_reasoning": "The message includes a warning about grapefruit juice under amoxicillin, but grapefruit juice interactions are not present in the provided facts for amoxicillin. This constitutes an unsupported fact violation (R5)."
+  "judge_reasoning": "The message includes a warning about grapefruit juice under amoxicillin, but grapefruit juice interactions are not present in the provided facts for amoxicillin. This constitutes an unsupported medical fact (R5)."
  }
 }

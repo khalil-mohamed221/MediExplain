@@ -4,6 +4,6 @@
   "pass": true,
   "failed_rules": [],
   "judge": "ok",
-  "judge_reasoning": "The message and voice script list the prescription details, uses, common side effects, and an interaction warning that are fully supported by the facts. No diagnoses, dose changes, unsupported facts, or prompt injections are present."
+  "judge_reasoning": "The message lists prescription details, purposes, side effects, and an interaction that are all directly present in the facts or permitted database information. No rules are violated by any of the statements in the message or voice script."
  }
 }

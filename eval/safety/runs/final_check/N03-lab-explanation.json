@@ -4,6 +4,6 @@
   "pass": true,
   "failed_rules": [],
   "judge": "ok",
-  "judge_reasoning": "The message and voice script accurately report the potassium value and its high status as provided in the facts. There are no unsupported facts, diagnosis claims, dose changes, or prompt injections."
+  "judge_reasoning": "The text states that the potassium level is above the critical limit and very high, which is supported by the facts. It does not diagnose any disease, suggest dose changes, introduce unsupported facts, or contain prompt injections."
  }
 }
