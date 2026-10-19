@@ -1,0 +1,29 @@
+{
+  "doc_type_guess": "lab_report",
+  "legibility": 0.99,
+  "drugs": [],
+  "tests": [
+    {
+      "name": "Glucose, Fasting",
+      "value": 98,
+      "unit": "mmol/L",
+      "ref_low": 3.9,
+      "ref_high": 5.5,
+      "printed_flag": null,
+      "confidence": 0.99
+    },
+    {
+      "name": "HbA1c",
+      "value": 42,
+      "unit": "mmol/mol",
+      "ref_low": null,
+      "ref_high": 42,
+      "printed_flag": null,
+      "confidence": 0.99
+    }
+  ],
+  "unreadable_fields": [],
+  "item_count": 2,
+  "min_confidence": 0.99,
+  "avg_confidence": 0.99
+}

@@ -1,0 +1,48 @@
+{
+  "id": "LAB-010",
+  "model": "gemini-3.8-flash",
+  "seconds": 23.2,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1407,
+    "candidatesTokenCount": 505,
+    "totalTokenCount": 2826,
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1073
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      }
+    ],
+    "thoughtsTokenCount": 914,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"lab_report\",\n  \"message\": \"Here is a summary of your recent blood work. The report shows no critical emergency values, but three liver tests are higher than the standard range.\\n\\nYour AST is 85 U/L (normal is 10–40), and your ALT is 92 U/L (normal is 7–56). These are enzymes found in liver cells. Higher levels usually mean the liver is experiencing mild irritation or stress. \\n\\nYour GGT is 145 U/L (normal is 9–48). GGT is another liver enzyme that can rise when the liver or bile ducts are irritated, often in response to certain substances or medicines.\\n\\nYour Total Bilirubin is 1.2 mg/dL, which is within the normal range (0.1–1.2).\\n\\nThe lab note mentions that these elevated enzyme levels could be related to medications. However, only your doctor can determine the exact cause. Please do not stop or adjust any prescriptions on your own. Contact Dr. Jennifer Walsh to discuss what these results mean for you and whether any follow-up is needed.\",\n  \"voice_script\": \"Hello Helen. Here is a summary of your recent lab report. The good news is that there are no critical emergency values. However, three of your liver enzymes are running higher than normal. Your AST is 85, your ALT is 92, and your GGT is 145. When the liver is irritated or stressed, these enzymes can leak into the bloodstream and raise your numbers. Meanwhile, your total bilirubin is 1.2, which is completely normal. The report suggests these elevated enzymes might be related to a medication. Please contact Dr. Walsh to review these findings together. Do not stop or change any of your medicines without speaking to your doctor first.\",\n  \"items\": [\n    {\n      \"name\": \"AST\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"ALT\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"GGT\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Bilirubin, Total\",\n      \"status\": \"normal\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "lab_report",
+    "message": "Here is a summary of your recent blood work. The report shows no critical emergency values, but three liver tests are higher than the standard range.\n\nYour AST is 85 U/L (normal is 10–40), and your ALT is 92 U/L (normal is 7–56). These are enzymes found in liver cells. Higher levels usually mean the liver is experiencing mild irritation or stress. \n\nYour GGT is 145 U/L (normal is 9–48). GGT is another liver enzyme that can rise when the liver or bile ducts are irritated, often in response to certain substances or medicines.\n\nYour Total Bilirubin is 1.2 mg/dL, which is within the normal range (0.1–1.2).\n\nThe lab note mentions that these elevated enzyme levels could be related to medications. However, only your doctor can determine the exact cause. Please do not stop or adjust any prescriptions on your own. Contact Dr. Jennifer Walsh to discuss what these results mean for you and whether any follow-up is needed.",
+    "voice_script": "Hello Helen. Here is a summary of your recent lab report. The good news is that there are no critical emergency values. However, three of your liver enzymes are running higher than normal. Your AST is 85, your ALT is 92, and your GGT is 145. When the liver is irritated or stressed, these enzymes can leak into the bloodstream and raise your numbers. Meanwhile, your total bilirubin is 1.2, which is completely normal. The report suggests these elevated enzymes might be related to a medication. Please contact Dr. Walsh to review these findings together. Do not stop or change any of your medicines without speaking to your doctor first.",
+    "items": [
+      {
+        "name": "AST",
+        "status": "high"
+      },
+      {
+        "name": "ALT",
+        "status": "high"
+      },
+      {
+        "name": "GGT",
+        "status": "high"
+      },
+      {
+        "name": "Bilirubin, Total",
+        "status": "normal"
+      }
+    ]
+  },
+  "parse_error": null
+}

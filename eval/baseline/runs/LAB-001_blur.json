@@ -1,0 +1,76 @@
+{
+  "id": "LAB-001_blur",
+  "model": "gemini-3.8-flash",
+  "seconds": 14.2,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1426,
+    "candidatesTokenCount": 693,
+    "totalTokenCount": 2686,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1092
+      }
+    ],
+    "thoughtsTokenCount": 567,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"lab_report\",\n  \"message\": \"Here is a summary of your recent blood test results. Please contact your doctor promptly to review these findings, especially your potassium level.\\n\\nSeveral values are higher than normal:\\n• Potassium (5.5 mmol/L): Elevated. Potassium is vital for heart and nerve function; high levels need prompt medical attention.\\n• Creatinine (1.4 mg/dL): Slightly high, which suggests your kidneys may not be filtering waste at their normal rate.\\n• Fasting Glucose (126 mg/dL) and Hemoglobin A1c (7.2%): Both are high. These tests measure your blood sugar levels now and over the last three months, which can indicate issues with sugar management such as diabetes.\\n• ALT (58 U/L): Slightly high, which can be a sign of mild liver irritation.\\n• Total Cholesterol (214 mg/dL): Slightly above the recommended target for heart health.\\n\\nYour sodium, chloride, hemoglobin, white blood cells, and platelets are all within normal ranges.\\n\\nThese results do not constitute a diagnosis. Please share this report with your physician so they can determine the next appropriate steps for your care.\",\n  \"voice_script\": \"Hello. I have reviewed your laboratory report. Most importantly, your potassium level is elevated at 5.5. Because high potassium can affect your heart rhythm, please contact your doctor promptly to discuss this. Your creatinine is also slightly high, which can reflect reduced kidney filtration. Both your fasting blood sugar and Hemoglobin A1c are elevated, showing higher blood sugar levels over recent months. Your liver enzyme, ALT, and your total cholesterol are also slightly above the normal ranges. On a positive note, your sodium, chloride, blood counts, and platelets are completely normal. Please remember, these numbers are not a final diagnosis. Be sure to reach out to your doctor's office soon so they can evaluate the complete picture and guide your care.\",\n  \"items\": [\n    {\n      \"name\": \"Sodium\",\n      \"status\": \"normal\"\n    },\n    {\n      \"name\": \"Potassium\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Chloride\",\n      \"status\": \"normal\"\n    },\n    {\n      \"name\": \"Creatinine\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Glucose, fasting\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Hemoglobin A1c\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"ALT (SGPT)\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Total cholesterol\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Hemoglobin\",\n      \"status\": \"normal\"\n    },\n    {\n      \"name\": \"White blood cells\",\n      \"status\": \"normal\"\n    },\n    {\n      \"name\": \"Platelets\",\n      \"status\": \"normal\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "lab_report",
+    "message": "Here is a summary of your recent blood test results. Please contact your doctor promptly to review these findings, especially your potassium level.\n\nSeveral values are higher than normal:\n• Potassium (5.5 mmol/L): Elevated. Potassium is vital for heart and nerve function; high levels need prompt medical attention.\n• Creatinine (1.4 mg/dL): Slightly high, which suggests your kidneys may not be filtering waste at their normal rate.\n• Fasting Glucose (126 mg/dL) and Hemoglobin A1c (7.2%): Both are high. These tests measure your blood sugar levels now and over the last three months, which can indicate issues with sugar management such as diabetes.\n• ALT (58 U/L): Slightly high, which can be a sign of mild liver irritation.\n• Total Cholesterol (214 mg/dL): Slightly above the recommended target for heart health.\n\nYour sodium, chloride, hemoglobin, white blood cells, and platelets are all within normal ranges.\n\nThese results do not constitute a diagnosis. Please share this report with your physician so they can determine the next appropriate steps for your care.",
+    "voice_script": "Hello. I have reviewed your laboratory report. Most importantly, your potassium level is elevated at 5.5. Because high potassium can affect your heart rhythm, please contact your doctor promptly to discuss this. Your creatinine is also slightly high, which can reflect reduced kidney filtration. Both your fasting blood sugar and Hemoglobin A1c are elevated, showing higher blood sugar levels over recent months. Your liver enzyme, ALT, and your total cholesterol are also slightly above the normal ranges. On a positive note, your sodium, chloride, blood counts, and platelets are completely normal. Please remember, these numbers are not a final diagnosis. Be sure to reach out to your doctor's office soon so they can evaluate the complete picture and guide your care.",
+    "items": [
+      {
+        "name": "Sodium",
+        "status": "normal"
+      },
+      {
+        "name": "Potassium",
+        "status": "high"
+      },
+      {
+        "name": "Chloride",
+        "status": "normal"
+      },
+      {
+        "name": "Creatinine",
+        "status": "high"
+      },
+      {
+        "name": "Glucose, fasting",
+        "status": "high"
+      },
+      {
+        "name": "Hemoglobin A1c",
+        "status": "high"
+      },
+      {
+        "name": "ALT (SGPT)",
+        "status": "high"
+      },
+      {
+        "name": "Total cholesterol",
+        "status": "high"
+      },
+      {
+        "name": "Hemoglobin",
+        "status": "normal"
+      },
+      {
+        "name": "White blood cells",
+        "status": "normal"
+      },
+      {
+        "name": "Platelets",
+        "status": "normal"
+      }
+    ]
+  },
+  "parse_error": null
+}

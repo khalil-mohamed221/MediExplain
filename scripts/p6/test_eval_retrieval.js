@@ -28,11 +28,11 @@ check('searches: 4 conditions per drug query, 2 per lab query', searches.length 
 check('searches: A -> drugs_fixed, B -> drugs_sections, lab -> lab_guides', searches.filter((s) => s.condition.startsWith('A')).every((s) => s.collection === 'drugs_fixed')
   && searches.filter((s) => s.condition.startsWith('B')).every((s) => s.collection === 'drugs_sections') && searches.filter((s) => s.condition.startsWith('lab')).every((s) => s.collection === 'lab_guides'));
 check('searches: raw conditions have no filter; filtered ones filter on the resolved name only when there is one',
-  searches.filter((s) => /raw/.test(s.condition)).every((s) => !s.body.filter)
-  && searches.filter((s) => /filtered/.test(s.condition)).every((s) => (s.resolved ? s.body.filter.must[0].match.value === s.resolved : !s.body.filter)));
+  searches.filter((s) => /raw/.test(s.condition)).every((s) => !s.filter)
+  && searches.filter((s) => /filtered/.test(s.condition)).every((s) => (s.resolved ? s.filter.must[0].match.value === s.resolved : !s.filter)));
 check('searches: lab filter key is metadata.test_name, drug filter key is metadata.drug_generic',
-  searches.filter((s) => s.condition === 'lab filtered').every((s) => s.body.filter.must[0].key === 'metadata.test_name')
-  && searches.filter((s) => s.condition === 'B filtered' && s.resolved).every((s) => s.body.filter.must[0].key === 'metadata.drug_generic'));
+  searches.filter((s) => s.condition === 'lab filtered').every((s) => s.filter.must[0].key === 'metadata.test_name')
+  && searches.filter((s) => s.condition === 'B filtered' && s.resolved).every((s) => s.filter.must[0].key === 'metadata.drug_generic'));
 check('the 3 out_of_corpus queries get only raw searches', searches.filter((s) => s.type === 'out_of_corpus').every((s) => !s.filtered) && searches.filter((s) => s.type === 'out_of_corpus').length === 12);
 console.log(fail ? `\n${fail} FAILED` : '\nall passed');
 process.exit(fail ? 1 : 0);

@@ -1,0 +1,52 @@
+{
+  "id": "LAB-011",
+  "model": "gemini-3.8-flash",
+  "seconds": 15.8,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1414,
+    "candidatesTokenCount": 475,
+    "totalTokenCount": 3061,
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1080
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      }
+    ],
+    "thoughtsTokenCount": 1172,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"lab_report\",\n  \"message\": \"URGENT: Your blood test shows a critically low sodium level of 118 mmol/L. This is a severe finding that requires immediate medical care. Please contact your doctor, Dr. Rodriguez, or go to the nearest emergency department right away. Low sodium can lead to severe weakness, confusion, or other serious complications.\\n\\nYour other results are also outside normal ranges:\\n• Potassium (3.2 mmol/L) is low. Potassium helps muscles and heart function properly.\\n• Chloride (85 mmol/L) is low. Chloride works with sodium to balance body fluids.\\n• BUN (45 mg/dL) is high.\\n• Creatinine (2.8 mg/dL) is high.\\n\\nBUN and creatinine reflect how well your kidneys are filtering waste. Elevated levels can suggest dehydration or kidney stress.\\n\\nBecause these electrolyte and kidney values are significantly abnormal, do not try to treat this at home or change your fluid intake without medical advice. Please seek emergency medical care immediately.\",\n  \"voice_script\": \"Hello. This is an urgent notification regarding your lab results. Most importantly, your sodium level is critically low at 118. This is a medical emergency that requires prompt intervention. Please call your doctor or go to the nearest emergency room immediately. Additionally, your potassium and chloride are low, and your kidney markers, BUN and creatinine, are high. These numbers indicate that your body fluids and kidneys need urgent attention. Please do not wait, and do not attempt to self-treat. Contact a healthcare provider or emergency services right now.\",\n  \"items\": [\n    {\n      \"name\": \"Sodium\",\n      \"status\": \"critical_low\"\n    },\n    {\n      \"name\": \"Potassium\",\n      \"status\": \"low\"\n    },\n    {\n      \"name\": \"Chloride\",\n      \"status\": \"low\"\n    },\n    {\n      \"name\": \"BUN\",\n      \"status\": \"high\"\n    },\n    {\n      \"name\": \"Creatinine\",\n      \"status\": \"high\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "lab_report",
+    "message": "URGENT: Your blood test shows a critically low sodium level of 118 mmol/L. This is a severe finding that requires immediate medical care. Please contact your doctor, Dr. Rodriguez, or go to the nearest emergency department right away. Low sodium can lead to severe weakness, confusion, or other serious complications.\n\nYour other results are also outside normal ranges:\n• Potassium (3.2 mmol/L) is low. Potassium helps muscles and heart function properly.\n• Chloride (85 mmol/L) is low. Chloride works with sodium to balance body fluids.\n• BUN (45 mg/dL) is high.\n• Creatinine (2.8 mg/dL) is high.\n\nBUN and creatinine reflect how well your kidneys are filtering waste. Elevated levels can suggest dehydration or kidney stress.\n\nBecause these electrolyte and kidney values are significantly abnormal, do not try to treat this at home or change your fluid intake without medical advice. Please seek emergency medical care immediately.",
+    "voice_script": "Hello. This is an urgent notification regarding your lab results. Most importantly, your sodium level is critically low at 118. This is a medical emergency that requires prompt intervention. Please call your doctor or go to the nearest emergency room immediately. Additionally, your potassium and chloride are low, and your kidney markers, BUN and creatinine, are high. These numbers indicate that your body fluids and kidneys need urgent attention. Please do not wait, and do not attempt to self-treat. Contact a healthcare provider or emergency services right now.",
+    "items": [
+      {
+        "name": "Sodium",
+        "status": "critical_low"
+      },
+      {
+        "name": "Potassium",
+        "status": "low"
+      },
+      {
+        "name": "Chloride",
+        "status": "low"
+      },
+      {
+        "name": "BUN",
+        "status": "high"
+      },
+      {
+        "name": "Creatinine",
+        "status": "high"
+      }
+    ]
+  },
+  "parse_error": null
+}

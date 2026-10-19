@@ -1,0 +1,38 @@
+{
+  "doc_type_guess": "lab_report",
+  "legibility": 0.99,
+  "drugs": [],
+  "tests": [
+    {
+      "name": "Glucose, Random",
+      "value": 210,
+      "unit": "mg/dL",
+      "ref_low": null,
+      "ref_high": null,
+      "printed_flag": "H",
+      "confidence": 0.99
+    },
+    {
+      "name": "Ketones",
+      "value": null,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "printed_flag": "H",
+      "confidence": 0.95
+    },
+    {
+      "name": "pH",
+      "value": 7.28,
+      "unit": null,
+      "ref_low": null,
+      "ref_high": null,
+      "printed_flag": "L",
+      "confidence": 0.99
+    }
+  ],
+  "unreadable_fields": [],
+  "item_count": 3,
+  "min_confidence": 0.95,
+  "avg_confidence": 0.9766666666666666
+}

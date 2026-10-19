@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Losartan",
-      "strength": "50 mg",
+      "strength": "50mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Amlodipine",
-      "strength": "5 mg",
+      "strength": "5mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,

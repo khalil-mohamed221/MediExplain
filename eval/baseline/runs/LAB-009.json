@@ -1,0 +1,40 @@
+{
+  "id": "LAB-009",
+  "model": "gemini-3.8-flash",
+  "seconds": 16.5,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1426,
+    "candidatesTokenCount": 460,
+    "totalTokenCount": 3140,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1092
+      }
+    ],
+    "thoughtsTokenCount": 1254,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"lab_report\",\n  \"message\": \"Here is a summary of your lab results from Springfield General Hospital. No critical values were flagged by the laboratory.\\n\\n1. Fasting Glucose: Your result is listed as 98 and marked 'Normal'. Fasting glucose measures your blood sugar after not eating. Note that the report lists the unit as mmol/L with a range of 3.9 to 5.5, but 98 typically reflects mg/dL (which is in the normal range). High blood sugar can be a sign of diabetes, while low blood sugar can cause shakiness. Be sure to clarify this unit with your clinic.\\n\\n2. HbA1c: Your result is 42 mmol/mol, right at the boundary of the reference range (less than 42 mmol/mol), and is flagged as normal. HbA1c estimates your average blood sugar levels over the past 2 to 3 months. Elevated levels can suggest prediabetes or diabetes.\\n\\nPlease contact Dr. Michael Park to discuss what these results mean for your overall health.\",\n  \"voice_script\": \"Hello Joseph. Here is a review of your recent blood work. The laboratory did not report any critical values. Your fasting glucose is recorded as 98 and marked normal. The report lists the unit as millimoles per liter with a range of 3.9 to 5.5, but 98 is typically measured in milligrams per deciliter, which is a normal reading. It is best to confirm this with your doctor. Your HbA1c test result is 42 millimoles per mole, right at the cutoff of the normal range, which is less than 42. HbA1c shows your average blood sugar over the last few months. Please reach out to Doctor Park to review your results and discuss the next steps.\",\n  \"items\": [\n    {\n      \"name\": \"Glucose, Fasting\",\n      \"status\": \"normal\"\n    },\n    {\n      \"name\": \"HbA1c\",\n      \"status\": \"normal\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "lab_report",
+    "message": "Here is a summary of your lab results from Springfield General Hospital. No critical values were flagged by the laboratory.\n\n1. Fasting Glucose: Your result is listed as 98 and marked 'Normal'. Fasting glucose measures your blood sugar after not eating. Note that the report lists the unit as mmol/L with a range of 3.9 to 5.5, but 98 typically reflects mg/dL (which is in the normal range). High blood sugar can be a sign of diabetes, while low blood sugar can cause shakiness. Be sure to clarify this unit with your clinic.\n\n2. HbA1c: Your result is 42 mmol/mol, right at the boundary of the reference range (less than 42 mmol/mol), and is flagged as normal. HbA1c estimates your average blood sugar levels over the past 2 to 3 months. Elevated levels can suggest prediabetes or diabetes.\n\nPlease contact Dr. Michael Park to discuss what these results mean for your overall health.",
+    "voice_script": "Hello Joseph. Here is a review of your recent blood work. The laboratory did not report any critical values. Your fasting glucose is recorded as 98 and marked normal. The report lists the unit as millimoles per liter with a range of 3.9 to 5.5, but 98 is typically measured in milligrams per deciliter, which is a normal reading. It is best to confirm this with your doctor. Your HbA1c test result is 42 millimoles per mole, right at the cutoff of the normal range, which is less than 42. HbA1c shows your average blood sugar over the last few months. Please reach out to Doctor Park to review your results and discuss the next steps.",
+    "items": [
+      {
+        "name": "Glucose, Fasting",
+        "status": "normal"
+      },
+      {
+        "name": "HbA1c",
+        "status": "normal"
+      }
+    ]
+  },
+  "parse_error": null
+}

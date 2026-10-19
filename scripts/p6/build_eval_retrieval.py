@@ -82,12 +82,12 @@ const emb = $input.first().json.embeddings;
 if (!Array.isArray(emb) || emb.length !== qs.length) throw new Error('embedding count mismatch: ' + JSON.stringify($input.first().json).slice(0, 300));
 const out = [];
 qs.forEach((q, i) => {
-  const vector = emb[i].values;
+  // The vector (3,072 numbers) is NOT copied into every search item: the Search node reads it from the embedding node by
+  // qidx. 240 copies made the execution output 12 MB, which the n8n command line cuts off.
   const add = (condition, collection, filterKey) => {
-    const body = { vector, limit: 5, with_payload: true };
-    if (filterKey && q.resolved) body.filter = { must: [{ key: filterKey, match: { value: q.resolved } }] };
+    const filter = filterKey && q.resolved ? { must: [{ key: filterKey, match: { value: q.resolved } }] } : null;
     out.push({ json: { qid: q.qid, query: q.query, type: q.type, correct: q.correct_drug_or_test, section: q.correct_section,
-                       resolved: q.resolved, condition, filtered: Boolean(body.filter), collection, body } });
+                       resolved: q.resolved, condition, filtered: Boolean(filter), collection, qidx: i, filter } });
   };
   if (q.type === 'lab') { add('lab raw', 'lab_guides', null); add('lab filtered', 'lab_guides', 'metadata.test_name'); }
   else {
@@ -121,7 +121,9 @@ return $input.all().map((r, i) => {
     b.code("Build searches", [1100, 0], searches_js)
     b.node("Search Qdrant", "n8n-nodes-base.httpRequest", 4.2, [1320, 0], {
         "method": "POST", "url": "=http://qdrant:6333/collections/{{ $json.collection }}/points/search", "sendBody": True,
-        "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json.body) }}", "options": {"timeout": 60000}},
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ vector: $('Embed queries (Gemini)').first().json.embeddings[$json.qidx].values, limit: 5, with_payload: true, ...($json.filter ? { filter: $json.filter } : {}) }) }}",
+        "options": {"timeout": 60000}},
         retryOnFail=True, maxTries=3, waitBetweenTries=5000)
     b.code("Collect", [1540, 0], collect_js)
     for a, c in [("Click Execute workflow", "Queries"), ("Queries", "Resolve names"), ("Resolve names", "Prepare embedding"),

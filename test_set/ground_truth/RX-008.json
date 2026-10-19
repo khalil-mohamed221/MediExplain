@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Lisinopril",
-      "strength": "10 mg",
+      "strength": "10mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Ibuprofen",
-      "strength": "400 mg",
+      "strength": "400mg",
       "dose": null,
       "frequency": "TID",
       "duration": null,
@@ -20,7 +20,7 @@
     },
     {
       "name": "Omeprazole",
-      "strength": "20 mg",
+      "strength": "20mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,

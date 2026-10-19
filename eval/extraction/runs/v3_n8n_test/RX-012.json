@@ -1,0 +1,35 @@
+{
+  "doc_type_guess": "prescription",
+  "legibility": 1,
+  "drugs": [
+    {
+      "name": "Tramadol",
+      "strength": "50mg",
+      "dose": null,
+      "frequency": "QID",
+      "duration": null,
+      "confidence": 0.99
+    },
+    {
+      "name": "Cyclobenzaprine",
+      "strength": "10mg",
+      "dose": null,
+      "frequency": "TID",
+      "duration": null,
+      "confidence": 0.99
+    },
+    {
+      "name": "Acetaminophen",
+      "strength": "650mg",
+      "dose": null,
+      "frequency": "QID",
+      "duration": null,
+      "confidence": 0.99
+    }
+  ],
+  "tests": [],
+  "unreadable_fields": [],
+  "item_count": 3,
+  "min_confidence": 0.99,
+  "avg_confidence": 0.9899999999999999
+}

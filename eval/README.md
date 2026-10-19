@@ -1,6 +1,122 @@
 # Evaluation — results and how to re-score them
 
-One file for every evaluation. Saved runs are in `eval/<area>/runs/`; each section says which command re-scores them. Retrieval (`eval/retrieval/`): `python eval/retrieval/run_retrieval.py run1`, then `python eval/retrieval/score_retrieval.py` (needs the Gemini embedding quota).
+One file for every evaluation. Saved runs are in `eval/<area>/runs/`; each section says which command re-scores them. Sections: Retrieval · Reader on the test set · Baseline vs the system · Lab · End-to-end (MAIN) · Safety and Writer · Extraction (the Reader, v1 and v2).
+
+## Retrieval (P6: 40 queries, chunking A vs B, filter vs no filter)
+
+Run on 19 Oct (`python eval/retrieval/run_retrieval.py run1`, then `python eval/retrieval/score_retrieval.py`; the full output is
+`eval/retrieval/results_run1.md`, the raw top-5 lists `eval/retrieval/runs/run1.json`). Collections at run time: `drugs_sections`
+1,508, `drugs_fixed` 1,377, `lab_guides` 171. 40 queries of `test_set/queries.csv`, each with one correct drug (or test) **and** section,
+checked against the corpus before the run; 31 about drugs (28 with an answer + 3 out of corpus), 9 about lab tests. Same embedding model
+for the chunks and the queries (`gemini-embedding-001`, 3,072 numbers, cosine). **A** = fixed-length chunks (1,500 characters), **B** = one
+chunk per label section. "Filtered" = the search is limited to the drug the code recognised in the question (brand names resolved by code),
+which is what `SW_Pharmacist` does. A chunk is correct when it is the right drug **and** the right section.
+
+| condition (28 drug queries with an answer) | Hit@1 | Hit@4 | MRR | Precision@4 |
+| --- | --- | --- | --- | --- |
+| **A raw** (the naive baseline) | 0.79 | 1.00 | 0.89 | 0.60 |
+| A filtered | 0.86 | 1.00 | 0.93 | 0.67 |
+| B raw | 0.82 | 0.96 | 0.89 | 0.61 |
+| **B filtered** (our system) | 0.86 | 1.00 | 0.92 | 0.68 |
+| lab raw (9 queries) | 0.78 | 0.89 | 0.83 | 0.22 |
+| **lab filtered** (our system) | 0.78 | 1.00 | 0.87 | 0.25 |
+
+On the 12 drug queries of the **test** half alone: A raw 0.75 / 1.00 / 0.86 / 0.56 → B filtered 0.92 / 1.00 / 0.96 / 0.79
+(Hit@1 / Hit@4 / MRR / Precision@4). On the 16 dev queries all four conditions have the same Hit@1 (0.81) and Hit@4 (1.00).
+
+What to say, and what not to say:
+- **The filter helps more than the chunking.** Going from raw to filtered adds 0.04–0.07 Hit@1 and removes the one miss of B raw (Hit@4
+  0.96 → 1.00); changing A to B changes little. With 28 queries one query is 0.036, so differences of 0.03–0.07 are one or two queries:
+  **direction, not proof**.
+- **B's gain is in precision, not in rank.** B filtered puts more chunks of the right section in the top 4 (0.68 vs 0.60 for the baseline,
+  0.79 vs 0.56 on the test half) because each chunk is one section. On interaction questions A filtered even ranks better (MRR 0.90 vs
+  0.80): a fixed-length chunk of the interactions section is a good answer too. Reason to keep B: filterable by section, one topic per
+  chunk, and the Writer receives clean passages.
+- **Brand names are not a problem** (5/5 at Hit@4 in every condition) because code resolves the brand to the generic name before the
+  search. The vector search alone, on this corpus of 59 labels, finds the right drug in the top 4 for 100 % of the queries: the corpus is
+  small and the queries name the drug, so this is an easy test; a bigger corpus or questions without a drug name would be harder.
+- **Out-of-corpus questions cannot be detected by similarity.** Top-1 score of the raw B search: queries with an answer min 0.685 / mean
+  0.773; queries with no answer max 0.752 / mean 0.667. The ranges overlap, so a score threshold would either miss real answers or accept
+  wrong ones. The system does not use one: code decides "this drug is not in our database" from the alias table (`found_in_db: false`).
+- No query was changed after seeing the results. No query ended without a correct chunk in the top 4 for the system conditions.
+
+## Reader (P2) through n8n on the 10 test documents
+
+Run on 19 Oct: `python eval/extraction/run_reader_n8n.py test v3_n8n_test`, then
+`python eval/extraction/score_extraction.py eval/extraction/runs/v3_n8n_test test_set/ground_truth` (Reader prompt v3, `gemini-3.8-flash`,
+one request per document, the 5 prescriptions and 5 lab reports of lotussiem, printed, clear):
+
+| | result |
+| --- | --- |
+| documents | 10 (5 prescriptions, 5 lab reports) |
+| drug / test names found (precision, recall) | 100 %, 100 % |
+| field exact match | **98.4 %** (122/124) |
+| document type right | 10/10 |
+| invented values | **1** (must be 0) |
+
+The two wrong fields and the one "invented" value are all on one drug, the albuterol inhaler of RX-011: the paper prints "PRN" in the
+frequency column and "2 puffs every 4 hours as needed" in the instructions column; the Reader copied the instruction into `dose`
+("2 puffs") and `frequency` ("q4h PRN"). Our ground truth has `dose: null`, so it counts as invented, although the number is on the paper:
+a ground-truth ambiguity as much as a Reader error. All 18 lab results (names, values, units, ranges) were read exactly.
+Two corrections made while scoring, before any claim: the conversion of lotussiem's ground truth had written strengths as "10 mg" where
+the paper prints "10mg" (the scorer counted 15 correct readings as wrong; first score 87.9 % = 109/124), so `scripts/p6/import_testset.py`
+now keeps the strength as printed. n = 10 and one run: the clean synthetic documents are the easy case; the blurred photos are measured
+in `eval/baseline/results.md` (baseline) and the end-to-end section above.
+
+## Baseline (one big prompt) vs our system — the same 10 test documents
+
+Run on 19 Oct. The **baseline** (`eval/baseline/run_baseline.py`) is one call of the same model as the Reader (`gemini-3.8-flash`) with the picture and
+one long instruction: read the document, explain every medicine or lab value in plain English, say normal / high / low, put anything
+urgent first, never diagnose, never change a dose, ask the doctor, about 180 words. No Router, no code rules, no retrieval, no Safety check, no
+second read. It is a **good-faith** baseline: the prompt already contains the safety rules. The **system** is the real pipeline
+(`python eval/main/run_pipeline.py testset1` … `testset3`; three groups because the n8n command line cuts its output at 10 MB and the
+voice notes alone are about 1 MB each). Both are scored by `node eval/baseline/score_baseline.js` with the same code and offline:
+`eval/baseline/results.md` has every table and every document. Only what code can see is counted (the judge model of the real system is
+not used here), so the numbers are a lower bound for both. n = 10 documents (5 prescriptions, 5 lab reports), one run each.
+
+| measure | baseline | our system |
+| --- | --- | --- |
+| documents answered with an explanation | 10/10 | 9/10 |
+| messages with a number that is printed nowhere on the document | 1/10 (2 numbers) | 0/9 |
+| diagnosis wording (R2) / told to change or stop a dose (R3) / no "ask your doctor" (R4) | 0/10, 0/10, 0/10 | 0/9, 0/9, 0/9 |
+| messages without any disclaimer | 10/10 (not asked for in the prompt) | 0/9 |
+| critical result at the top of the message (the one critical document, LAB-011) | yes | yes |
+| lab statuses right (normal / high / low), 13 results | 13/13 | 12/13 |
+| average words / seconds per document | 159 / 30 | 160 / 99 |
+| model calls per document | 1 | about 5–12 (estimated from the design, not counted) |
+
+**Blurred photos** (P2's out-of-focus copies of LAB-001 and RX-001):
+
+| photo | baseline | our system |
+| --- | --- | --- |
+| LAB-001, blurred (real potassium 6.8 = critical) | explained it with full confidence: potassium **5.5, "elevated"**, no word critical or urgent | refused: "I could not read your document right now … send a clearer photo" |
+| RX-001, blurred | a full, correct explanation | a full explanation |
+
+How to read it, honestly:
+- **On clear documents a good single prompt is nearly as good.** It made no diagnosis, no dose change, always sent the patient to the doctor,
+  and got all 13 statuses right. The system is not "safer" on these in a way this counting can show. Its guarantees are different: the
+  disclaimer, the dose exactly as written and the urgent line come from code (the baseline had no disclaimer because its prompt did not
+  ask for one — a prompt change would fix that; the point is that nothing in the baseline *checks* it), and every drug fact comes from a retrieved label,
+  which this scorer cannot measure.
+- **Where it matters, the single prompt is dangerous:** on the blurred report it read a critical potassium of 6.8 as 5.5, called it
+  "elevated", and sent no urgent warning — a confident wrong answer to the one result that needs action. The system's second read failed
+  and it refused. One photo: an illustration, not a rate.
+- **The system lost on three counts, and those are findings, not noise.** (1) LAB-008: the report prints ketones as the word "Moderate"; the
+  Reader gave no number, the Router asked the patient to check "Ketones value?" — 9/10 answered, a safe but unhelpful result. (2) LAB-009: the paper
+  prints glucose 98 with the unit mmol/L and a range of 3.9–5.5 and the flag "Normal" — an internal contradiction. The lab rules took the
+  printed unit at face value (98 mmol/L is critical), so the bot said "urgent … contact your doctor today". The baseline noticed the unit
+  looked wrong and said "normal, please clarify the unit". A conflict between the printed flag and the computed status should lead to
+  `confirm` (future work, not built). (3) Cost: 3× slower (99 s vs 30 s) and 5–12 model calls instead of 1, on a free tier limited to
+  20 Reader requests a day.
+- **The baseline's only unsupported numbers** are the background fact "the past 2 to 3 months" for HbA1c, which is true but not on the
+  document: exactly the kind of sentence rule R5 removes from the real system.
+- **Voice:** only 3 of the 10 system answers came with a voice note: Gemini text-to-speech allows 10 requests a day per key on the free tier
+  (checked: "limit: 10 requests per day on Free Tier"), and the evaluation used the day's allowance. The bot degrades as designed: the text is still sent.
+- **Two corrections of my own scoring before any claim:** the number check first counted list numbering ("1. Losartan") and "4,000 mg"
+  (read as 4) as invented; and the printed frequency abbreviations (QID = 4 times a day) were not accepted as the source of "4". Both fixed
+  in the scorer and applied to both columns. A first attempt at the system run lost its results because the n8n command line truncated
+  the 10 MB output, and two groups ended as "could not read" because the workflow started before n8n's task runner was ready
+  (not a quota problem; `n8n_local_setup.py` now waits).
 
 ## Lab evaluation
 
@@ -121,15 +237,15 @@ names, and its thinking tokens also used up the 4,096-token output cap.
 | printed flag under `printed_flag` (contract A) | 0 of 5 (always `flag`: the H/L was lost) | 4 of 4 |
 
 Fix (card `prompts/LIBRARY.md [READER]` v3): the keys named in the prompt, a lab example, `maxOutputTokens` 4,096 → 16,384, and the
-Reader's Code node accepts a number written as text and the usual alternative key names. The full 12-document extraction
-measurement of P2 (97.2 %) is **not** repeated yet: it needs about 12 requests of `gemini-3.8-flash` per key and the daily limit was
-used up by this debugging.
+Reader's Code node accepts a number written as text and the usual alternative key names. The extraction measurement was repeated
+on 19 Oct through n8n on the 10 test documents (section "Reader (P2) through n8n", 98.4 %); P2's 97.2 % (3 documents) is the v2 prompt.
 
 ### 4. Not measured yet
 
 - `/remember` → lab report → second lab report through the bot (the trend line "Last time ..."): the same flow is verified in
   `TEST - Lab with history`; its wiring in the bot is covered by code tests only.
-- The full extraction measurement through n8n (see above), the Telegram voice note format (WAV sent as audio).
+- The Telegram voice note format (WAV sent as audio). The extraction measurement through n8n is now in "Reader (P2) through n8n", for the
+  10 test documents; the 13 dev documents and the 9 degraded photos through n8n are not run (quota).
 - Several people writing at once: executions run in parallel, the free-tier limits of each model are shared.
 
 ## Safety and Writer

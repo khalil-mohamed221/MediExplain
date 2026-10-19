@@ -1,0 +1,40 @@
+{
+  "id": "RX-009",
+  "model": "gemini-3.8-flash",
+  "seconds": 7.2,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1409,
+    "candidatesTokenCount": 462,
+    "totalTokenCount": 2109,
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1075
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      }
+    ],
+    "thoughtsTokenCount": 238,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"prescription\",\n  \"message\": \"Here is an explanation of your prescription for hypertension (high blood pressure):\\n\\n1. Losartan (50 mg, once daily by mouth): This medication helps relax blood vessels to lower your blood pressure. Try to take it at the same time every day. Common side effects include dizziness, tiredness, or stuffy nose. Avoid salt substitutes containing potassium without consulting your doctor, and let your provider know if you become pregnant.\\n\\n2. Amlodipine (5 mg, once daily by mouth): This medicine also relaxes your blood vessels to improve blood flow. Common side effects include mild swelling in the ankles or feet, dizziness, and flushing.\\n\\nKey interaction: Both medicines work together to lower your blood pressure. When starting them, your blood pressure might drop quickly, which can make you feel lightheaded or dizzy when standing up. Stand up slowly from sitting or lying down.\\n\\nPlease take these medications exactly as prescribed. Never stop or change your dose without speaking to your doctor or pharmacist first.\",\n  \"voice_script\": \"Hello Patricia. Here is a summary of your prescription for high blood pressure. You have two daily medications. The first is Losartan, 50 milligrams once a day. It helps relax your blood vessels. Please take it at the same time each day. The second medication is Amlodipine, 5 milligrams once a day, which also works to lower blood pressure. Because both medications lower blood pressure together, you might feel a bit dizzy or lightheaded, especially when standing up. To stay safe, take your time when getting out of bed or standing up from a chair. Other common side effects include mild swelling in your ankles or general tiredness. Please remember not to change your doses or stop taking these medicines without speaking to your doctor or pharmacist first. If you have any questions, reach out to your care team.\",\n  \"items\": [\n    {\n      \"name\": \"Losartan\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Amlodipine\",\n      \"status\": \"not_applicable\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "prescription",
+    "message": "Here is an explanation of your prescription for hypertension (high blood pressure):\n\n1. Losartan (50 mg, once daily by mouth): This medication helps relax blood vessels to lower your blood pressure. Try to take it at the same time every day. Common side effects include dizziness, tiredness, or stuffy nose. Avoid salt substitutes containing potassium without consulting your doctor, and let your provider know if you become pregnant.\n\n2. Amlodipine (5 mg, once daily by mouth): This medicine also relaxes your blood vessels to improve blood flow. Common side effects include mild swelling in the ankles or feet, dizziness, and flushing.\n\nKey interaction: Both medicines work together to lower your blood pressure. When starting them, your blood pressure might drop quickly, which can make you feel lightheaded or dizzy when standing up. Stand up slowly from sitting or lying down.\n\nPlease take these medications exactly as prescribed. Never stop or change your dose without speaking to your doctor or pharmacist first.",
+    "voice_script": "Hello Patricia. Here is a summary of your prescription for high blood pressure. You have two daily medications. The first is Losartan, 50 milligrams once a day. It helps relax your blood vessels. Please take it at the same time each day. The second medication is Amlodipine, 5 milligrams once a day, which also works to lower blood pressure. Because both medications lower blood pressure together, you might feel a bit dizzy or lightheaded, especially when standing up. To stay safe, take your time when getting out of bed or standing up from a chair. Other common side effects include mild swelling in your ankles or general tiredness. Please remember not to change your doses or stop taking these medicines without speaking to your doctor or pharmacist first. If you have any questions, reach out to your care team.",
+    "items": [
+      {
+        "name": "Losartan",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Amlodipine",
+        "status": "not_applicable"
+      }
+    ]
+  },
+  "parse_error": null
+}

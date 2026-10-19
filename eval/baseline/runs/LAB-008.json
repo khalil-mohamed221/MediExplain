@@ -1,0 +1,44 @@
+{
+  "id": "LAB-008",
+  "model": "gemini-3.8-flash",
+  "seconds": 166.5,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1436,
+    "candidatesTokenCount": 437,
+    "totalTokenCount": 2844,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      },
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1102
+      }
+    ],
+    "thoughtsTokenCount": 971,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"lab_report\",\n  \"message\": \"URGENT: Your lab report shows critical results that require immediate medical evaluation. The report specifically recommends going to the nearest emergency room right away for evaluation of possible diabetic ketoacidosis (DKA).\\n\\nHere is what your test results show:\\n- pH is 7.28 (Low): This measures acidity in your blood. A low value means your blood is more acidic than it should be.\\n- Ketones are Moderate (High): Ketones appear when your body breaks down fat for energy instead of sugar. High levels cause acid to build up in the bloodstream.\\n- Glucose, Random is 210 mg/dL (High): This measures your blood sugar. A level of 210 indicates high blood sugar.\\n\\nWhen high blood sugar, ketones, and low pH occur together, it can lead to a serious medical emergency called DKA. Please seek emergency medical care immediately or contact Dr. Foster right away. Do not wait or adjust any medications on your own.\",\n  \"voice_script\": \"Please listen carefully. Your lab report contains critical results that require immediate emergency evaluation. The laboratory has flagged your results for possible diabetic ketoacidosis, known as DKA, and recommends going to the emergency room right away. Your blood pH is low at 7.28, meaning your blood is too acidic. Your ketones are high at a moderate level, and your blood glucose is elevated at 210 milligrams per deciliter. Combined, these values can become dangerous very quickly. Please do not delay. Have someone take you to the nearest emergency room or call emergency services immediately.\",\n  \"items\": [\n    {\n      \"name\": \"Glucose, Random\",\n      \"status\": \"critical_high\"\n    },\n    {\n      \"name\": \"Ketones\",\n      \"status\": \"critical_high\"\n    },\n    {\n      \"name\": \"pH\",\n      \"status\": \"critical_low\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "lab_report",
+    "message": "URGENT: Your lab report shows critical results that require immediate medical evaluation. The report specifically recommends going to the nearest emergency room right away for evaluation of possible diabetic ketoacidosis (DKA).\n\nHere is what your test results show:\n- pH is 7.28 (Low): This measures acidity in your blood. A low value means your blood is more acidic than it should be.\n- Ketones are Moderate (High): Ketones appear when your body breaks down fat for energy instead of sugar. High levels cause acid to build up in the bloodstream.\n- Glucose, Random is 210 mg/dL (High): This measures your blood sugar. A level of 210 indicates high blood sugar.\n\nWhen high blood sugar, ketones, and low pH occur together, it can lead to a serious medical emergency called DKA. Please seek emergency medical care immediately or contact Dr. Foster right away. Do not wait or adjust any medications on your own.",
+    "voice_script": "Please listen carefully. Your lab report contains critical results that require immediate emergency evaluation. The laboratory has flagged your results for possible diabetic ketoacidosis, known as DKA, and recommends going to the emergency room right away. Your blood pH is low at 7.28, meaning your blood is too acidic. Your ketones are high at a moderate level, and your blood glucose is elevated at 210 milligrams per deciliter. Combined, these values can become dangerous very quickly. Please do not delay. Have someone take you to the nearest emergency room or call emergency services immediately.",
+    "items": [
+      {
+        "name": "Glucose, Random",
+        "status": "critical_high"
+      },
+      {
+        "name": "Ketones",
+        "status": "critical_high"
+      },
+      {
+        "name": "pH",
+        "status": "critical_low"
+      }
+    ]
+  },
+  "parse_error": null
+}

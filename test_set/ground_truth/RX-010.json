@@ -4,7 +4,7 @@
   "drugs": [
     {
       "name": "Warfarin",
-      "strength": "5 mg",
+      "strength": "5mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,
@@ -12,7 +12,7 @@
     },
     {
       "name": "Atorvastatin",
-      "strength": "40 mg",
+      "strength": "40mg",
       "dose": null,
       "frequency": "OD",
       "duration": null,
@@ -20,7 +20,7 @@
     },
     {
       "name": "Metronidazole",
-      "strength": "500 mg",
+      "strength": "500mg",
       "dose": null,
       "frequency": "TID",
       "duration": null,

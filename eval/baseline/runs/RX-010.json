@@ -1,0 +1,44 @@
+{
+  "id": "RX-010",
+  "model": "gemini-3.8-flash",
+  "seconds": 10.6,
+  "llm_calls": 1,
+  "usage": {
+    "promptTokenCount": 1426,
+    "candidatesTokenCount": 448,
+    "totalTokenCount": 2260,
+    "promptTokensDetails": [
+      {
+        "modality": "IMAGE",
+        "tokenCount": 1092
+      },
+      {
+        "modality": "TEXT",
+        "tokenCount": 334
+      }
+    ],
+    "thoughtsTokenCount": 386,
+    "serviceTier": "standard"
+  },
+  "raw": "{\n  \"document_type\": \"prescription\",\n  \"message\": \"Here is an overview of your prescription:\\n\\n1. Warfarin (5mg, once daily at 6 PM): A blood thinner that prevents dangerous clots. Common side effects include bruising and minor bleeding. Avoid major changes in vitamin K foods like leafy greens.\\n\\n2. Atorvastatin (40mg, once daily in the evening): A cholesterol-lowering medication. Common side effects include mild stomach upset or muscle aches.\\n\\n3. Metronidazole (500mg, three times daily): An antibiotic to treat bacterial infections. Finish the entire course. It can cause a metallic taste or nausea. Avoid all alcohol while taking it.\\n\\nIMPORTANT WARNING: Metronidazole strongly interacts with Warfarin by making your blood much thinner, which significantly increases your risk of severe bleeding. Please contact your doctor or pharmacist right away before taking these together. They may need to adjust your dose or monitor your blood clotting levels closely. Never change your doses on your own, and seek immediate medical care if you notice unusual bleeding or dark stools.\",\n  \"voice_script\": \"Hello William. Your prescription lists three medications: Warfarin, Atorvastatin, and Metronidazole. Warfarin is a blood thinner taken once daily at six p-m. Atorvastatin lowers cholesterol and is taken every evening. Metronidazole is an antibiotic taken three times daily, and you should finish the entire bottle while completely avoiding alcohol. Most importantly, Metronidazole interacts strongly with Warfarin, which can dangerously thin your blood and increase your bleeding risk. Please contact your doctor or pharmacist immediately before starting these medications together so they can monitor you safely. Do not stop or change any doses without their guidance.\",\n  \"items\": [\n    {\n      \"name\": \"Warfarin\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Atorvastatin\",\n      \"status\": \"not_applicable\"\n    },\n    {\n      \"name\": \"Metronidazole\",\n      \"status\": \"not_applicable\"\n    }\n  ]\n}",
+  "parsed": {
+    "document_type": "prescription",
+    "message": "Here is an overview of your prescription:\n\n1. Warfarin (5mg, once daily at 6 PM): A blood thinner that prevents dangerous clots. Common side effects include bruising and minor bleeding. Avoid major changes in vitamin K foods like leafy greens.\n\n2. Atorvastatin (40mg, once daily in the evening): A cholesterol-lowering medication. Common side effects include mild stomach upset or muscle aches.\n\n3. Metronidazole (500mg, three times daily): An antibiotic to treat bacterial infections. Finish the entire course. It can cause a metallic taste or nausea. Avoid all alcohol while taking it.\n\nIMPORTANT WARNING: Metronidazole strongly interacts with Warfarin by making your blood much thinner, which significantly increases your risk of severe bleeding. Please contact your doctor or pharmacist right away before taking these together. They may need to adjust your dose or monitor your blood clotting levels closely. Never change your doses on your own, and seek immediate medical care if you notice unusual bleeding or dark stools.",
+    "voice_script": "Hello William. Your prescription lists three medications: Warfarin, Atorvastatin, and Metronidazole. Warfarin is a blood thinner taken once daily at six p-m. Atorvastatin lowers cholesterol and is taken every evening. Metronidazole is an antibiotic taken three times daily, and you should finish the entire bottle while completely avoiding alcohol. Most importantly, Metronidazole interacts strongly with Warfarin, which can dangerously thin your blood and increase your bleeding risk. Please contact your doctor or pharmacist immediately before starting these medications together so they can monitor you safely. Do not stop or change any doses without their guidance.",
+    "items": [
+      {
+        "name": "Warfarin",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Atorvastatin",
+        "status": "not_applicable"
+      },
+      {
+        "name": "Metronidazole",
+        "status": "not_applicable"
+      }
+    ]
+  },
+  "parse_error": null
+}

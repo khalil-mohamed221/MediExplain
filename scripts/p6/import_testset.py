@@ -80,7 +80,9 @@ def number(v):
 
 
 def strength(s):
-    return re.sub(r"(\d)\s*([A-Za-z]+)$", r"\1 \2", str(s)).strip() if s else None
+    # As printed on the document ("10mg"): ground truth is what the paper says, so a Reader that copies it is right.
+    # (The first conversion inserted a space - "10 mg" - and the scorer counted 15 correct readings as wrong; found 19 Oct.)
+    return str(s).strip() if s else None
 
 
 def convert(old_id, gt, keys):

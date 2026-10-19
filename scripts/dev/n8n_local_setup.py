@@ -75,6 +75,19 @@ def run(*cmd, check=True, input=None, **kw):
     return r.stdout
 
 
+def restart_n8n():
+    """Restart n8n and wait until its JavaScript task runner has registered. A workflow started before that fails in its first
+    Code node with "Task request timed out" (seen 19 Oct: three test groups ended as "could not read your document" for that reason)."""
+    import time
+    run("docker", "restart", N8N)
+    for _ in range(45):
+        time.sleep(2)
+        logs = subprocess.run(["docker", "logs", "--since", "3m", N8N], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if "Registered runner" in logs.stdout + logs.stderr:
+            break
+    time.sleep(3)
+
+
 def env_values():
     out = {}
     for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
@@ -228,7 +241,7 @@ def pipeline_commands():
                  [("call", "Pipeline", "swPipeline"), ("code", "Collect", PIPE_COLLECT)])
 
 
-def pipeline_documents(wf_id, name, docs, sub_id="swPipeline", collect=None):
+def pipeline_documents(wf_id, name, docs, sub_id="swPipeline", collect=None, timeout=1800):
     """SW_Pipeline on real files from test_set/documents (read inside the container). docs: [(id, file, user_hash|None)]."""
     inputs = [{"id": i, "file": f, "user_hash": u} for i, f, u in docs]
     nodes = [{"parameters": {}, "id": "00000000-0000-4000-8000-000000000001", "name": "Click Execute workflow",
@@ -251,7 +264,7 @@ def pipeline_documents(wf_id, name, docs, sub_id="swPipeline", collect=None):
               "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1100, 0]}]
     names = [n["name"] for n in nodes]
     conns = {a: {"main": [[{"node": b, "type": "main", "index": 0}]]} for a, b in zip(names, names[1:])}
-    return {"id": wf_id, "name": name, "active": False, "settings": {"executionOrder": "v1", "executionTimeout": 1800},
+    return {"id": wf_id, "name": name, "active": False, "settings": {"executionOrder": "v1", "executionTimeout": timeout},
             "nodes": nodes, "connections": conns}
 
 
@@ -300,6 +313,11 @@ def make_tests():
               pipeline_documents("testPipeRX002", "TEST - Pipeline: prescription RX-002 (model)", [("RX-002", "RX-002.png", None)]),
               pipeline_documents("testPipeLAB001", "TEST - Pipeline: lab report LAB-001 (model)", [("LAB-001", "LAB-001.png", "testhashPIPE001")]),
               pipeline_documents("testPipeLAB001pdf", "TEST - Pipeline: lab report as PDF (model)", [("LAB-001-pdf", "LAB-001.pdf", None)]),
+              # The 10 test documents in 3 groups: the n8n command line prints the whole execution, voice notes included (about 1 MB
+              # each), and cuts it at 10 MB, so more than 4 documents per run cannot be read back.
+              *[pipeline_documents(f"testPipeTestSet{i + 1}", f"TEST - Pipeline: test documents, group {i + 1} (model)",
+                                   [(d, d + ".png", None) for d in docs], timeout=3600)
+                for i, docs in enumerate((TEST_DOCS[:4], TEST_DOCS[4:7], TEST_DOCS[7:]))],
               pipeline_documents("testPipeBad", "TEST - Pipeline: blurred photos (model)",
                                  [("RX-001-blur", "bad_photos/RX-001_blur.jpg", None), ("LAB-001-blur", "bad_photos/LAB-001_blur.jpg", None)])]
     lab_cases = json.loads((ROOT / "eval" / "lab" / "cases" / "lab_cases.json").read_text(encoding="utf-8"))
@@ -347,7 +365,7 @@ def reimport(names):
         for f in tmp.glob("*"):
             f.unlink()
         tmp.rmdir()
-    run("docker", "restart", N8N)
+    restart_n8n()
     print("n8n restarted.")
 
 
@@ -367,11 +385,14 @@ def reimport_tests():
         for f in tmp.glob("*"):
             f.unlink()
         tmp.rmdir()
-    run("docker", "restart", N8N)
+    restart_n8n()
     print("n8n restarted.")
 
 
 def main():
+    if "--help" in sys.argv or "-h" in sys.argv:       # without this guard "--help" started the full setup (found 19 Oct)
+        print(__doc__)
+        return
     if "--tests" in sys.argv:
         return reimport_tests()
     if "--only" in sys.argv:
@@ -464,7 +485,7 @@ def main():
             f.unlink()
         tmp.rmdir()
 
-    run("docker", "restart", N8N)
+    restart_n8n()
     print("4. n8n restarted. Open http://localhost:5679 (or the port in docker-compose) -> Workflows.")
 
 
