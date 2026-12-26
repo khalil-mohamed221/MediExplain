@@ -2,7 +2,7 @@
 
 An assistant that explains a prescription or a lab report in plain English. It reads a photo or PDF and answers with text and a voice message. It never gives a diagnosis and never changes a dose.
 
-**Five-person course project, ESPRIT, October 2026. Team lead: Mohamed Khalil.**
+**Five-person course project, ESPRIT, October 2026.**
 
 > This is a student project tested on synthetic documents. It is not a medical device. Do not use it for real medical decisions.
 
